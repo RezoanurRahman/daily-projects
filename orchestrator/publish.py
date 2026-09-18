@@ -57,13 +57,15 @@ def _free_repository_name(owner: str, base: str, token: str) -> str:
 
 
 def publish_project(repo: Path, project_dir: Path, meta: ProjectMeta, run_dir: Path, date: str) -> str:
-    """Create a public repo named <date>-<slug> from the accepted snapshot and push one clean commit."""
+    """Create a public repo named after the slug from the accepted snapshot and push one clean commit.
+
+    `date` is kept in the signature for the commit trail; it is not part of the repository name."""
     token = os.environ.get("DAILY_BOT_PAT")
     if not token:
         raise PublishError("DAILY_BOT_PAT is not available for repository publication")
 
     owner = _repository_owner(repo)
-    repository = _free_repository_name(owner, f"{date}-{meta.slug}", token)
+    repository = _free_repository_name(owner, meta.slug, token)
     server_url = os.environ.get("GITHUB_SERVER_URL", "https://github.com").rstrip("/")
     public_url = f"{server_url}/{repository}"
     publish_dir = Path(tempfile.mkdtemp(prefix=f"publish-{meta.slug}-", dir=run_dir))

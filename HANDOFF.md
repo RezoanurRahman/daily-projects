@@ -262,7 +262,7 @@ Secrets required in the GitHub repository: `OPENAI_API_KEY`, `DEEPSEEK_API_KEY`,
 
 - Draft path crashed: a tracked `PROJECT.json` was deleted from disk before `git mv`, and git
   refused with "bad source". Metadata files are now removed with `git rm` in `_relocate_project`.
-- Published repositories are named `<date>-<slug>`. A taken name gets `-2`, `-3`, ... suffix.
+- Published repositories are named `<slug>` only (owner decision 2026-09-19). A taken name gets a `-2`, `-3`, ... suffix.
 - Metadata is committed under `runs/` before publishing, then updated with the repository URL.
   A crash after publishing can no longer hide a published project from the memory list.
 - Metadata and run summaries moved from the repository root to `runs/`.

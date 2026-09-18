@@ -12,7 +12,7 @@ class ProjectMeta(BaseModel):
     """Written by the overseer through init_project. Persisted at the repository root."""
 
     name: str = Field(description="Human readable project name.")
-    slug: str = Field(description="Lowercase, hyphens only, max 40 chars. Folder name is <date>-<slug>.")
+    slug: str = Field(description="Lowercase, hyphens only, max 40 chars. Becomes the name of the public GitHub repository, so it must read like a real product name, e.g. 'gearloop' or 'ledger-lane'. No dates, no generic words like 'app' or 'project'.")
     summary: str = Field(description="One or two sentences for the portfolio table.")
     frontend: str = Field(description="Frontend framework, e.g. 'React 19 + Vite'.")
     backend: str = Field(description="Backend framework, e.g. 'Fastify 5'.")
