@@ -63,7 +63,7 @@ jobs:
           THEME: ${{ github.event.inputs.theme }}
           OVERSEER_MODEL: gpt-5.6-luna
           OVERSEER_EFFORT: max
-          BUILDER_MODEL: deepseek-v4.1-flash
+          BUILDER_MODEL: deepseek-flash
           BUILDER_EFFORT: max
           MAX_SUBAGENTS: "30"
           MAX_PARALLEL: "6"

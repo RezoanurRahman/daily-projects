@@ -16,7 +16,7 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-BUILDER_MODEL = os.environ.get("BUILDER_MODEL", "deepseek-v4.1-flash")
+BUILDER_MODEL = os.environ.get("BUILDER_MODEL", "deepseek-flash")
 BUILDER_PROVIDER = os.environ.get("BUILDER_PROVIDER", "deepseek")
 BUILDER_EFFORT = os.environ.get("BUILDER_EFFORT", "max")
 DEEPSEEK_BASE_URL = os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1")  # must serve the Responses API

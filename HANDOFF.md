@@ -220,7 +220,7 @@ Two models, two providers, one control loop in Python:
 | Role | Model | Provider | Effort | How it runs |
 |---|---|---|---|---|
 | Overseer | gpt-5.6-luna | api.openai.com | max | OpenAI Agents SDK agent with tools. Plans, delegates, verifies, drives fixes. Never writes code. |
-| Builders | deepseek-v4.1-flash | api.deepseek.com, OpenAI-compatible | max | `codex exec --json` subprocess, one git worktree each, run-local CODEX_HOME with a DeepSeek provider. |
+| Builders | deepseek-flash | api.deepseek.com, OpenAI-compatible | max | `codex exec --json` subprocess, one git worktree each, run-local CODEX_HOME with a DeepSeek provider. |
 
 Caps enforced in Python, not by the model: 10 USD per run, 30 sub-agents per run, 6 in parallel,
 5 h overseer wall clock, 45 min per builder. Storage is SQLite or in-memory only for now.
@@ -249,5 +249,5 @@ Secrets required in the GitHub repository: `OPENAI_API_KEY`, `DEEPSEEK_API_KEY`,
 2. Set real prices in `PRICES_JSON`. Until then the cap uses placeholder prices.
 3. Run once with `workflow_dispatch` and `max_usd=3` as a smoke test of the pipeline itself.
 4. Confirm the Codex CLI accepts `wire_api = "chat"` with the DeepSeek endpoint and that the
-   `-m deepseek-v4.1-flash` model id is correct for that provider.
+   `-m deepseek-flash` model id is correct for that provider.
 5. Later: Docker in the runner so the overseer may choose Postgres; draft resume rule.

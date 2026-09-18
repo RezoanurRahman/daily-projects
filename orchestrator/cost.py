@@ -4,7 +4,7 @@ Prices are USD per 1M tokens. Override with the PRICES_JSON environment variable
 PRICES_JSON='{"gpt-5.6-luna":{"input":5,"cached":0.5,"output":40}}'.
 Unknown models charge at the most expensive known rate. That is the safe direction.
 
-Default prices for gpt-5.6-luna and deepseek-v4.1-flash were set by the owner on 2026-09-18.
+Default prices for gpt-5.6-luna and deepseek-flash were set by the owner on 2026-09-18.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 
 DEFAULT_PRICES: dict[str, dict[str, float]] = {
     "gpt-5.6-luna": {"input": 0.2, "cached": 0.02, "output": 1.2},
-    "deepseek-v4.1-flash": {"input": 0.15, "cached": 0.003, "output": 0.6},
+    "deepseek-flash": {"input": 0.15, "cached": 0.003, "output": 0.6},
     "gpt-5.2": {"input": 1.25, "cached": 0.125, "output": 10.0},
     "gpt-5.2-codex": {"input": 1.25, "cached": 0.125, "output": 10.0},
 }
