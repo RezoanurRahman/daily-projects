@@ -18,7 +18,7 @@ from pathlib import Path
 
 from agents import Agent, ModelSettings, RunContextWrapper, RunHooks, function_tool
 
-from . import gitops
+from . import gitops, notify
 from .checks import run_gates
 from .codex_runner import BUILDER_MODEL, ensure_codex_home, run_codex
 from .cost import Budget, BudgetExceeded
@@ -51,6 +51,7 @@ class RunState:
     llm_input: int = 0
     llm_cached: int = 0
     llm_output: int = 0
+    issue_url: str | None = None
 
     @property
     def project_dir(self) -> Path:
@@ -73,6 +74,8 @@ def init_project(ctx: RunContextWrapper[RunState], meta: ProjectMeta) -> str:
     s.project_dir.mkdir(parents=True, exist_ok=False)
     (s.project_dir / "PROJECT.json").write_text(meta.model_dump_json(indent=2) + "\n")
     gitops.commit_all(s.repo, f"daily {s.date}: init {meta.slug}", s.project_rel)
+    run_url = os.environ.get("RUN_URL", "")
+    s.issue_url = notify.open_proposal_issue(s.repo, s.date, meta, run_url)
     return f"Created {s.project_rel}. Builders must work only inside this folder."
 
 

@@ -69,11 +69,16 @@ jobs:
           MAX_PARALLEL: "6"
           RUN_TIMEOUT_S: "18000"   # 5 h for the overseer, leaves time to commit a draft
           CODEX_UNSAFE_OK: "1"     # runner is disposable; see HANDOFF.md
+          GH_TOKEN: ${{ github.token }}   # opens the proposal issue; GitHub emails the owner
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python -m orchestrator.main
 
       - name: Push result
         if: always()
         run: |
+          # The owner may have pushed during the run. Rebase the bot commits on top, then push.
+          git fetch origin ${{ github.ref_name }}
+          git rebase origin/${{ github.ref_name }}
           git diff --quiet HEAD origin/${{ github.ref_name }} && echo "nothing to push" || git push origin HEAD:${{ github.ref_name }}
 
       - name: Upload run log

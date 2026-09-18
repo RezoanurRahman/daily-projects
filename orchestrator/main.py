@@ -18,7 +18,7 @@ from pathlib import Path
 
 from agents import Runner
 
-from . import gitops, portfolio
+from . import gitops, notify, portfolio
 from .cost import Budget, BudgetExceeded
 from .codex_runner import BUILDER_MODEL, DEEPSEEK_BASE_URL
 from .overseer import MAX_PARALLEL, MAX_SUBAGENTS, BudgetHooks, RunState, build_overseer, ensure_codex_home
@@ -127,6 +127,15 @@ async def run() -> int:
     gitops.git("add", "-A", "projects", "draft", "README.md", cwd=REPO, check=False)
     status = "accepted" if accepted else "draft"
     gitops.git("commit", "-q", "-m", f"daily {state.date}: {state.meta.slug} [{status}] {state.budget.spent_usd:.2f} USD", cwd=REPO, check=False)
+    if state.issue_url:
+        notify.close_proposal_issue(
+            REPO,
+            state.issue_url,
+            status,
+            state.budget.spent_usd,
+            report.summary if report else failure or "no report",
+            (report.known_issues if report else []) + ([failure] if failure else []),
+        )
     shutil.rmtree(run_dir, ignore_errors=True)
     log.info("done status=%s spent=%.4f", status, state.budget.spent_usd)
     return 0
