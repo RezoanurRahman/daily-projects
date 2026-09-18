@@ -1,0 +1,35 @@
+{
+  "name": "Shelfmark",
+  "slug": "shelfmark",
+  "summary": "Shelfmark is a polished Vue 3 + Vite reading log backed by an Express 5 TypeScript API with seeded in-memory storage. It supports book management, reading sessions, progress tracking, status filters, activity history, and reading insights, with production serving and documented local setup.",
+  "frontend": "Vue 3 + Vite",
+  "backend": "Express 5",
+  "storage": "in-memory",
+  "language": "typescript",
+  "status": "publishing",
+  "verdict": "accept",
+  "highlights": [
+    "Strict TypeScript frontend and backend with a tested in-memory store and validated REST API.",
+    "Responsive, accessible dashboard with library and insights views, modal workflows, keyboard handling, and responsive styling.",
+    "30 passing unit tests covering seed data, filtering, validation, sessions, progress, deletion, and statistics.",
+    "Complete tooling and documentation: ESLint, Prettier, type checking, Vitest, Vite build, MIT license, README, and GitHub Actions CI.",
+    "All quality gates passed, including production build, server start, and the /api/health smoke test."
+  ],
+  "known_issues": [
+    "Storage is intentionally in-memory, so books and sessions reset when the server restarts.",
+    "The current test suite focuses on backend store behavior; client component tests are not yet included.",
+    "npm install reports two moderate dependency audit advisories, although all configured gates pass."
+  ],
+  "gates_passed": true,
+  "gates": {
+    "install": "npm install",
+    "lint": "npm run lint",
+    "typecheck": "npm run typecheck",
+    "test": "npm test",
+    "build": "npm run build",
+    "start": "npm run start",
+    "smoke_url": "http://127.0.0.1:3000/api/health"
+  },
+  "subagents": 6,
+  "cost_usd": 0.4236
+}
