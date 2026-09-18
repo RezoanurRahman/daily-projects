@@ -6,7 +6,7 @@
   "backend": "Express 5",
   "storage": "in-memory",
   "language": "typescript",
-  "status": "publishing",
+  "status": "accepted",
   "verdict": "accept",
   "highlights": [
     "Strict TypeScript frontend and backend with a tested in-memory store and validated REST API.",
@@ -31,5 +31,6 @@
     "smoke_url": "http://127.0.0.1:3000/api/health"
   },
   "subagents": 6,
-  "cost_usd": 0.4236
+  "cost_usd": 0.4236,
+  "repository_url": "https://github.com/RezoanurRahman/2026-09-18-shelfmark"
 }
