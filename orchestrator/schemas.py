@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 
 class ProjectMeta(BaseModel):
-    """Written by the overseer through init_project. Persisted as PROJECT.json."""
+    """Written by the overseer through init_project. Persisted at the repository root."""
 
     name: str = Field(description="Human readable project name.")
     slug: str = Field(description="Lowercase, hyphens only, max 40 chars. Folder name is <date>-<slug>.")

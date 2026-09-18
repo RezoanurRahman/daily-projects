@@ -28,9 +28,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          # DAILY_BOT_PAT: fine-grained PAT with contents:write and workflows:write on this repo.
-          # A push made with it triggers the generated projects' own CI workflows.
-          # GITHUB_TOKEN pushes do not trigger workflows.
+          # DAILY_BOT_PAT: fine-grained PAT with repository Administration:write,
+          # Contents:write, and Workflows:write. It creates accepted project repositories,
+          # pushes their code, and pushes this repository's result.
           token: ${{ secrets.DAILY_BOT_PAT }}
 
       - uses: actions/setup-node@v4
@@ -70,6 +70,8 @@ jobs:
           RUN_TIMEOUT_S: "18000"   # 5 h for the overseer, leaves time to commit a draft
           CODEX_UNSAFE_OK: "1"     # runner is disposable; see HANDOFF.md
           GH_TOKEN: ${{ github.token }}   # opens the proposal issue; GitHub emails the owner
+          DAILY_BOT_PAT: ${{ secrets.DAILY_BOT_PAT }}
+          PUBLISH_OWNER: ${{ github.repository_owner }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python -m orchestrator.main
 

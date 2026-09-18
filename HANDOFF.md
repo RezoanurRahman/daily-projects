@@ -1,7 +1,7 @@
 # Handoff: Daily Cloud Multi-Agent Project Generator
 
 Date: 2026-09-18
-Status: Orchestrator built (2026-09-18 evening). Not yet run end to end. No git repository initialised yet.
+Status: Orchestrator built; accepted projects are published to standalone public repositories.
 
 ## Goal
 
@@ -41,20 +41,22 @@ Alternatives that were considered:
 | Modal or Fly Machines with cron | If a run needs more than 6 hours, needs a GPU, or needs long-lived state. |
 | Temporal Cloud | If a run must resume exactly where it stopped after a crash. |
 
-### Repository layout: one monorepo, one folder per day
+### Repository layout: private orchestrator plus public project repositories
 
-`GITHUB_TOKEN` can write to its own repository but cannot create new repositories. A new
-repository each day would need a fine-grained personal access token and would widen the blast
-radius. A monorepo needs no extra secret.
+The private `daily-projects` repository keeps drafts, root-level run metadata, and the portfolio
+index. An accepted project is published to a new public repository owned by the user. The
+`DAILY_BOT_PAT` secret creates and pushes that repository.
 
 ```
 daily-projects/
   .github/workflows/daily.yml
   orchestrator/
     main.py
-    agents.py
-  projects/
-    2026-09-18-url-shortener/
+    publish.py
+  YYYY-MM-DD-project-PROJECT.json
+  YYYY-MM-DD-project-RUN_SUMMARY.md
+  draft/
+    YYYY-MM-DD-project/
 ```
 
 ## Pipeline
@@ -68,7 +70,8 @@ GitHub Actions cron (daily, UTC)
        │     ├─ planner   -> specification plus 2-4 independent tasks
        │     ├─ builder xN -> Codex CLI through MCP, one git worktree each, in parallel
        │     └─ reviewer  -> review the diff
-       └─ commit and push
+       ├─ accepted -> gh repo create + push standalone public repository
+       └─ draft/metadata -> commit and push daily-projects
 ```
 
 Design rules agreed:
@@ -114,7 +117,7 @@ jobs:
           git config user.name "daily-bot"
           git config user.email "bot@users.noreply.github.com"
           git add projects/
-          git diff --staged --quiet || git commit -m "daily: $(date -u +%F)"
+          git diff --staged --quiet || git commit -m "feat: publish daily project"
           git push
 ```
 
@@ -229,19 +232,21 @@ Files:
 
 ```
 orchestrator/
-  main.py         entry point, draft-or-accept decision, commit
+  main.py         entry point, publish-or-draft decision, root metadata, commit
   overseer.py     Luna agent, tools (init_project, set_gates, spawn_builders, run_quality_gates,
                   list_files, read_file, run_command, budget_status), budget hooks
   codex_runner.py codex exec wrapper + DeepSeek provider config
   checks.py       executed gates: install, lint, typecheck, test, build, smoke
   cost.py         USD cap; prices for both models are PLACEHOLDERS, set PRICES_JSON
-  portfolio.py    past projects from PROJECT.json files; regenerates root README table
+  portfolio.py    root metadata and run summaries; regenerates root README table
+  publish.py      accepted-project snapshot, public repo creation, and push
   gitops.py       worktree, merge, commit helpers
   schemas.py      Pydantic models at every boundary
 ```
 
 Secrets required in the GitHub repository: `OPENAI_API_KEY`, `DEEPSEEK_API_KEY`, `DAILY_BOT_PAT`
-(fine-grained, contents:write + workflows:write), optional `PRICES_JSON`.
+(fine-grained, repository Administration:write + Contents:write + Workflows:write), optional
+`PRICES_JSON`.
 
 ## Next Steps
 

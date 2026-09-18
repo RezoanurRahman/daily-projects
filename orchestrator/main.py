@@ -1,7 +1,7 @@
 """Entry point. One run = one day = one project.
 
-Flow: load memory -> run the overseer under the budget and a wall-clock guard -> decide
-projects/ or draft/ -> write metadata and README -> commit. The workflow pushes.
+Flow: load memory -> run the overseer under the budget and a wall-clock guard -> publish an
+accepted project or preserve a draft -> write root metadata and README -> commit. The workflow pushes.
 Exit code 0 when a commit was produced (accepted or draft). Exit code 1 on a crash.
 """
 
@@ -18,7 +18,7 @@ from pathlib import Path
 
 from agents import Runner
 
-from . import gitops, notify, portfolio
+from . import gitops, notify, portfolio, publish
 from .cost import Budget, BudgetExceeded
 from .codex_runner import BUILDER_MODEL, DEEPSEEK_BASE_URL
 from .overseer import MAX_PARALLEL, MAX_SUBAGENTS, BudgetHooks, RunState, build_overseer, ensure_codex_home
@@ -99,16 +99,37 @@ async def run() -> int:
     if state.meta is None:
         log.error("no project was initialised. %s", failure)
         _write_summary(state, report, failure, accepted=False)
+        gitops.commit_all(REPO, f"chore: record failed run {state.date}")
         return 1
 
+    repository_url = ""
+    publication_failed = False
+    if accepted:
+        try:
+            repository_url = publish.publish_project(REPO, state.project_dir, state.meta, run_dir)
+            log.info("published %s to %s", state.meta.slug, repository_url)
+        except publish.PublishError as e:
+            failure = f"publication failed: {e}"
+            accepted = False
+            publication_failed = True
+            log.exception("project publication failed")
+
+    portfolio.remove_project_metadata(state.project_dir)
     if not accepted:
         draft_rel = f"draft/{state.date}-{state.meta.slug}"
         (REPO / "draft").mkdir(exist_ok=True)
-        gitops.git("mv", state.project_rel, draft_rel, cwd=REPO)
+        if gitops.tree(REPO, state.project_rel).strip():
+            gitops.git("mv", state.project_rel, draft_rel, cwd=REPO)
+        else:
+            shutil.rmtree(state.project_dir, ignore_errors=True)
         state.project_rel = draft_rel
+    else:
+        gitops.git("rm", "-r", "-f", "--", state.project_rel, cwd=REPO, check=False)
+        shutil.rmtree(state.project_dir, ignore_errors=True)
 
     portfolio.save_meta(
-        state.project_dir,
+        REPO,
+        state.date,
         state.meta,
         {
             "status": "accepted" if accepted else "draft",
@@ -120,13 +141,15 @@ async def run() -> int:
             "gates": state.gates.model_dump() if state.gates else {},
             "subagents": state.agents_spawned,
             "cost_usd": round(state.budget.spent_usd, 4),
+            **({"repository_url": repository_url} if repository_url else {}),
         },
     )
     _write_summary(state, report, failure, accepted)
     portfolio.write_readme(REPO)
-    gitops.git("add", "-A", "projects", "draft", "README.md", cwd=REPO, check=False)
     status = "accepted" if accepted else "draft"
-    gitops.git("commit", "-q", "-m", f"daily {state.date}: {state.meta.slug} [{status}] {state.budget.spent_usd:.2f} USD", cwd=REPO, check=False)
+    commit_type = "feat" if accepted else "chore"
+    commit_description = f"publish {state.meta.slug}" if accepted else f"preserve {state.meta.slug} draft"
+    gitops.commit_all(REPO, f"{commit_type}: {commit_description}")
     if state.issue_url:
         notify.close_proposal_issue(
             REPO,
@@ -138,7 +161,7 @@ async def run() -> int:
         )
     shutil.rmtree(run_dir, ignore_errors=True)
     log.info("done status=%s spent=%.4f", status, state.budget.spent_usd)
-    return 0
+    return 1 if publication_failed else 0
 
 
 def _preflight_builder_model() -> bool:
@@ -184,11 +207,11 @@ def _write_summary(state: RunState, report: FinalReport | None, failure: str, ac
         "## Builder reports",
         *[f"### {r.id} ok={r.ok} merged={r.merged} usd={r.usd}\n```\n{r.final_message[-1500:]}\n```\nstderr:\n```\n{r.stderr_tail}\n```" for r in state.builder_reports],
     ]
-    target = state.project_dir if state.meta else state.repo
-    (target / "RUN_SUMMARY.md").write_text("\n".join(lines) + "\n")
+    slug = state.meta.slug if state.meta else "run"
+    portfolio.summary_path(state.repo, state.date, slug).write_text("\n".join(lines) + "\n", encoding="utf-8")
     summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary_path:
-        Path(summary_path).write_text("\n".join(lines[:9]) + "\n")
+        Path(summary_path).write_text("\n".join(lines[:9]) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

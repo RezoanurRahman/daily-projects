@@ -72,8 +72,8 @@ def init_project(ctx: RunContextWrapper[RunState], meta: ProjectMeta) -> str:
     s.meta = meta
     s.project_rel = f"projects/{s.date}-{meta.slug}"
     s.project_dir.mkdir(parents=True, exist_ok=False)
-    (s.project_dir / "PROJECT.json").write_text(meta.model_dump_json(indent=2) + "\n")
-    gitops.commit_all(s.repo, f"daily {s.date}: init {meta.slug}", s.project_rel)
+    (s.project_dir / "PROJECT.json").write_text(meta.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    gitops.commit_all(s.repo, f"chore: initialize {meta.slug}", s.project_rel)
     run_url = os.environ.get("RUN_URL", "")
     s.issue_url = notify.open_proposal_issue(s.repo, s.date, meta, run_url)
     return f"Created {s.project_rel}. Builders must work only inside this folder."
@@ -122,7 +122,7 @@ async def spawn_builders(ctx: RunContextWrapper[RunState], tasks: list[BuilderTa
             cached_tokens=res.cached_tokens,
             output_tokens=res.output_tokens,
         )
-        committed = gitops.commit_all(wt, f"daily {s.date}: {task.id} {task.title}", s.project_rel)
+        committed = gitops.commit_all(wt, f"feat({s.meta.slug}): {task.title}", s.project_rel)
         stat = gitops.git("diff", "--stat", f"{base}..HEAD", cwd=wt, check=False).stdout if committed else "(no changes)"
         rep = BuilderReport(
             id=task.id,
@@ -139,7 +139,7 @@ async def spawn_builders(ctx: RunContextWrapper[RunState], tasks: list[BuilderTa
     outcomes = await asyncio.gather(*(one(t) for t in tasks))
     for task, wt, branch, rep in outcomes:
         if rep.ok:
-            rep.merged = gitops.merge(s.repo, branch, f"daily {s.date}: merge {task.id}")
+            rep.merged = gitops.merge(s.repo, branch, f"chore({s.meta.slug}): merge {task.id}")
             if not rep.merged:
                 rep.final_message += "\n\n[orchestrator] MERGE CONFLICT. Changes discarded. Re-issue as a fix task against current files."
         gitops.remove_worktree(s.repo, wt, branch)
@@ -221,6 +221,11 @@ def _builder_prompt(s: RunState, task: BuilderTask) -> str:
 Project: {s.meta.name}
 Stack: {s.meta.frontend} frontend, {s.meta.backend} backend, storage {s.meta.storage}.
 You are inside the project folder. Do not create or modify anything outside it. Do not run git.
+The orchestrator creates the commits. Use Conventional Commits (type, optional scope, colon,
+short description) for any commit message or release note you suggest, for example
+`feat(api): add health endpoint` or `fix: handle an empty result`.
+Do not create `PROJECT.json` or `RUN_SUMMARY.md`; the orchestrator stores both files in the
+daily-projects repository root.
 
 Your task: {task.title}
 Files you own (do not touch other files): {', '.join(task.files) or 'as named below'}
@@ -274,6 +279,10 @@ Hard rules:
   a start command, a health endpoint or page for the smoke test, a README that lets a stranger
   run it in three commands, an MIT LICENSE, and a .github/workflows/ci.yml that runs the same
   gates.
+- Use Conventional Commits for all commit-oriented descriptions: `feat:`, `fix:`, `test:`,
+  `docs:`, `chore:`, or another valid type, with an optional scope.
+- Do not add `PROJECT.json` or `RUN_SUMMARY.md` to the project; the orchestrator manages those
+  files outside the published project repository.
 - You are done only when run_quality_gates reports all_passed=true AND you have read enough of
   the code to confirm it matches the spec. Then return verdict 'accept'.
 - If the budget or the sub-agent cap runs out, return verdict 'reject' with honest known_issues.

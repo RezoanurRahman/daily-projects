@@ -1,18 +1,22 @@
 """The repository is the memory and the storefront.
 
-past_projects() feeds the overseer so it does not repeat itself.
-write_readme() regenerates the root README table for public visitors.
+Project metadata and run summaries live at the repository root. Accepted project code is
+published to its own repository, while drafts remain under ``draft/``.
 """
 
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from .schemas import ProjectMeta
 
 MARK_BEGIN = "<!-- projects:begin -->"
 MARK_END = "<!-- projects:end -->"
+PROJECT_SUFFIX = "-PROJECT.json"
+SUMMARY_SUFFIX = "-RUN_SUMMARY.md"
+PROJECT_FILE_RE = re.compile(r"^(?P<key>\d{4}-\d{2}-\d{2}-.+)-PROJECT\.json$")
 
 HEADER = """# Daily Projects
 
@@ -22,30 +26,70 @@ agents, verified by executed lint, type check, tests, build, and smoke test befo
 """
 
 
-def _load(folder: Path) -> dict | None:
-    f = folder / "PROJECT.json"
-    if not f.is_file():
-        return None
+def metadata_path(repo: Path, date: str, slug: str) -> Path:
+    return repo / f"{date}-{slug}{PROJECT_SUFFIX}"
+
+
+def summary_path(repo: Path, date: str, slug: str) -> Path:
+    return repo / f"{date}-{slug}{SUMMARY_SUFFIX}"
+
+
+def _load(path: Path) -> dict | None:
     try:
-        d = json.loads(f.read_text())
-    except json.JSONDecodeError:
+        d = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
         return None
-    d["folder"] = folder.name
-    d["date"] = folder.name[:10]
+    if not isinstance(d, dict):
+        return None
+    return d
+
+
+def _load_root_metadata(path: Path) -> dict | None:
+    match = PROJECT_FILE_RE.match(path.name)
+    if not match:
+        return None
+    d = _load(path)
+    if d is None:
+        return None
+    key = match.group("key")
+    d["folder"] = key
+    d["date"] = key[:10]
+    d.setdefault("slug", key[11:])
+    d.setdefault("status", "draft")
     return d
 
 
 def past_projects(repo: Path) -> list[dict]:
+    """Load root metadata, with a legacy fallback for an older project folder."""
     out: list[dict] = []
+    seen: set[str] = set()
+
+    for path in sorted(repo.glob(f"*{PROJECT_SUFFIX}")):
+        if d := _load_root_metadata(path):
+            out.append(d)
+            seen.add(d["folder"])
+
+    # Keep old checkouts readable while the repository transitions to root metadata files.
     for kind in ("projects", "draft"):
         base = repo / kind
         if not base.is_dir():
             continue
         for folder in sorted(base.iterdir()):
-            if folder.is_dir() and (d := _load(folder)):
-                d["status"] = "accepted" if kind == "projects" else "draft"
-                out.append(d)
-    return out
+            if not folder.is_dir() or folder.name in seen:
+                continue
+            path = folder / "PROJECT.json"
+            if not path.is_file():
+                continue
+            d = _load(path)
+            if d is None:
+                continue
+            d["folder"] = folder.name
+            d["date"] = folder.name[:10]
+            d["status"] = "accepted" if kind == "projects" else "draft"
+            out.append(d)
+            seen.add(folder.name)
+
+    return sorted(out, key=lambda d: (d.get("date", ""), d.get("slug", "")))
 
 
 def past_projects_text(repo: Path) -> str:
@@ -54,7 +98,10 @@ def past_projects_text(repo: Path) -> str:
         return "(none yet)"
     lines = []
     for d in items:
-        lines.append(f"- {d['date']} [{d['status']}] {d.get('name')} — {d.get('frontend')} + {d.get('backend')} — {d.get('summary')}")
+        lines.append(
+            f"- {d['date']} [{d.get('status')}] {d.get('name')} — "
+            f"{d.get('frontend')} + {d.get('backend')} — {d.get('summary')}"
+        )
     return "\n".join(lines)
 
 
@@ -65,24 +112,41 @@ def write_readme(repo: Path) -> None:
         "|---|---|---|---|---|---|",
     ]
     for d in reversed(items):
-        kind = "projects" if d["status"] == "accepted" else "draft"
-        link = f"[{d.get('name')}]({kind}/{d['folder']}/)"
-        badge = "✅ accepted" if d["status"] == "accepted" else "🚧 draft"
+        status = d.get("status", "draft")
+        if status == "accepted" and d.get("repository_url"):
+            link = f"[{d.get('name')}]({d['repository_url']})"
+        elif (repo / "draft" / d["folder"]).is_dir():
+            link = f"[{d.get('name')}](draft/{d['folder']}/)"
+        else:
+            link = f"[{d.get('name')}]({d['folder']}{PROJECT_SUFFIX})"
+        badge = "✅ accepted" if status == "accepted" else "🚧 draft"
         rows.append(
-            f"| {d['date']} | {link} | {d.get('frontend')} + {d.get('backend')} | {d.get('storage')} | {badge} | {d.get('summary')} |"
+            f"| {d['date']} | {link} | {d.get('frontend')} + {d.get('backend')} | "
+            f"{d.get('storage')} | {badge} | {d.get('summary')} |"
         )
     table = "\n".join(rows)
     readme = repo / "README.md"
-    if readme.is_file() and MARK_BEGIN in readme.read_text():
-        text = readme.read_text()
+    if readme.is_file() and MARK_BEGIN in readme.read_text(encoding="utf-8"):
+        text = readme.read_text(encoding="utf-8")
         pre, rest = text.split(MARK_BEGIN, 1)
         _, post = rest.split(MARK_END, 1)
-        readme.write_text(f"{pre}{MARK_BEGIN}\n{table}\n{MARK_END}{post}")
+        readme.write_text(f"{pre}{MARK_BEGIN}\n{table}\n{MARK_END}{post}", encoding="utf-8")
     else:
-        readme.write_text(f"{HEADER}{MARK_BEGIN}\n{table}\n{MARK_END}\n")
+        readme.write_text(f"{HEADER}{MARK_BEGIN}\n{table}\n{MARK_END}\n", encoding="utf-8")
 
 
-def save_meta(project_dir: Path, meta: ProjectMeta, extra: dict) -> None:
+def save_meta(repo: Path, date: str, meta: ProjectMeta, extra: dict) -> Path:
+    """Write project metadata in the repository root and return its path."""
     d = meta.model_dump()
     d.update(extra)
-    (project_dir / "PROJECT.json").write_text(json.dumps(d, indent=2) + "\n")
+    path = metadata_path(repo, date, meta.slug)
+    path.write_text(json.dumps(d, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
+def remove_project_metadata(project_dir: Path) -> None:
+    """Remove metadata files from a project before it is moved or published."""
+    for name in ("PROJECT.json", "RUN_SUMMARY.md"):
+        path = project_dir / name
+        if path.is_file():
+            path.unlink()
