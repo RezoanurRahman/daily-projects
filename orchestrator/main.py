@@ -20,6 +20,7 @@ from agents import Runner
 
 from . import gitops, portfolio
 from .cost import Budget, BudgetExceeded
+from .codex_runner import BUILDER_MODEL, DEEPSEEK_BASE_URL
 from .overseer import MAX_PARALLEL, MAX_SUBAGENTS, BudgetHooks, RunState, build_overseer, ensure_codex_home
 from .schemas import FinalReport
 
@@ -59,6 +60,8 @@ async def run() -> int:
             return 1
     if shutil.which("codex") is None:
         log.error("codex CLI not found on PATH")
+        return 1
+    if not _preflight_builder_model():
         return 1
 
     date = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
@@ -129,6 +132,29 @@ async def run() -> int:
     return 0
 
 
+def _preflight_builder_model() -> bool:
+    """Ask the builder provider for its model list and confirm BUILDER_MODEL is on it.
+
+    A wrong model id otherwise fails every builder silently and wastes the overseer's budget.
+    """
+    import json
+    import urllib.request
+
+    url = DEEPSEEK_BASE_URL.rstrip("/") + "/models"
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {os.environ['DEEPSEEK_API_KEY']}"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:  # noqa: S310
+            ids = sorted(m.get("id", "") for m in json.load(r).get("data", []))
+    except Exception as e:  # noqa: BLE001
+        log.warning("could not list builder models at %s: %s. Continuing.", url, e)
+        return True
+    log.info("builder provider models: %s", ", ".join(ids) or "(none listed)")
+    if ids and BUILDER_MODEL not in ids:
+        log.error("BUILDER_MODEL=%r is not offered by the provider. Set BUILDER_MODEL to one of the ids above.", BUILDER_MODEL)
+        return False
+    return True
+
+
 def _write_summary(state: RunState, report: FinalReport | None, failure: str, accepted: bool) -> None:
     lines = [
         f"# Run {state.date}",
@@ -145,6 +171,9 @@ def _write_summary(state: RunState, report: FinalReport | None, failure: str, ac
         "",
         "## Overseer report",
         report.model_dump_json(indent=2) if report else "(none)",
+        "",
+        "## Builder reports",
+        *[f"### {r.id} ok={r.ok} merged={r.merged} usd={r.usd}\n```\n{r.final_message[-1500:]}\n```\nstderr:\n```\n{r.stderr_tail}\n```" for r in state.builder_reports],
     ]
     target = state.project_dir if state.meta else state.repo
     (target / "RUN_SUMMARY.md").write_text("\n".join(lines) + "\n")
