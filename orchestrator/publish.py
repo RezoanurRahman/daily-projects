@@ -1,4 +1,4 @@
-"""Publish an accepted project as a standalone public GitHub repository."""
+"""Publish an accepted project as a standalone public GitHub repository, with its commit history."""
 
 from __future__ import annotations
 
@@ -56,10 +56,31 @@ def _free_repository_name(owner: str, base: str, token: str) -> str:
     return candidate
 
 
-def publish_project(repo: Path, project_dir: Path, meta: ProjectMeta, run_dir: Path, date: str) -> str:
-    """Create a public repo named after the slug from the accepted snapshot and push one clean commit.
+def build_history_worktree(repo: Path, project_rel: str, slug: str, run_dir: Path) -> tuple[Path, str]:
+    """Extract the project's commit history with the project folder as root.
 
-    `date` is kept in the signature for the commit trail; it is not part of the repository name."""
+    `git subtree split` keeps every commit that touched the folder, with the original author,
+    committer, date, and message. A final commit removes the orchestrator's metadata files.
+    Returns the worktree path and the temporary branch name.
+    """
+    branch = f"publish/{slug}"
+    gitops.git("branch", "-D", branch, cwd=repo, check=False)
+    r = gitops.git("subtree", "split", f"--prefix={project_rel}", "-b", branch, cwd=repo, check=False)
+    if r.returncode != 0:
+        raise PublishError(f"git subtree split failed: {r.stderr.strip()[-800:]}")
+    wt = Path(tempfile.mkdtemp(prefix=f"publish-{slug}-", dir=run_dir))
+    gitops.git("worktree", "add", "-q", str(wt), branch, cwd=repo)
+    gitops.git("rm", "-q", "-f", "--ignore-unmatch", "--", "PROJECT.json", "RUN_SUMMARY.md", cwd=wt, check=False)
+    if gitops.git("diff", "--staged", "--quiet", cwd=wt, check=False).returncode != 0:
+        gitops.git("commit", "-q", "-m", "chore: remove orchestrator metadata files", cwd=wt)
+    return wt, branch
+
+
+def publish_project(repo: Path, project_dir: Path, meta: ProjectMeta, run_dir: Path, date: str) -> str:
+    """Create a public repository named after the slug and push the project's full commit history.
+
+    `date` is kept in the signature for the commit trail; it is not part of the repository name.
+    """
     token = os.environ.get("DAILY_BOT_PAT")
     if not token:
         raise PublishError("DAILY_BOT_PAT is not available for repository publication")
@@ -68,39 +89,12 @@ def publish_project(repo: Path, project_dir: Path, meta: ProjectMeta, run_dir: P
     repository = _free_repository_name(owner, meta.slug, token)
     server_url = os.environ.get("GITHUB_SERVER_URL", "https://github.com").rstrip("/")
     public_url = f"{server_url}/{repository}"
-    publish_dir = Path(tempfile.mkdtemp(prefix=f"publish-{meta.slug}-", dir=run_dir))
+    project_rel = project_dir.resolve().relative_to(repo.resolve()).as_posix()
 
+    wt: Path | None = None
+    branch = ""
     try:
-        shutil.copytree(
-            project_dir,
-            publish_dir,
-            dirs_exist_ok=True,
-            ignore=shutil.ignore_patterns(
-                ".git",
-                "node_modules",
-                "dist",
-                "coverage",
-                ".cache",
-                "PROJECT.json",
-                "RUN_SUMMARY.md",
-            ),
-        )
-        gitops.git("init", "-b", "main", cwd=publish_dir)
-        gitops.git(
-            "config",
-            "user.name",
-            _git_identity(repo, "user.name", "kazi Rahman"),
-            cwd=publish_dir,
-        )
-        gitops.git(
-            "config",
-            "user.email",
-            _git_identity(repo, "user.email", "37733214+RezoanurRahman@users.noreply.github.com"),
-            cwd=publish_dir,
-        )
-        if not gitops.commit_all(publish_dir, f"feat: add {meta.slug}"):
-            raise PublishError("accepted project snapshot contains no files")
-
+        wt, branch = build_history_worktree(repo, project_rel, meta.slug, run_dir)
         env = dict(os.environ)
         env["GH_TOKEN"] = token
         result = subprocess.run(
@@ -111,12 +105,12 @@ def publish_project(repo: Path, project_dir: Path, meta: ProjectMeta, run_dir: P
                 repository,
                 "--public",
                 "--source",
-                str(publish_dir),
+                str(wt),
                 "--remote",
                 "origin",
                 "--push",
                 "--description",
-                meta.summary,
+                meta.summary[:350],
             ],
             cwd=repo,
             env=env,
@@ -132,4 +126,8 @@ def publish_project(repo: Path, project_dir: Path, meta: ProjectMeta, run_dir: P
     except Exception as e:  # noqa: BLE001
         raise PublishError(f"could not prepare {repository}: {type(e).__name__}: {e}") from e
     finally:
-        shutil.rmtree(publish_dir, ignore_errors=True)
+        if wt is not None:
+            gitops.git("worktree", "remove", "--force", str(wt), cwd=repo, check=False)
+            shutil.rmtree(wt, ignore_errors=True)
+        if branch:
+            gitops.git("branch", "-D", branch, cwd=repo, check=False)

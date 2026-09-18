@@ -240,7 +240,7 @@ orchestrator/
   checks.py       executed gates: install, lint, typecheck, test, build, smoke
   cost.py         USD cap; prices for both models are PLACEHOLDERS, set PRICES_JSON
   portfolio.py    root metadata and run summaries; regenerates root README table
-  publish.py      accepted-project snapshot, public repo creation, and push
+  publish.py      accepted-project history via git subtree split, public repo creation, push
   gitops.py       worktree, merge, commit helpers
   schemas.py      Pydantic models at every boundary
 ```
@@ -269,3 +269,6 @@ Secrets required in the GitHub repository: `OPENAI_API_KEY`, `DEEPSEEK_API_KEY`,
 - Leftover `PROJECT.json` and `RUN_SUMMARY.md` deleted from the GearLoop repository.
 - Kept by decision of the owner: PAT with Administration write, and the owner's own git identity
   on bot commits.
+- Publishing carries the commit history (owner decision 2026-09-19): `git subtree split` on the
+  project folder, then one extra commit that removes PROJECT.json and RUN_SUMMARY.md, then
+  `gh repo create --push`. Authors stay as committed on the runner.
