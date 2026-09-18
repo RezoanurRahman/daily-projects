@@ -37,14 +37,33 @@ def _git_identity(repo: Path, key: str, fallback: str) -> str:
     return value or fallback
 
 
-def publish_project(repo: Path, project_dir: Path, meta: ProjectMeta, run_dir: Path) -> str:
-    """Create a public repo from the accepted project snapshot and push one clean commit."""
+def _repository_exists(repository: str, token: str) -> bool:
+    env = dict(os.environ, GH_TOKEN=token)
+    r = subprocess.run(["gh", "repo", "view", repository, "--json", "name"], env=env, text=True, capture_output=True)
+    return r.returncode == 0
+
+
+def _free_repository_name(owner: str, base: str, token: str) -> str:
+    """Return owner/base, or owner/base-2, owner/base-3, ... if the name is taken."""
+    base = base[:90]
+    candidate = f"{owner}/{base}"
+    n = 2
+    while _repository_exists(candidate, token):
+        candidate = f"{owner}/{base}-{n}"
+        n += 1
+        if n > 20:
+            raise PublishError(f"no free repository name for {owner}/{base}")
+    return candidate
+
+
+def publish_project(repo: Path, project_dir: Path, meta: ProjectMeta, run_dir: Path, date: str) -> str:
+    """Create a public repo named <date>-<slug> from the accepted snapshot and push one clean commit."""
     token = os.environ.get("DAILY_BOT_PAT")
     if not token:
         raise PublishError("DAILY_BOT_PAT is not available for repository publication")
 
     owner = _repository_owner(repo)
-    repository = f"{owner}/{meta.slug}"
+    repository = _free_repository_name(owner, f"{date}-{meta.slug}", token)
     server_url = os.environ.get("GITHUB_SERVER_URL", "https://github.com").rstrip("/")
     public_url = f"{server_url}/{repository}"
     publish_dir = Path(tempfile.mkdtemp(prefix=f"publish-{meta.slug}-", dir=run_dir))

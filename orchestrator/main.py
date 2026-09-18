@@ -102,37 +102,9 @@ async def run() -> int:
         gitops.commit_all(REPO, f"chore: record failed run {state.date}")
         return 1
 
-    repository_url = ""
-    publication_failed = False
-    if accepted:
-        try:
-            repository_url = publish.publish_project(REPO, state.project_dir, state.meta, run_dir)
-            log.info("published %s to %s", state.meta.slug, repository_url)
-        except publish.PublishError as e:
-            failure = f"publication failed: {e}"
-            accepted = False
-            publication_failed = True
-            log.exception("project publication failed")
-
-    portfolio.remove_project_metadata(state.project_dir)
-    if not accepted:
-        draft_rel = f"draft/{state.date}-{state.meta.slug}"
-        (REPO / "draft").mkdir(exist_ok=True)
-        if gitops.tree(REPO, state.project_rel).strip():
-            gitops.git("mv", state.project_rel, draft_rel, cwd=REPO)
-        else:
-            shutil.rmtree(state.project_dir, ignore_errors=True)
-        state.project_rel = draft_rel
-    else:
-        gitops.git("rm", "-r", "-f", "--", state.project_rel, cwd=REPO, check=False)
-        shutil.rmtree(state.project_dir, ignore_errors=True)
-
-    portfolio.save_meta(
-        REPO,
-        state.date,
-        state.meta,
-        {
-            "status": "accepted" if accepted else "draft",
+    def meta_extra(status: str, repository_url: str = "") -> dict:
+        return {
+            "status": status,
             "verdict": report.verdict if report else "none",
             "summary": (report.summary if report and report.summary else state.meta.summary),
             "highlights": report.highlights if report else [],
@@ -142,8 +114,27 @@ async def run() -> int:
             "subagents": state.agents_spawned,
             "cost_usd": round(state.budget.spent_usd, 4),
             **({"repository_url": repository_url} if repository_url else {}),
-        },
-    )
+        }
+
+    # Record the project in the memory BEFORE publishing. If publishing succeeds and a later step
+    # crashes, the next run still knows this idea exists.
+    portfolio.save_meta(REPO, state.date, state.meta, meta_extra("publishing" if accepted else "draft"))
+    gitops.commit_all(REPO, f"chore: record {state.meta.slug} metadata", portfolio.RUNS_DIR)
+
+    repository_url = ""
+    publication_failed = False
+    if accepted:
+        try:
+            repository_url = publish.publish_project(REPO, state.project_dir, state.meta, run_dir, state.date)
+            log.info("published %s to %s", state.meta.slug, repository_url)
+        except publish.PublishError as e:
+            failure = f"publication failed: {e}"
+            accepted = False
+            publication_failed = True
+            log.exception("project publication failed")
+
+    _relocate_project(state, accepted)
+    portfolio.save_meta(REPO, state.date, state.meta, meta_extra("accepted" if accepted else "draft", repository_url))
     _write_summary(state, report, failure, accepted)
     portfolio.write_readme(REPO)
     status = "accepted" if accepted else "draft"
@@ -162,6 +153,26 @@ async def run() -> int:
     shutil.rmtree(run_dir, ignore_errors=True)
     log.info("done status=%s spent=%.4f", status, state.budget.spent_usd)
     return 1 if publication_failed else 0
+
+
+def _relocate_project(state: RunState, accepted: bool) -> None:
+    """Accepted: remove the code from this repository (it lives in its own repository now).
+    Draft: move the folder to draft/. Metadata files are removed through git first, so the
+    index and the disk agree before `git mv`."""
+    portfolio.remove_project_metadata(REPO, state.project_rel)
+    if accepted:
+        gitops.git("rm", "-r", "-q", "-f", "--ignore-unmatch", "--", state.project_rel, cwd=REPO, check=False)
+        shutil.rmtree(state.project_dir, ignore_errors=True)
+        return
+    draft_rel = f"draft/{state.date}-{state.meta.slug}"
+    (REPO / "draft").mkdir(exist_ok=True)
+    if gitops.tree(REPO, state.project_rel).strip():
+        gitops.git("mv", "-k", state.project_rel, draft_rel, cwd=REPO)
+    elif state.project_dir.is_dir() and any(state.project_dir.iterdir()):
+        shutil.move(str(state.project_dir), str(REPO / draft_rel))
+    else:
+        shutil.rmtree(state.project_dir, ignore_errors=True)
+    state.project_rel = draft_rel
 
 
 def _preflight_builder_model() -> bool:

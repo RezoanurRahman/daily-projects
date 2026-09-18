@@ -1,7 +1,7 @@
 """The repository is the memory and the storefront.
 
-Project metadata and run summaries live at the repository root. Accepted project code is
-published to its own repository, while drafts remain under ``draft/``.
+Project metadata and run summaries live under ``runs/``. Accepted project code is published to
+its own repository, while drafts remain under ``draft/``.
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ from .schemas import ProjectMeta
 
 MARK_BEGIN = "<!-- projects:begin -->"
 MARK_END = "<!-- projects:end -->"
+RUNS_DIR = "runs"
 PROJECT_SUFFIX = "-PROJECT.json"
 SUMMARY_SUFFIX = "-RUN_SUMMARY.md"
 PROJECT_FILE_RE = re.compile(r"^(?P<key>\d{4}-\d{2}-\d{2}-.+)-PROJECT\.json$")
@@ -26,12 +27,18 @@ agents, verified by executed lint, type check, tests, build, and smoke test befo
 """
 
 
+def runs_dir(repo: Path) -> Path:
+    d = repo / RUNS_DIR
+    d.mkdir(exist_ok=True)
+    return d
+
+
 def metadata_path(repo: Path, date: str, slug: str) -> Path:
-    return repo / f"{date}-{slug}{PROJECT_SUFFIX}"
+    return runs_dir(repo) / f"{date}-{slug}{PROJECT_SUFFIX}"
 
 
 def summary_path(repo: Path, date: str, slug: str) -> Path:
-    return repo / f"{date}-{slug}{SUMMARY_SUFFIX}"
+    return runs_dir(repo) / f"{date}-{slug}{SUMMARY_SUFFIX}"
 
 
 def _load(path: Path) -> dict | None:
@@ -64,8 +71,9 @@ def past_projects(repo: Path) -> list[dict]:
     out: list[dict] = []
     seen: set[str] = set()
 
-    for path in sorted(repo.glob(f"*{PROJECT_SUFFIX}")):
-        if d := _load_root_metadata(path):
+    # runs/ is the current location. The repository root is the legacy location.
+    for path in sorted((repo / RUNS_DIR).glob(f"*{PROJECT_SUFFIX}")) + sorted(repo.glob(f"*{PROJECT_SUFFIX}")):
+        if (d := _load_root_metadata(path)) and d["folder"] not in seen:
             out.append(d)
             seen.add(d["folder"])
 
@@ -118,7 +126,7 @@ def write_readme(repo: Path) -> None:
         elif (repo / "draft" / d["folder"]).is_dir():
             link = f"[{d.get('name')}](draft/{d['folder']}/)"
         else:
-            link = f"[{d.get('name')}]({d['folder']}{PROJECT_SUFFIX})"
+            link = f"[{d.get('name')}]({RUNS_DIR}/{d['folder']}{PROJECT_SUFFIX})"
         badge = "✅ accepted" if status == "accepted" else "🚧 draft"
         rows.append(
             f"| {d['date']} | {link} | {d.get('frontend')} + {d.get('backend')} | "
@@ -144,9 +152,17 @@ def save_meta(repo: Path, date: str, meta: ProjectMeta, extra: dict) -> Path:
     return path
 
 
-def remove_project_metadata(project_dir: Path) -> None:
-    """Remove metadata files from a project before it is moved or published."""
-    for name in ("PROJECT.json", "RUN_SUMMARY.md"):
-        path = project_dir / name
+def remove_project_metadata(repo: Path, project_rel: str) -> None:
+    """Remove metadata files from a project before it is moved or published.
+
+    Uses git rm so that the index and the disk agree. A tracked file that is deleted only from
+    disk makes a later `git mv` of the folder fail with "bad source".
+    """
+    from . import gitops
+
+    paths = [f"{project_rel}/PROJECT.json", f"{project_rel}/RUN_SUMMARY.md"]
+    gitops.git("rm", "-q", "-f", "--ignore-unmatch", "--", *paths, cwd=repo, check=False)
+    for rel in paths:
+        path = repo / rel
         if path.is_file():
             path.unlink()

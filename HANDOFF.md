@@ -53,8 +53,9 @@ daily-projects/
   orchestrator/
     main.py
     publish.py
-  YYYY-MM-DD-project-PROJECT.json
-  YYYY-MM-DD-project-RUN_SUMMARY.md
+  runs/
+    YYYY-MM-DD-project-PROJECT.json
+    YYYY-MM-DD-project-RUN_SUMMARY.md
   draft/
     YYYY-MM-DD-project/
 ```
@@ -256,3 +257,15 @@ Secrets required in the GitHub repository: `OPENAI_API_KEY`, `DEEPSEEK_API_KEY`,
 4. Confirm the Codex CLI accepts `wire_api = "chat"` with the DeepSeek endpoint and that the
    `-m deepseek-flash` model id is correct for that provider.
 5. Later: Docker in the runner so the overseer may choose Postgres; draft resume rule.
+
+## Review Fixes (2026-09-19)
+
+- Draft path crashed: a tracked `PROJECT.json` was deleted from disk before `git mv`, and git
+  refused with "bad source". Metadata files are now removed with `git rm` in `_relocate_project`.
+- Published repositories are named `<date>-<slug>`. A taken name gets `-2`, `-3`, ... suffix.
+- Metadata is committed under `runs/` before publishing, then updated with the repository URL.
+  A crash after publishing can no longer hide a published project from the memory list.
+- Metadata and run summaries moved from the repository root to `runs/`.
+- Leftover `PROJECT.json` and `RUN_SUMMARY.md` deleted from the GearLoop repository.
+- Kept by decision of the owner: PAT with Administration write, and the owner's own git identity
+  on bot commits.
