@@ -1,0 +1,35 @@
+{
+  "name": "Workshop Flow",
+  "slug": "workshop-flow",
+  "summary": "Workshop Flow was planned as a Svelte 5 + Vite frontend with a Fastify 5 TypeScript API for a seeded in-memory creative-workshop queue. The project folder and quality-gate configuration were initialized, but implementation could not proceed because every builder invocation failed before producing files.",
+  "frontend": "Svelte 5 + Vite",
+  "backend": "Fastify 5",
+  "storage": "in-memory",
+  "language": "typescript",
+  "status": "draft",
+  "verdict": "reject",
+  "highlights": [
+    "Project metadata was initialized for 2026-09-18-workshop-flow.",
+    "Quality gates were configured for install, lint, typecheck, tests, build, start, and the health endpoint.",
+    "Five builder waves were attempted, including foundation, backend, frontend, shared contract, and test tasks.",
+    "The product plan included a responsive kanban board, work-order creation, status movement, summary metrics, and API health coverage."
+  ],
+  "known_issues": [
+    "All 17 builder attempts failed due to the unavailable/invalid builder model configuration: deepseek-v4.1-flash was rejected by the supported-model service.",
+    "Only PROJECT.json exists; package.json, source code, tests, README, LICENSE, and CI workflow were not created.",
+    "Quality gates could not run: npm install failed because package.json is missing.",
+    "The app is not runnable and does not satisfy the acceptance criteria."
+  ],
+  "gates_passed": false,
+  "gates": {
+    "install": "npm install",
+    "lint": "npm run lint",
+    "typecheck": "npm run typecheck",
+    "test": "npm test",
+    "build": "npm run build",
+    "start": "npm start",
+    "smoke_url": "http://127.0.0.1:3000/api/health"
+  },
+  "subagents": 17,
+  "cost_usd": 0.0268
+}
