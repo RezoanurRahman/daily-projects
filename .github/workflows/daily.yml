@@ -1,0 +1,95 @@
+name: daily-project
+
+on:
+  schedule:
+    - cron: "17 3 * * *"   # 03:17 UTC. Not on the hour: cron queues are congested on the hour.
+  workflow_dispatch:
+    inputs:
+      max_usd:
+        description: "Cost cap for this run in USD"
+        default: "10"
+      theme:
+        description: "Optional theme hint for the overseer"
+        default: ""
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: daily-project
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350   # runner hard limit is 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          # DAILY_BOT_PAT: fine-grained PAT with contents:write and workflows:write on this repo.
+          # A push made with it triggers the generated projects' own CI workflows.
+          # GITHUB_TOKEN pushes do not trigger workflows.
+          token: ${{ secrets.DAILY_BOT_PAT }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: orchestrator/requirements.txt
+
+      - name: Install Codex CLI
+        run: npm i -g @openai/codex
+
+      - name: Install orchestrator
+        run: pip install -r orchestrator/requirements.txt
+
+      - name: Configure git identity
+        run: |
+          git config user.name "daily-bot"
+          git config user.email "daily-bot@users.noreply.github.com"
+
+      - name: Run orchestrator
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          PRICES_JSON: ${{ secrets.PRICES_JSON }}   # optional: real USD/1M prices for both models
+          MAX_USD: ${{ github.event.inputs.max_usd || '10' }}
+          THEME: ${{ github.event.inputs.theme }}
+          OVERSEER_MODEL: gpt-5.6-luna
+          OVERSEER_EFFORT: max
+          BUILDER_MODEL: deepseek-v4.1-flash
+          BUILDER_EFFORT: max
+          MAX_SUBAGENTS: "30"
+          MAX_PARALLEL: "6"
+          RUN_TIMEOUT_S: "18000"   # 5 h for the overseer, leaves time to commit a draft
+          CODEX_UNSAFE_OK: "1"     # runner is disposable; see HANDOFF.md
+        run: python -m orchestrator.main
+
+      - name: Push result
+        if: always()
+        run: |
+          git diff --quiet HEAD origin/${{ github.ref_name }} && echo "nothing to push" || git push origin HEAD:${{ github.ref_name }}
+
+      - name: Upload run log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-log
+          path: run.log
+          if-no-files-found: ignore
+
+      - name: Open issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create \
+            --title "daily-project failed on $(date -u +%F)" \
+            --body "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --label "daily-failure" || true

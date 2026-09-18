@@ -1,0 +1,157 @@
+"""Entry point. One run = one day = one project.
+
+Flow: load memory -> run the overseer under the budget and a wall-clock guard -> decide
+projects/ or draft/ -> write metadata and README -> commit. The workflow pushes.
+Exit code 0 when a commit was produced (accepted or draft). Exit code 1 on a crash.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import datetime as dt
+import logging
+import os
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+from agents import Runner
+
+from . import gitops, portfolio
+from .cost import Budget, BudgetExceeded
+from .overseer import MAX_PARALLEL, MAX_SUBAGENTS, BudgetHooks, RunState, build_overseer, ensure_codex_home
+from .schemas import FinalReport
+
+REPO = Path(os.environ.get("REPO_ROOT", Path(__file__).resolve().parent.parent))
+MAX_USD = float(os.environ.get("MAX_USD", "10"))
+RUN_TIMEOUT_S = int(os.environ.get("RUN_TIMEOUT_S", str(5 * 3600)))
+MAX_TURNS = int(os.environ.get("MAX_TURNS", "400"))
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(name)s %(levelname)s %(message)s",
+    handlers=[logging.StreamHandler(sys.stdout), logging.FileHandler(REPO / "run.log", mode="w")],
+)
+log = logging.getLogger("main")
+
+
+def _initial_prompt(state: RunState) -> str:
+    theme = os.environ.get("THEME", "").strip()
+    return f"""Today is {state.date}. Build today's project.
+
+Budget: {state.budget.max_usd:.2f} USD total for this run, including your own tokens.
+Sub-agents: at most {MAX_SUBAGENTS}, at most {MAX_PARALLEL} in parallel.
+Wall clock: about {RUN_TIMEOUT_S // 3600} hours.
+{f'Theme hint from the owner: {theme}' if theme else ''}
+
+Previous projects (do not repeat an idea or a frontend+backend combination):
+{portfolio.past_projects_text(state.repo)}
+
+Start with init_project.
+"""
+
+
+async def run() -> int:
+    for k in ("OPENAI_API_KEY", "DEEPSEEK_API_KEY"):
+        if not os.environ.get(k):
+            log.error("missing %s", k)
+            return 1
+    if shutil.which("codex") is None:
+        log.error("codex CLI not found on PATH")
+        return 1
+
+    date = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+    run_dir = Path(tempfile.mkdtemp(prefix=f"daily-{date}-"))
+    state = RunState(
+        repo=REPO,
+        date=date,
+        budget=Budget(max_usd=MAX_USD),
+        run_dir=run_dir,
+        codex_home=ensure_codex_home(run_dir),
+        branch=gitops.current_branch(REPO),
+    )
+    log.info("run start date=%s branch=%s cap=%.2f", date, state.branch, MAX_USD)
+
+    report: FinalReport | None = None
+    failure = ""
+    try:
+        result = await asyncio.wait_for(
+            Runner.run(build_overseer(), _initial_prompt(state), context=state, hooks=BudgetHooks(), max_turns=MAX_TURNS),
+            timeout=RUN_TIMEOUT_S,
+        )
+        report = result.final_output_as(FinalReport)
+    except BudgetExceeded as e:
+        failure = str(e)
+    except asyncio.TimeoutError:
+        failure = f"wall clock limit {RUN_TIMEOUT_S}s reached"
+    except Exception as e:  # noqa: BLE001
+        failure = f"{type(e).__name__}: {e}"
+        log.exception("overseer crashed")
+
+    gates_ok = bool(state.last_gate_report and state.last_gate_report.all_passed)
+    accepted = report is not None and report.verdict == "accept" and gates_ok
+    log.info("verdict=%s gates_ok=%s failure=%r", report.verdict if report else None, gates_ok, failure)
+
+    if state.meta is None:
+        log.error("no project was initialised. %s", failure)
+        _write_summary(state, report, failure, accepted=False)
+        return 1
+
+    if not accepted:
+        draft_rel = f"draft/{state.date}-{state.meta.slug}"
+        (REPO / "draft").mkdir(exist_ok=True)
+        gitops.git("mv", state.project_rel, draft_rel, cwd=REPO)
+        state.project_rel = draft_rel
+
+    portfolio.save_meta(
+        state.project_dir,
+        state.meta,
+        {
+            "status": "accepted" if accepted else "draft",
+            "verdict": report.verdict if report else "none",
+            "summary": (report.summary if report and report.summary else state.meta.summary),
+            "highlights": report.highlights if report else [],
+            "known_issues": (report.known_issues if report else []) + ([failure] if failure else []),
+            "gates_passed": gates_ok,
+            "gates": state.gates.model_dump() if state.gates else {},
+            "subagents": state.agents_spawned,
+            "cost_usd": round(state.budget.spent_usd, 4),
+        },
+    )
+    _write_summary(state, report, failure, accepted)
+    portfolio.write_readme(REPO)
+    gitops.git("add", "-A", "projects", "draft", "README.md", cwd=REPO, check=False)
+    status = "accepted" if accepted else "draft"
+    gitops.git("commit", "-q", "-m", f"daily {state.date}: {state.meta.slug} [{status}] {state.budget.spent_usd:.2f} USD", cwd=REPO, check=False)
+    shutil.rmtree(run_dir, ignore_errors=True)
+    log.info("done status=%s spent=%.4f", status, state.budget.spent_usd)
+    return 0
+
+
+def _write_summary(state: RunState, report: FinalReport | None, failure: str, accepted: bool) -> None:
+    lines = [
+        f"# Run {state.date}",
+        "",
+        f"Status: {'accepted' if accepted else 'draft'}",
+        f"Failure: {failure or 'none'}",
+        f"Sub-agents: {state.agents_spawned}/{MAX_SUBAGENTS}",
+        "",
+        "## Cost",
+        state.budget.report(),
+        "",
+        "## Gates",
+        state.last_gate_report.model_dump_json(indent=2) if state.last_gate_report else "(never run)",
+        "",
+        "## Overseer report",
+        report.model_dump_json(indent=2) if report else "(none)",
+    ]
+    target = state.project_dir if state.meta else state.repo
+    (target / "RUN_SUMMARY.md").write_text("\n".join(lines) + "\n")
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary_path:
+        Path(summary_path).write_text("\n".join(lines[:9]) + "\n")
+
+
+if __name__ == "__main__":
+    sys.exit(asyncio.run(run()))
