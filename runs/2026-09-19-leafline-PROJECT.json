@@ -6,7 +6,7 @@
   "backend": "Koa 3 + @koa/router",
   "storage": "in-memory",
   "language": "typescript",
-  "status": "draft",
+  "status": "accepted",
   "verdict": "accept",
   "highlights": [
     "Shared TypeScript API contract with validated plant CRUD, watering schedules, care actions, filtering, activity history, and overview statistics.",
@@ -17,7 +17,7 @@
   ],
   "known_issues": [
     "Storage is intentionally process-local and resets to the seeded collection whenever the server restarts; persistence and authentication are outside the scope of this portfolio app.",
-    "publication failed: gh repo create RezoanurRahman/leafline failed: /tmp/daily-2026-09-19-qxhj7b5f/publish-leafline-wkjhdoik is not a git repository. Run `git -C \"/tmp/daily-2026-09-19-qxhj7b5f/publish-leafline-wkjhdoik\" init` to initialize it"
+    "Publication failed during the run (gh repo create was handed a linked git worktree) and the project was demoted to a draft. Fixed in 5f71efc and republished by hand on 2026-09-19 with its full commit history."
   ],
   "gates_passed": true,
   "gates": {
@@ -30,5 +30,6 @@
     "smoke_url": "http://127.0.0.1:3000/api/health"
   },
   "subagents": 6,
-  "cost_usd": 0.4558
+  "cost_usd": 0.4558,
+  "repository_url": "https://github.com/RezoanurRahman/leafline"
 }
