@@ -1,0 +1,33 @@
+{
+  "name": "Leafline",
+  "slug": "leafline",
+  "summary": "Built Leafline, a responsive plant-care dashboard using SolidJS 1.9 + Vite and a Koa 3 TypeScript API with seeded in-memory storage. It supports plant collection management, care scheduling and logging, activity history, responsive views, production serving, and documented local setup.",
+  "frontend": "SolidJS 1.9 + Vite",
+  "backend": "Koa 3 + @koa/router",
+  "storage": "in-memory",
+  "language": "typescript",
+  "status": "publishing",
+  "verdict": "accept",
+  "highlights": [
+    "Shared TypeScript API contract with validated plant CRUD, watering schedules, care actions, filtering, activity history, and overview statistics.",
+    "Polished responsive UI with overview and collection views, search/status filters, add and remove dialogs, care logging, loading states, toasts, and accessible controls.",
+    "Seeded collection of eight varied plants plus deterministic Vitest coverage with 27 passing unit tests.",
+    "MIT license, portfolio-quality README, three-command quick start, API documentation, and GitHub Actions CI workflow.",
+    "All quality gates passed: install, ESLint plus Prettier, strict typecheck, tests, production build, and health endpoint smoke test."
+  ],
+  "known_issues": [
+    "Storage is intentionally process-local and resets to the seeded collection whenever the server restarts; persistence and authentication are outside the scope of this portfolio app."
+  ],
+  "gates_passed": true,
+  "gates": {
+    "install": "npm install",
+    "lint": "npm run lint && npm run format:check",
+    "typecheck": "npm run typecheck",
+    "test": "npm test",
+    "build": "npm run build",
+    "start": "npm run start",
+    "smoke_url": "http://127.0.0.1:3000/api/health"
+  },
+  "subagents": 6,
+  "cost_usd": 0.4558
+}
