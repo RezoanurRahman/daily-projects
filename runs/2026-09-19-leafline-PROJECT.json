@@ -6,7 +6,7 @@
   "backend": "Koa 3 + @koa/router",
   "storage": "in-memory",
   "language": "typescript",
-  "status": "publishing",
+  "status": "draft",
   "verdict": "accept",
   "highlights": [
     "Shared TypeScript API contract with validated plant CRUD, watering schedules, care actions, filtering, activity history, and overview statistics.",
@@ -16,7 +16,8 @@
     "All quality gates passed: install, ESLint plus Prettier, strict typecheck, tests, production build, and health endpoint smoke test."
   ],
   "known_issues": [
-    "Storage is intentionally process-local and resets to the seeded collection whenever the server restarts; persistence and authentication are outside the scope of this portfolio app."
+    "Storage is intentionally process-local and resets to the seeded collection whenever the server restarts; persistence and authentication are outside the scope of this portfolio app.",
+    "publication failed: gh repo create RezoanurRahman/leafline failed: /tmp/daily-2026-09-19-qxhj7b5f/publish-leafline-wkjhdoik is not a git repository. Run `git -C \"/tmp/daily-2026-09-19-qxhj7b5f/publish-leafline-wkjhdoik\" init` to initialize it"
   ],
   "gates_passed": true,
   "gates": {
