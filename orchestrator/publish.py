@@ -11,6 +11,12 @@ from pathlib import Path
 from . import gitops
 from .schemas import ProjectMeta
 
+#: Branch name the published repository gets. GitHub makes the first pushed branch the default,
+#: so the split branch must be renamed before the push or the default branch becomes `publish/<slug>`.
+PUBLISHED_BRANCH = "main"
+
+METADATA_FILES = ("PROJECT.json", "RUN_SUMMARY.md")
+
 
 class PublishError(RuntimeError):
     """Raised when the standalone repository cannot be created or pushed."""
@@ -33,8 +39,7 @@ def _repository_owner(repo: Path) -> str:
 
 
 def _git_identity(repo: Path, key: str, fallback: str) -> str:
-    value = gitops.git("config", key, cwd=repo, check=False).stdout.strip()
-    return value or fallback
+    return gitops.git("config", key, cwd=repo, check=False).stdout.strip() or fallback
 
 
 def _repository_exists(repository: str, token: str) -> bool:
@@ -56,30 +61,103 @@ def _free_repository_name(owner: str, base: str, token: str) -> str:
     return candidate
 
 
-def build_history_worktree(repo: Path, project_rel: str, slug: str, run_dir: Path) -> tuple[Path, str]:
-    """Extract the project's commit history with the project folder as root.
+def assert_gh_source_dir(path: Path) -> None:
+    """Fail now, with the reason, if `gh repo create --source path` would reject `path`.
+
+    `gh` accepts a source directory only when `git rev-parse --git-dir` prints exactly `.git`
+    (cli/cli, `isLocalRepo`). A linked worktree prints an absolute path into the parent
+    repository's `.git/worktrees/...`, so `gh` calls it "not a git repository" — the failure
+    that lost the 2026-09-19 leafline publication after the whole build had been paid for.
+    This check runs before `gh` so the same mistake is caught by a test, not by a daily run.
+    """
+    r = gitops.git("rev-parse", "--git-dir", cwd=path, check=False)
+    git_dir = r.stdout.strip()
+    if r.returncode != 0 or git_dir != ".git":
+        printed = git_dir or r.stderr.strip() or f"exit {r.returncode}"
+        raise PublishError(
+            f"{path} is not a standalone git repository, so `gh repo create --source` would "
+            f"reject it: `git rev-parse --git-dir` printed {printed!r}, expected '.git'. "
+            "A linked git worktree is not acceptable here; clone instead."
+        )
+    if gitops.git("rev-parse", "--verify", "-q", "HEAD", cwd=path, check=False).returncode != 0:
+        raise PublishError(f"{path} has no commit to push")
+
+
+def build_history_checkout(
+    repo: Path, project_rel: str, slug: str, run_dir: Path, ref: str = "HEAD"
+) -> tuple[Path, str]:
+    """Extract the project's commit history into a standalone repository, project folder at root.
 
     `git subtree split` keeps every commit that touched the folder, with the original author,
-    committer, date, and message. A final commit removes the orchestrator's metadata files.
-    Returns the worktree path and the temporary branch name.
+    committer, date, and message. The split branch is then *cloned* — not added as a worktree —
+    because `gh repo create --source` only accepts a standalone repository (see
+    `assert_gh_source_dir`). A final commit removes the orchestrator's metadata files.
+
+    `ref` is where the history is read from. It matters when a project is republished after it
+    was moved: `git subtree split` matches a literal prefix and does not follow renames, so a
+    draft must be split at its pre-move prefix and pre-move commit.
+
+    Returns the clone path and the temporary branch name left behind in `repo`.
     """
     branch = f"publish/{slug}"
     gitops.git("branch", "-D", branch, cwd=repo, check=False)
-    r = gitops.git("subtree", "split", f"--prefix={project_rel}", "-b", branch, cwd=repo, check=False)
+
+    # `git subtree split` verifies the prefix against HEAD of the checkout it runs in, not
+    # against the ref it is given, so an older layout is read from a throwaway worktree at `ref`.
+    split_cwd = repo
+    split_wt: Path | None = None
+    if ref != "HEAD":
+        split_wt = Path(tempfile.mkdtemp(prefix=f"split-{slug}-", dir=run_dir))
+        w = gitops.git("worktree", "add", "-q", "--detach", str(split_wt), ref, cwd=repo, check=False)
+        if w.returncode != 0:
+            raise PublishError(f"git worktree add at {ref} failed: {w.stderr.strip()[-800:]}")
+        split_cwd = split_wt
+    try:
+        r = gitops.git("subtree", "split", f"--prefix={project_rel}", "-b", branch, cwd=split_cwd, check=False)
+    finally:
+        if split_wt is not None:
+            gitops.git("worktree", "remove", "--force", str(split_wt), cwd=repo, check=False)
+            shutil.rmtree(split_wt, ignore_errors=True)
     if r.returncode != 0:
         raise PublishError(f"git subtree split failed: {r.stderr.strip()[-800:]}")
-    wt = Path(tempfile.mkdtemp(prefix=f"publish-{slug}-", dir=run_dir))
-    gitops.git("worktree", "add", "-q", str(wt), branch, cwd=repo)
-    gitops.git("rm", "-q", "-f", "--ignore-unmatch", "--", "PROJECT.json", "RUN_SUMMARY.md", cwd=wt, check=False)
-    if gitops.git("diff", "--staged", "--quiet", cwd=wt, check=False).returncode != 0:
-        gitops.git("commit", "-q", "-m", "chore: remove orchestrator metadata files", cwd=wt)
-    return wt, branch
+
+    dest = Path(tempfile.mkdtemp(prefix=f"publish-{slug}-", dir=run_dir))
+    c = gitops.git(
+        "clone", "--quiet", "--no-hardlinks", "--single-branch", "--branch", branch, str(repo), str(dest),
+        cwd=repo, check=False,
+    )
+    if c.returncode != 0:
+        raise PublishError(f"git clone of {branch} failed: {c.stderr.strip()[-800:]}")
+
+    # The clone points at this repository and inherits none of its local config.
+    gitops.git("remote", "remove", "origin", cwd=dest, check=False)
+    gitops.git("branch", "-M", PUBLISHED_BRANCH, cwd=dest)
+    gitops.git("config", "user.name", _git_identity(repo, "user.name", "kazi Rahman"), cwd=dest)
+    gitops.git("config", "user.email", _git_identity(repo, "user.email", "37733214+RezoanurRahman@users.noreply.github.com"), cwd=dest)
+
+    gitops.git("rm", "-q", "-f", "--ignore-unmatch", "--", *METADATA_FILES, cwd=dest, check=False)
+    if gitops.git("diff", "--staged", "--quiet", cwd=dest, check=False).returncode != 0:
+        gitops.git("commit", "-q", "-m", "chore: remove orchestrator metadata files", cwd=dest)
+
+    assert_gh_source_dir(dest)
+    return dest, branch
 
 
-def publish_project(repo: Path, project_dir: Path, meta: ProjectMeta, run_dir: Path, date: str) -> str:
+def publish_project(
+    repo: Path,
+    project_dir: Path,
+    meta: ProjectMeta,
+    run_dir: Path,
+    date: str,
+    history_prefix: str = "",
+    history_ref: str = "HEAD",
+) -> str:
     """Create a public repository named after the slug and push the project's full commit history.
 
     `date` is kept in the signature for the commit trail; it is not part of the repository name.
+    `history_prefix` and `history_ref` default to the project folder at HEAD. Override both to
+    republish a project whose folder has since moved, e.g. an accepted build that was demoted to
+    `draft/` because publication failed.
     """
     token = os.environ.get("DAILY_BOT_PAT")
     if not token:
@@ -89,12 +167,12 @@ def publish_project(repo: Path, project_dir: Path, meta: ProjectMeta, run_dir: P
     repository = _free_repository_name(owner, meta.slug, token)
     server_url = os.environ.get("GITHUB_SERVER_URL", "https://github.com").rstrip("/")
     public_url = f"{server_url}/{repository}"
-    project_rel = project_dir.resolve().relative_to(repo.resolve()).as_posix()
+    project_rel = history_prefix or project_dir.resolve().relative_to(repo.resolve()).as_posix()
 
-    wt: Path | None = None
+    source: Path | None = None
     branch = ""
     try:
-        wt, branch = build_history_worktree(repo, project_rel, meta.slug, run_dir)
+        source, branch = build_history_checkout(repo, project_rel, meta.slug, run_dir, history_ref)
         env = dict(os.environ)
         env["GH_TOKEN"] = token
         result = subprocess.run(
@@ -105,7 +183,7 @@ def publish_project(repo: Path, project_dir: Path, meta: ProjectMeta, run_dir: P
                 repository,
                 "--public",
                 "--source",
-                str(wt),
+                str(source),
                 "--remote",
                 "origin",
                 "--push",
@@ -126,8 +204,7 @@ def publish_project(repo: Path, project_dir: Path, meta: ProjectMeta, run_dir: P
     except Exception as e:  # noqa: BLE001
         raise PublishError(f"could not prepare {repository}: {type(e).__name__}: {e}") from e
     finally:
-        if wt is not None:
-            gitops.git("worktree", "remove", "--force", str(wt), cwd=repo, check=False)
-            shutil.rmtree(wt, ignore_errors=True)
+        if source is not None:
+            shutil.rmtree(source, ignore_errors=True)
         if branch:
             gitops.git("branch", "-D", branch, cwd=repo, check=False)

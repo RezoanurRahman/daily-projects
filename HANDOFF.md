@@ -240,10 +240,15 @@ orchestrator/
   checks.py       executed gates: install, lint, typecheck, test, build, smoke
   cost.py         USD cap; prices for both models are PLACEHOLDERS, set PRICES_JSON
   portfolio.py    root metadata and run summaries; regenerates root README table
-  publish.py      accepted-project history via git subtree split, public repo creation, push
+  publish.py      accepted-project history via git subtree split, clone, public repo creation, push
   gitops.py       worktree, merge, commit helpers
   schemas.py      Pydantic models at every boundary
+tests/
+  conftest.py     throwaway repository that looks like a finished run, plus a fake `gh`
+  test_publish.py publish path, offline. Runs in CI and before every daily run.
 ```
+
+Run them with `pip install -r orchestrator/requirements-dev.txt && python -m pytest tests -q`.
 
 Secrets required in the GitHub repository: `OPENAI_API_KEY`, `DEEPSEEK_API_KEY`, `DAILY_BOT_PAT`
 (fine-grained, repository Administration:write + Contents:write + Workflows:write), optional
@@ -272,3 +277,34 @@ Secrets required in the GitHub repository: `OPENAI_API_KEY`, `DEEPSEEK_API_KEY`,
 - Publishing carries the commit history (owner decision 2026-09-19): `git subtree split` on the
   project folder, then one extra commit that removes PROJECT.json and RUN_SUMMARY.md, then
   `gh repo create --push`. Authors stay as committed on the runner.
+
+## Leafline Publication Failure (2026-09-19)
+
+Leafline passed every gate and was then demoted to a draft by the publish step:
+
+```
+gh repo create RezoanurRahman/leafline failed: <run dir>/publish-leafline-wkjhdoik
+is not a git repository. Run `git -C "<run dir>/publish-leafline-wkjhdoik" init` to initialize it
+```
+
+Cause: the commit-history change (fc011b2) handed `gh repo create --source` a **linked git
+worktree**. `gh` accepts a source directory only when `git rev-parse --git-dir` prints exactly
+`.git`; a linked worktree prints an absolute path into the parent repository's
+`.git/worktrees/...`, so `gh` calls it "not a git repository". The version before fc011b2 passed
+a `git init` directory, which is why the earlier shelfmark publication worked.
+
+Fixed, and guarded against a repeat:
+
+- `build_history_checkout` **clones** the split branch instead of adding a worktree. A clone is a
+  standalone repository, so `gh` accepts it.
+- The clone drops the inherited `origin`, copies the repository's git identity (a clone inherits
+  no local config), and renames the split branch to `main` — GitHub makes the first pushed branch
+  the default, so the old code would have published a repository whose default branch was
+  `publish/<slug>`.
+- `assert_gh_source_dir` re-checks gh's own precondition before gh is called, so the failure is
+  reported as a precondition, not as a confusing gh message at the end of a paid run.
+- `tests/` exercises the whole publish path offline, with a fake `gh` that enforces the same
+  `--source` rule. The end-to-end test reproduces the leafline error against fc011b2's code and
+  passes against the fix.
+- CI (`.github/workflows/ci.yml`) runs the tests on every push and pull request, and `daily.yml`
+  runs them before the orchestrator starts spending money.

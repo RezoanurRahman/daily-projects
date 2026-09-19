@@ -47,12 +47,17 @@ jobs:
         run: npm i -g @openai/codex
 
       - name: Install orchestrator
-        run: pip install -r orchestrator/requirements.txt
+        run: pip install -r orchestrator/requirements.txt -r orchestrator/requirements-dev.txt
 
       - name: Configure git identity
         run: |
           git config user.name "kazi Rahman"
           git config user.email "37733214+RezoanurRahman@users.noreply.github.com"
+
+      # A broken pipeline must cost nothing. The publish path in particular runs only at the
+      # very end of a run, so an untested regression there throws away the whole day's work.
+      - name: Orchestrator tests
+        run: python -m pytest tests -q
 
       - name: Run orchestrator
         env:
