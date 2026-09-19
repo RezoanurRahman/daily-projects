@@ -1,0 +1,9 @@
+{
+  "name": "Leafline",
+  "slug": "leafline",
+  "summary": "Leafline is a calm plant-care dashboard for keeping houseplants thriving. Track your collection, see what needs attention, and log watering or care actions in one focused workspace.",
+  "frontend": "SolidJS 1.9 + Vite",
+  "backend": "Koa 3 + @koa/router",
+  "storage": "in-memory",
+  "language": "typescript"
+}
