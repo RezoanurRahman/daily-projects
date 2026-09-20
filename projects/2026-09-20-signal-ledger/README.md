@@ -91,8 +91,7 @@ curl http://127.0.0.1:4173/api/health
 ```json
 {
   "status": "ok",
-  "service": "signal-ledger",
-  "uptimeSeconds": 1.42
+  "service": "signal-ledger"
 }
 ```
 
