@@ -1,0 +1,9 @@
+{
+  "name": "Signal Ledger",
+  "slug": "signal-ledger",
+  "summary": "Signal Ledger is a focused decision register for teams: capture the reasoning behind important choices, keep follow-up actions visible, and surface reviews before they go stale. A Lit dashboard and Hapi API make the local-first workflow easy to run and inspect.",
+  "frontend": "Lit 3 + Vite",
+  "backend": "Hapi 21 + Node adapter",
+  "storage": "in-memory",
+  "language": "typescript"
+}
