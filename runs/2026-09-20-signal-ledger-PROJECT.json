@@ -1,0 +1,33 @@
+{
+  "name": "Signal Ledger",
+  "slug": "signal-ledger",
+  "summary": "Built Signal Ledger, a local-first decision register for capturing team rationale, review dates, statuses, and follow-up actions. It includes a polished Lit dashboard, Hapi API with seeded in-memory data, responsive views and filters, and production serving with documented setup.",
+  "frontend": "Lit 3 + Vite",
+  "backend": "Hapi 21 + Node adapter",
+  "storage": "in-memory",
+  "language": "typescript",
+  "status": "publishing",
+  "verdict": "accept",
+  "highlights": [
+    "Lit 3 + Vite frontend with responsive navigation, search, status/tag filters, review and open-action views, decision detail panels, CRUD forms, and activity feed.",
+    "Strictly typed Hapi API with shared domain contracts, decision/action endpoints, overview metrics, health endpoint, safe SPA fallback, and path traversal protection.",
+    "Clone-safe in-memory LedgerStore with realistic seeded decisions, derived review/action metrics, mutation activity tracking, and comprehensive Vitest coverage.",
+    "Complete quality workflow: ESLint + Prettier, TypeScript checks, Vitest tests, Vite/server build, start command, smoke health check, README, MIT license, and GitHub Actions CI.",
+    "Repository hygiene includes ignored generated artifacts, no tracked dependencies or orchestrator metadata, and a three-command quick start."
+  ],
+  "known_issues": [
+    "A full npm audit reports two moderate dev-only advisories in Vitest/@vitest/mocker; npm audit --omit=dev reports no production vulnerabilities, and remediation requires a breaking Vitest upgrade."
+  ],
+  "gates_passed": true,
+  "gates": {
+    "install": "npm install",
+    "lint": "npm run lint",
+    "typecheck": "npm run typecheck",
+    "test": "npm test",
+    "build": "npm run build",
+    "start": "npm run start",
+    "smoke_url": "http://127.0.0.1:4173/api/health"
+  },
+  "subagents": 19,
+  "cost_usd": 1.5735
+}
