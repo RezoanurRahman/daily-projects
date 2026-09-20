@@ -7,3 +7,5 @@ coverage/
 .env
 .env.*
 !.env.example
+PROJECT.json
+RUN_SUMMARY.md
