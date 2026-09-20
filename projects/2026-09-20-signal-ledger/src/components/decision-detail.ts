@@ -210,7 +210,10 @@ export class DecisionDetail extends LitElement {
       font-weight: 650;
       line-height: 1.4;
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
     }
 
     .sl-icon-button:hover {
@@ -472,7 +475,10 @@ export class DecisionDetail extends LitElement {
       font-weight: 650;
       line-height: 1;
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
     }
 
     .sl-button--primary {
@@ -721,13 +727,15 @@ export class DecisionDetail extends LitElement {
           <p class="sl-detail__body">${outcome === '' ? 'Not decided yet.' : outcome}</p>
         </div>
 
-        ${tags.length > 0
-          ? html`
-              <ul class="sl-detail__tags" aria-label="Tags">
-                ${tags.map((tag) => html`<li class="sl-detail__tag">${tag}</li>`)}
-              </ul>
-            `
-          : nothing}
+        ${
+          tags.length > 0
+            ? html`
+                <ul class="sl-detail__tags" aria-label="Tags">
+                  ${tags.map((tag) => html`<li class="sl-detail__tag">${tag}</li>`)}
+                </ul>
+              `
+            : nothing
+        }
 
         <section class="sl-detail__actions" aria-label="Follow-up actions">
           <header class="sl-detail__actions-head">
@@ -737,52 +745,56 @@ export class DecisionDetail extends LitElement {
             </span>
           </header>
 
-          ${actions.length === 0
-            ? html`<p class="sl-detail__note">No follow-ups yet. Add the first one below.</p>`
-            : html`
-                <ul class="sl-checklist">
-                  ${actions.map((action) => {
-                    const completed = action.completed === true;
-                    const label = textOr(action.label, 'Untitled action');
-                    const assignee = readText(action.assignee);
-                    const due = formatDate(action.dueDate);
-                    const dueKey = dateKey(action.dueDate);
-                    const overdue = dueKey !== '' && dueKey <= todayKey() && !completed;
-                    const dueClass = overdue
-                      ? 'sl-checklist__due sl-checklist__due--overdue'
-                      : 'sl-checklist__due';
-                    const itemClass = completed
-                      ? 'sl-checklist__item sl-checklist__item--done'
-                      : 'sl-checklist__item';
-                    const toggleLabel = completed ? `Reopen ${label}` : `Complete ${label}`;
+          ${
+            actions.length === 0
+              ? html`<p class="sl-detail__note">No follow-ups yet. Add the first one below.</p>`
+              : html`
+                  <ul class="sl-checklist">
+                    ${actions.map((action) => {
+                      const completed = action.completed === true;
+                      const label = textOr(action.label, 'Untitled action');
+                      const assignee = readText(action.assignee);
+                      const due = formatDate(action.dueDate);
+                      const dueKey = dateKey(action.dueDate);
+                      const overdue = dueKey !== '' && dueKey <= todayKey() && !completed;
+                      const dueClass = overdue
+                        ? 'sl-checklist__due sl-checklist__due--overdue'
+                        : 'sl-checklist__due';
+                      const itemClass = completed
+                        ? 'sl-checklist__item sl-checklist__item--done'
+                        : 'sl-checklist__item';
+                      const toggleLabel = completed ? `Reopen ${label}` : `Complete ${label}`;
 
-                    return html`
-                      <li class=${itemClass}>
-                        <label class="sl-checklist__label">
-                          <input
-                            class="sl-checklist__box"
-                            type="checkbox"
-                            .checked=${completed}
-                            aria-label=${toggleLabel}
-                            @change=${(event: Event) => this.onToggle(action, event)}
-                          />
-                          <span class="sl-checklist__text">${label}</span>
-                        </label>
-                        <p class="sl-checklist__meta">
-                          <span>${assignee === '' ? 'Unassigned' : assignee}</span>
-                          ${due === ''
-                            ? nothing
-                            : html`
-                                <span class=${dueClass}>
-                                  ${overdue ? 'Overdue' : 'Due'} ${due}
-                                </span>
-                              `}
-                        </p>
-                      </li>
-                    `;
-                  })}
-                </ul>
-              `}
+                      return html`
+                        <li class=${itemClass}>
+                          <label class="sl-checklist__label">
+                            <input
+                              class="sl-checklist__box"
+                              type="checkbox"
+                              .checked=${completed}
+                              aria-label=${toggleLabel}
+                              @change=${(event: Event) => this.onToggle(action, event)}
+                            />
+                            <span class="sl-checklist__text">${label}</span>
+                          </label>
+                          <p class="sl-checklist__meta">
+                            <span>${assignee === '' ? 'Unassigned' : assignee}</span>
+                            ${
+                              due === ''
+                                ? nothing
+                                : html`
+                                    <span class=${dueClass}>
+                                      ${overdue ? 'Overdue' : 'Due'} ${due}
+                                    </span>
+                                  `
+                            }
+                          </p>
+                        </li>
+                      `;
+                    })}
+                  </ul>
+                `
+          }
 
           <form
             class="sl-add"
@@ -827,9 +839,11 @@ export class DecisionDetail extends LitElement {
                 @input=${this.onDraftInput}
               />
             </div>
-            ${this.addError === ''
-              ? nothing
-              : html`<p class="sl-add__error" role="alert">${this.addError}</p>`}
+            ${
+              this.addError === ''
+                ? nothing
+                : html`<p class="sl-add__error" role="alert">${this.addError}</p>`
+            }
             <button class="sl-button sl-button--primary sl-add__submit" type="submit">
               Add action
             </button>

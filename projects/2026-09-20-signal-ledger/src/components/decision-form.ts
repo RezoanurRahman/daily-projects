@@ -292,7 +292,10 @@ export class DecisionForm extends LitElement {
       font-weight: 650;
       line-height: 1;
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
     }
 
     .sl-button--primary {
@@ -682,9 +685,11 @@ export class DecisionForm extends LitElement {
               />
             </div>
 
-            ${this.formError === ''
-              ? nothing
-              : html`<p class="sl-form__error" role="alert">${this.formError}</p>`}
+            ${
+              this.formError === ''
+                ? nothing
+                : html`<p class="sl-form__error" role="alert">${this.formError}</p>`
+            }
 
             <footer class="sl-form__foot">
               <button class="sl-button sl-button--subtle" type="button" @click=${this.close}>

@@ -168,7 +168,9 @@ export class ActivityFeed extends LitElement {
       font: inherit;
       text-align: left;
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
     }
 
     .sl-activity__button:hover:not(:disabled) {
@@ -308,62 +310,71 @@ export class ActivityFeed extends LitElement {
           <span class="sl-activity__count">${entries.length}</span>
         </header>
 
-        ${entries.length === 0
-          ? html`
-              <div class="sl-activity__empty">
-                <h3 class="sl-activity__empty-title">No activity yet</h3>
-                <p class="sl-activity__empty-body">
-                  Decision changes and finished follow-ups will appear here as the team works.
-                </p>
-              </div>
-            `
-          : html`
-              <ol class="sl-activity__list">
-                ${entries.map((item) => {
-                  const type = normalizeType(item.type);
-                  const decisionId = readText(item.decisionId);
-                  const title = textOr(item.title, textOr(item.decisionTitle, 'Untitled decision'));
-                  const detail =
-                    readText(item.message) === '' ? readText(item.detail) : readText(item.message);
-                  const time = describeTime(
-                    readText(item.createdAt) === '' ? item.timestamp : item.createdAt,
-                  );
+        ${
+          entries.length === 0
+            ? html`
+                <div class="sl-activity__empty">
+                  <h3 class="sl-activity__empty-title">No activity yet</h3>
+                  <p class="sl-activity__empty-body">
+                    Decision changes and finished follow-ups will appear here as the team works.
+                  </p>
+                </div>
+              `
+            : html`
+                <ol class="sl-activity__list">
+                  ${entries.map((item) => {
+                    const type = normalizeType(item.type);
+                    const decisionId = readText(item.decisionId);
+                    const title = textOr(
+                      item.title,
+                      textOr(item.decisionTitle, 'Untitled decision'),
+                    );
+                    const detail =
+                      readText(item.message) === ''
+                        ? readText(item.detail)
+                        : readText(item.message);
+                    const time = describeTime(
+                      readText(item.createdAt) === '' ? item.timestamp : item.createdAt,
+                    );
 
-                  return html`
-                    <li class="sl-activity__item">
-                      <button
-                        class="sl-activity__button"
-                        type="button"
-                        data-decision-id=${decisionId}
-                        ?disabled=${decisionId === ''}
-                        aria-label="Open ${title}"
-                        @click=${this.onSelect}
-                      >
-                        <span
-                          class="sl-activity__marker sl-activity__marker--${type}"
-                          aria-hidden="true"
+                    return html`
+                      <li class="sl-activity__item">
+                        <button
+                          class="sl-activity__button"
+                          type="button"
+                          data-decision-id=${decisionId}
+                          ?disabled=${decisionId === ''}
+                          aria-label="Open ${title}"
+                          @click=${this.onSelect}
                         >
-                          ${MARKERS[type]}
-                        </span>
-                        <span class="sl-activity__content">
-                          <span class="sl-activity__entry-title">${title}</span>
-                          ${detail === ''
-                            ? nothing
-                            : html`<span class="sl-activity__detail">${detail}</span>`}
-                          <time
-                            class="sl-activity__time"
-                            datetime=${time.iso === '' ? nothing : time.iso}
-                            title=${time.full}
+                          <span
+                            class="sl-activity__marker sl-activity__marker--${type}"
+                            aria-hidden="true"
                           >
-                            ${time.label}
-                          </time>
-                        </span>
-                      </button>
-                    </li>
-                  `;
-                })}
-              </ol>
-            `}
+                            ${MARKERS[type]}
+                          </span>
+                          <span class="sl-activity__content">
+                            <span class="sl-activity__entry-title">${title}</span>
+                            ${
+                              detail === ''
+                                ? nothing
+                                : html`<span class="sl-activity__detail">${detail}</span>`
+                            }
+                            <time
+                              class="sl-activity__time"
+                              datetime=${time.iso === '' ? nothing : time.iso}
+                              title=${time.full}
+                            >
+                              ${time.label}
+                            </time>
+                          </span>
+                        </button>
+                      </li>
+                    `;
+                  })}
+                </ol>
+              `
+        }
       </section>
     `;
   }

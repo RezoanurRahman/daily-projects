@@ -126,7 +126,10 @@ export class SideRail extends LitElement {
       font: inherit;
       text-align: left;
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
     }
 
     .sl-rail__link:hover {
@@ -259,13 +262,15 @@ export class SideRail extends LitElement {
                       <span class="sl-rail__label">${link.label}</span>
                       <span class="sl-rail__hint">${link.hint}</span>
                     </span>
-                    ${link.count > 0
-                      ? html`
-                          <span class="sl-rail__badge" aria-label="Waiting: ${link.count}">
-                            ${link.count}
-                          </span>
-                        `
-                      : nothing}
+                    ${
+                      link.count > 0
+                        ? html`
+                            <span class="sl-rail__badge" aria-label="Waiting: ${link.count}">
+                              ${link.count}
+                            </span>
+                          `
+                        : nothing
+                    }
                   </button>
                 </li>
               `,

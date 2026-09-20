@@ -55,7 +55,10 @@ export class MetricStrip extends LitElement {
       text-align: left;
       cursor: pointer;
       min-width: 0;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+      transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease,
+        transform 0.15s ease;
     }
 
     .sl-metric:hover {

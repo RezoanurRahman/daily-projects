@@ -112,7 +112,9 @@ export class DecisionCard extends LitElement {
       border-radius: var(--sl-radius);
       background: var(--sl-card);
       box-shadow: var(--sl-shadow-card);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
     }
 
     .sl-card:hover {
@@ -301,7 +303,10 @@ export class DecisionCard extends LitElement {
       font-size: 0.78rem;
       font-weight: 650;
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
     }
 
     .sl-card__action:hover {
@@ -425,22 +430,25 @@ export class DecisionCard extends LitElement {
           ${excerpt}
         </p>
 
-        ${question !== '' && outcome !== ''
-          ? html`
-              <p class="sl-card__excerpt sl-card__excerpt--outcome">
-                <span class="sl-card__kick">Outcome</span>
-                ${outcome}
-              </p>
-            `
-          : nothing}
-
-        ${tags.length > 0
-          ? html`
-              <ul class="sl-card__tags" aria-label="Tags">
-                ${tags.map((tag) => html`<li class="sl-card__tag">${tag}</li>`)}
-              </ul>
-            `
-          : nothing}
+        ${
+          question !== '' && outcome !== ''
+            ? html`
+                <p class="sl-card__excerpt sl-card__excerpt--outcome">
+                  <span class="sl-card__kick">Outcome</span>
+                  ${outcome}
+                </p>
+              `
+            : nothing
+        }
+        ${
+          tags.length > 0
+            ? html`
+                <ul class="sl-card__tags" aria-label="Tags">
+                  ${tags.map((tag) => html`<li class="sl-card__tag">${tag}</li>`)}
+                </ul>
+              `
+            : nothing
+        }
 
         <footer class="sl-card__foot">
           <dl class="sl-card__meta">
