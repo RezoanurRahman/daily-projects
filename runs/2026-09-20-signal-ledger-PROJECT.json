@@ -6,7 +6,7 @@
   "backend": "Hapi 21 + Node adapter",
   "storage": "in-memory",
   "language": "typescript",
-  "status": "publishing",
+  "status": "accepted",
   "verdict": "accept",
   "highlights": [
     "Lit 3 + Vite frontend with responsive navigation, search, status/tag filters, review and open-action views, decision detail panels, CRUD forms, and activity feed.",
@@ -29,5 +29,6 @@
     "smoke_url": "http://127.0.0.1:4173/api/health"
   },
   "subagents": 19,
-  "cost_usd": 1.5735
+  "cost_usd": 1.5735,
+  "repository_url": "https://github.com/RezoanurRahman/signal-ledger"
 }
