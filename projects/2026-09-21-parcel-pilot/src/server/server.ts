@@ -9,7 +9,9 @@ const server = createApp(new ShipmentStore());
 
 server.listen(port, host, () => {
   const boundPort = server.address().port;
-  console.log(`Parcel Pilot API listening on http://localhost:${boundPort} (bound to ${host}:${boundPort})`);
+  console.log(
+    `Parcel Pilot API listening on http://localhost:${boundPort} (bound to ${host}:${boundPort})`,
+  );
 });
 
 function shutdown(): void {

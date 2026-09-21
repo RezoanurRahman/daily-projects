@@ -1,13 +1,7 @@
 import { promises as fsPromises } from 'node:fs';
 import { extname, join, resolve, sep } from 'node:path';
 
-import {
-  createServer,
-  plugins,
-  type RequestHandler,
-  type Response,
-  type Server,
-} from 'restify';
+import { createServer, plugins, type RequestHandler, type Response, type Server } from 'restify';
 
 import {
   SHIPMENT_PRIORITIES,
@@ -218,7 +212,11 @@ function jsonBodyParser(): RequestHandler {
     const runParser = (error?: unknown): void => {
       if (error) {
         const status = errorStatus(error);
-        sendError(res, status, status === 413 ? 'Request body is too large.' : 'Request body must be valid JSON.');
+        sendError(
+          res,
+          status,
+          status === 413 ? 'Request body is too large.' : 'Request body must be valid JSON.',
+        );
         return;
       }
       const handler = handlers[index];
@@ -261,7 +259,8 @@ async function statFile(filePath: string): Promise<string | undefined> {
 async function resolveStaticFile(pathname: string): Promise<string | undefined> {
   const relative = pathname.replace(/^[/\\]+/, '');
   const candidate = resolve(DIST_DIRECTORY, relative);
-  const insideDist = candidate === DIST_DIRECTORY || candidate.startsWith(`${DIST_DIRECTORY}${sep}`);
+  const insideDist =
+    candidate === DIST_DIRECTORY || candidate.startsWith(`${DIST_DIRECTORY}${sep}`);
   if (!insideDist) return undefined;
 
   const direct = await statFile(candidate);

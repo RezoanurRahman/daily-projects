@@ -83,8 +83,6 @@ export function isShipmentPriority(value: unknown): value is ShipmentPriority {
 
 export function isIsoDateString(value: unknown): value is string {
   return (
-    typeof value === 'string' &&
-    ISO_DATE_PATTERN.test(value) &&
-    !Number.isNaN(Date.parse(value))
+    typeof value === 'string' && ISO_DATE_PATTERN.test(value) && !Number.isNaN(Date.parse(value))
   );
 }

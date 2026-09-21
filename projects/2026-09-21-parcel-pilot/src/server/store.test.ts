@@ -20,7 +20,9 @@ function firstMutationTimestamp(): string {
   return new Date(FIXED_START + CLOCK_STEP_MS).toISOString();
 }
 
-function expectInvalid(result: { ok: true; value: unknown } | { ok: false; error: string }): string {
+function expectInvalid(
+  result: { ok: true; value: unknown } | { ok: false; error: string },
+): string {
   if (result.ok) assert.fail('expected validation to fail');
   return result.error;
 }
@@ -216,8 +218,14 @@ test('validateCreateInput accepts a complete payload and rejects broken input', 
   assert.match(expectInvalid(validateCreateInput(null)), /JSON object/);
   assert.match(expectInvalid(validateCreateInput('nope')), /JSON object/);
   assert.match(expectInvalid(validateCreateInput({ ...NEW_SHIPMENT, carrier: '   ' })), /carrier/);
-  assert.match(expectInvalid(validateCreateInput({ ...NEW_SHIPMENT, status: 'teleported' })), /status/);
-  assert.match(expectInvalid(validateCreateInput({ ...NEW_SHIPMENT, priority: 'urgent' })), /priority/);
+  assert.match(
+    expectInvalid(validateCreateInput({ ...NEW_SHIPMENT, status: 'teleported' })),
+    /status/,
+  );
+  assert.match(
+    expectInvalid(validateCreateInput({ ...NEW_SHIPMENT, priority: 'urgent' })),
+    /priority/,
+  );
   assert.match(expectInvalid(validateCreateInput({ ...NEW_SHIPMENT, eta: 'soon' })), /eta/);
   assert.match(expectInvalid(validateCreateInput({ ...NEW_SHIPMENT, note: 42 })), /note/);
 
