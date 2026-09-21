@@ -1,0 +1,9 @@
+{
+  "name": "Parcel Pilot",
+  "slug": "parcel-pilot",
+  "summary": "Parcel Pilot is a local-first delivery dashboard for tracking household shipments, spotting exceptions, and keeping recipients informed. It pairs a focused Preact workspace with a Restify TypeScript API and seeded in-memory data.",
+  "frontend": "Preact 10 + Vite 7",
+  "backend": "Restify 11",
+  "storage": "in-memory",
+  "language": "typescript"
+}
