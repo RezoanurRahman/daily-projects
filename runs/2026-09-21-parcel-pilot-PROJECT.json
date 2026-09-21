@@ -1,0 +1,34 @@
+{
+  "name": "Parcel Pilot",
+  "slug": "parcel-pilot",
+  "summary": "Parcel Pilot is a polished local-first household delivery dashboard built with Preact, Vite, Restify, and TypeScript. It provides seeded shipment tracking, status updates, filtering, activity history, creation and archiving flows, a production build, and a documented in-memory API.",
+  "frontend": "Preact 10 + Vite 7",
+  "backend": "Restify 11",
+  "storage": "in-memory",
+  "language": "typescript",
+  "status": "publishing",
+  "verdict": "accept",
+  "highlights": [
+    "Responsive dashboard with shipment cards, metrics, status filters, search, ETA handling, activity feed, and accessible modal creation flow.",
+    "Restify API with typed shared contracts, validation, CRUD endpoints, seeded data, activity logging, static production serving, and health checks.",
+    "Unit coverage for store behavior, mutations, validation, cloning, timestamps, and activity integrity.",
+    "Complete project tooling: ESLint, Prettier, strict TypeScript checks, npm test, Vite build, npm start, README, MIT license, and CI workflow.",
+    "All configured quality gates passed, including install, lint, typecheck, tests, build, and smoke test."
+  ],
+  "known_issues": [
+    "npm ci reports four transitive dependency audit vulnerabilities from the Restify dependency tree.",
+    "Restify emits a Node DEP0111 deprecation warning at startup; it does not affect the passing tests or smoke endpoint."
+  ],
+  "gates_passed": true,
+  "gates": {
+    "install": "npm ci",
+    "lint": "npm run lint",
+    "typecheck": "npm run typecheck",
+    "test": "npm test",
+    "build": "npm run build",
+    "start": "npm start",
+    "smoke_url": "http://127.0.0.1:3000/api/health"
+  },
+  "subagents": 4,
+  "cost_usd": 0.2752
+}
