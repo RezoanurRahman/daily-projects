@@ -6,7 +6,7 @@
   "backend": "NestJS 11",
   "storage": "in-memory",
   "language": "typescript",
-  "status": "publishing",
+  "status": "accepted",
   "verdict": "accept",
   "highlights": [
     "Responsive Angular dashboard with metrics, status and priority filters, search, creation modal, detail drawer, notes, activity feed, and accessible controls.",
@@ -29,5 +29,6 @@
     "smoke_url": "http://127.0.0.1:3000/api/health"
   },
   "subagents": 6,
-  "cost_usd": 0.3702
+  "cost_usd": 0.3702,
+  "repository_url": "https://github.com/RezoanurRahman/briefwell"
 }

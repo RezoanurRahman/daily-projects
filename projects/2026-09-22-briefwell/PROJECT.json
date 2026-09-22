@@ -1,9 +1,0 @@
-{
-  "name": "Briefwell",
-  "slug": "briefwell",
-  "summary": "Briefwell is a focused creative-brief triage workspace for capturing requests, balancing priority, and moving work from intake to approval. It pairs an Angular dashboard with a NestJS TypeScript API and seeded in-memory storage for a polished, local-first portfolio experience.",
-  "frontend": "Angular 19 + Vite",
-  "backend": "NestJS 11",
-  "storage": "in-memory",
-  "language": "typescript"
-}
