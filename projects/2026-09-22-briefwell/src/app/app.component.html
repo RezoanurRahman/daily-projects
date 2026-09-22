@@ -1,0 +1,1154 @@
+<div class="bw-shell">
+  <aside class="bw-sidebar">
+    <div class="bw-sidebar__top">
+      <div class="bw-brand">
+        <span class="bw-brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="34" height="34" focusable="false">
+            <rect width="32" height="32" rx="9" fill="#233053" />
+            <path
+              d="M11 8.5h6.4a4.1 4.1 0 0 1 1.3 8 4.4 4.4 0 0 1-1.2 8.6H11z"
+              fill="#e0a17c"
+            />
+            <rect
+              x="13.4"
+              y="11.6"
+              width="5.6"
+              height="2.2"
+              rx="1.1"
+              fill="#233053"
+            />
+            <rect
+              x="13.4"
+              y="17.4"
+              width="6.4"
+              height="2.2"
+              rx="1.1"
+              fill="#233053"
+            />
+          </svg>
+        </span>
+        <span class="bw-brand__text">
+          <span class="bw-brand__name">BRIEFWELL</span>
+          <span class="bw-brand__tagline"
+            >Creative brief triage, kept local.</span
+          >
+        </span>
+      </div>
+
+      <nav class="bw-nav" aria-label="Brief views">
+        <p class="bw-nav__label" id="bw-nav-label">Views</p>
+        <ul class="bw-nav__list" aria-labelledby="bw-nav-label">
+          <li>
+            <button
+              type="button"
+              class="bw-nav__link"
+              [class.is-active]="navView() === 'inbox'"
+              [attr.aria-current]="navView() === 'inbox' ? 'page' : null"
+              (click)="selectView('inbox')"
+            >
+              <svg
+                class="bw-nav__icon"
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M4 6.6h16v10.8H4z" />
+                <path d="M4 13.2h4.1l1.2 2h5.4l1.2-2H20" />
+              </svg>
+              <span class="bw-nav__text">Inbox</span>
+              <span class="bw-nav__count">{{ statusCount("inbox") }}</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="bw-nav__link"
+              [class.is-active]="navView() === 'review'"
+              [attr.aria-current]="navView() === 'review' ? 'page' : null"
+              (click)="selectView('review')"
+            >
+              <svg
+                class="bw-nav__icon"
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M2.9 12S6.5 5.9 12 5.9 21.1 12 21.1 12 17.5 18.1 12 18.1 2.9 12 2.9 12z"
+                />
+                <circle cx="12" cy="12" r="2.9" />
+              </svg>
+              <span class="bw-nav__text">Review queue</span>
+              <span class="bw-nav__count">{{ statusCount("review") }}</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="bw-nav__link"
+              [class.is-active]="navView() === 'approved'"
+              [attr.aria-current]="navView() === 'approved' ? 'page' : null"
+              (click)="selectView('approved')"
+            >
+              <svg
+                class="bw-nav__icon"
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <circle cx="12" cy="12" r="8.4" />
+                <path d="m8.4 12.3 2.5 2.5 4.7-5.1" />
+              </svg>
+              <span class="bw-nav__text">Approved</span>
+              <span class="bw-nav__count">{{ statusCount("approved") }}</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="bw-nav__link"
+              [class.is-active]="navView() === 'activity'"
+              [attr.aria-current]="navView() === 'activity' ? 'page' : null"
+              (click)="selectView('activity')"
+            >
+              <svg
+                class="bw-nav__icon"
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M3 12h3.6l2.1-5 3.6 10.2 2.2-5.2H21" />
+              </svg>
+              <span class="bw-nav__text">Activity</span>
+              <span class="bw-nav__count">{{ activity().length }}</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="bw-sidebar__foot">
+      <div
+        class="bw-local"
+        [class.is-offline]="apiState() === 'offline'"
+        [class.is-connecting]="apiState() === 'connecting'"
+        role="status"
+        aria-live="polite"
+      >
+        <span class="bw-local__dot" aria-hidden="true"></span>
+        <span class="bw-local__text">
+          <strong>{{ apiStateLabel() }}</strong>
+          <small>Briefs stay on this machine in memory.</small>
+        </span>
+      </div>
+      <button
+        type="button"
+        class="bw-sidebar__refresh"
+        [disabled]="loading()"
+        (click)="reload()"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M4.6 12a7.4 7.4 0 0 1 12.6-5.2l2.2 2" />
+          <path d="M19.4 4.6v4.4h-4.4" />
+          <path d="M19.4 12a7.4 7.4 0 0 1-12.6 5.2l-2.2-2" />
+          <path d="M4.6 19.4V15h4.4" />
+        </svg>
+        <span>{{ loading() ? "Refreshing" : "Refresh data" }}</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="bw-main">
+    <header class="bw-header">
+      <div class="bw-header__copy">
+        <p class="bw-header__eyebrow">
+          <span>{{ todayLabel }}</span>
+          <span class="bw-header__sep" aria-hidden="true">·</span>
+          <span>{{ queueSummary() }}</span>
+        </p>
+        <h1 class="bw-header__title">Good morning, let's shape the work.</h1>
+        <p class="bw-header__lede">
+          Capture every creative request in one place, then balance priority,
+          due dates, and momentum before anything reaches production.
+        </p>
+      </div>
+      <div class="bw-header__actions">
+        <button
+          #createTrigger
+          type="button"
+          class="bw-btn bw-btn--primary bw-btn--lg"
+          (click)="openCreate()"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M12 5.6v12.8M5.6 12h12.8" />
+          </svg>
+          New brief
+        </button>
+      </div>
+    </header>
+
+    <section class="bw-metrics" aria-labelledby="bw-metrics-title">
+      <h2 class="bw-visually-hidden" id="bw-metrics-title">
+        Workspace overview
+      </h2>
+      <dl class="bw-metrics__grid">
+        <div class="bw-metric bw-metric--open">
+          <dt class="bw-metric__label">Open briefs</dt>
+          <dd class="bw-metric__body">
+            <span class="bw-metric__value">{{ metrics().open }}</span>
+            <span class="bw-metric__hint">Inbox, review, and approved</span>
+          </dd>
+        </div>
+        <div class="bw-metric bw-metric--due">
+          <dt class="bw-metric__label">Due this week</dt>
+          <dd class="bw-metric__body">
+            <span class="bw-metric__value">{{ metrics().dueThisWeek }}</span>
+            <span class="bw-metric__hint">{{ weekLabel }}</span>
+          </dd>
+        </div>
+        <div class="bw-metric bw-metric--review">
+          <dt class="bw-metric__label">Needs review</dt>
+          <dd class="bw-metric__body">
+            <span class="bw-metric__value">{{ metrics().needsReview }}</span>
+            <span class="bw-metric__hint">Waiting on a decision</span>
+          </dd>
+        </div>
+        <div class="bw-metric bw-metric--approved">
+          <dt class="bw-metric__label">Approved</dt>
+          <dd class="bw-metric__body">
+            <span class="bw-metric__value">{{ metrics().approved }}</span>
+            <span class="bw-metric__hint">Cleared for production</span>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section
+      class="bw-workspace"
+      [class.has-selection]="selectedBrief() !== null"
+      aria-labelledby="bw-queue-title"
+    >
+      <div class="bw-queue">
+        <div class="bw-queue__head">
+          <h2 class="bw-queue__title" id="bw-queue-title">Brief queue</h2>
+          <p class="bw-queue__count">
+            {{ visibleBriefs().length }} of {{ briefs().length }} briefs
+          </p>
+        </div>
+
+        <div class="bw-toolbar">
+          <div class="bw-search">
+            <label class="bw-visually-hidden" for="bw-search-input">
+              Search briefs
+            </label>
+            <span class="bw-search__icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                width="17"
+                height="17"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <circle cx="11" cy="11" r="6.1" />
+                <path d="m15.6 15.6 4 4" />
+              </svg>
+            </span>
+            <input
+              id="bw-search-input"
+              type="search"
+              class="bw-search__input"
+              name="bwSearch"
+              placeholder="Search titles, teams, or tags"
+              autocomplete="off"
+              [ngModelOptions]="{ standalone: true }"
+              [ngModel]="query()"
+              (ngModelChange)="onQueryInput($event)"
+            />
+            @if (query().length > 0) {
+              <button
+                type="button"
+                class="bw-search__clear"
+                aria-label="Clear search"
+                (click)="query.set('')"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="14"
+                  height="14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="m6.8 6.8 10.4 10.4M17.2 6.8 6.8 17.2" />
+                </svg>
+              </button>
+            }
+          </div>
+
+          <div class="bw-select">
+            <label class="bw-select__label" for="bw-priority-filter">
+              Priority
+            </label>
+            <select
+              id="bw-priority-filter"
+              class="bw-select__control"
+              name="bwPriority"
+              [ngModelOptions]="{ standalone: true }"
+              [ngModel]="priorityFilter()"
+              (ngModelChange)="onPriorityChange($event)"
+            >
+              <option value="all">All priorities</option>
+              @for (priority of priorities; track priority) {
+                <option [value]="priority">
+                  {{ priorityLabel(priority) }}
+                </option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="bw-pills" role="group" aria-label="Filter briefs by status">
+          @for (pill of statusPills; track pill.value) {
+            <button
+              type="button"
+              class="bw-pill"
+              [class.is-active]="statusFilter() === pill.value"
+              [attr.aria-pressed]="statusFilter() === pill.value"
+              (click)="setStatusFilter(pill.value)"
+            >
+              <span>{{ pill.label }}</span>
+              <span class="bw-pill__count">{{ statusCount(pill.value) }}</span>
+            </button>
+          }
+        </div>
+
+        @if (loading()) {
+          <div class="bw-skeletons" role="status" aria-live="polite">
+            <span class="bw-visually-hidden">Loading briefs…</span>
+            @for (row of skeletonRows; track $index) {
+              <span class="bw-skeleton" aria-hidden="true"></span>
+            }
+          </div>
+        } @else if (loadError()) {
+          <div class="bw-state bw-state--error" role="alert">
+            <h3 class="bw-state__title">We couldn't reach the workspace</h3>
+            <p class="bw-state__body">{{ loadError() }}</p>
+            <button
+              type="button"
+              class="bw-btn bw-btn--primary"
+              (click)="reload()"
+            >
+              Try again
+            </button>
+          </div>
+        } @else if (briefs().length === 0) {
+          <div class="bw-state">
+            <span class="bw-state__art" aria-hidden="true">
+              <svg
+                viewBox="0 0 96 64"
+                width="96"
+                height="64"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <rect x="10" y="10" width="44" height="32" rx="6" />
+                <path d="M18 20h28M18 27h20M18 34h11" />
+                <circle cx="69" cy="40" r="12" />
+                <path d="m78 49 9 9" />
+              </svg>
+            </span>
+            <h3 class="bw-state__title">The queue is empty</h3>
+            <p class="bw-state__body">
+              Capture the first request and Briefwell will keep it triaged from
+              intake to approval.
+            </p>
+            <button
+              type="button"
+              class="bw-btn bw-btn--primary"
+              (click)="openCreate()"
+            >
+              Create the first brief
+            </button>
+          </div>
+        } @else if (visibleBriefs().length === 0) {
+          <div class="bw-state">
+            <span class="bw-state__art" aria-hidden="true">
+              <svg
+                viewBox="0 0 96 64"
+                width="96"
+                height="64"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <rect x="10" y="10" width="44" height="32" rx="6" />
+                <path d="M18 20h28M18 27h20M18 34h11" />
+                <circle cx="69" cy="40" r="12" />
+                <path d="m78 49 9 9" />
+              </svg>
+            </span>
+            <h3 class="bw-state__title">No briefs match these filters</h3>
+            <p class="bw-state__body">
+              Try a different search term or reset the queue to see every brief
+              again.
+            </p>
+            <button
+              type="button"
+              class="bw-btn bw-btn--ghost"
+              (click)="clearFilters()"
+            >
+              Clear filters
+            </button>
+          </div>
+        } @else {
+          <div class="bw-list">
+            <div class="bw-list__head" aria-hidden="true">
+              <span>Brief</span>
+              <span>Owner</span>
+              <span>Status</span>
+              <span>Priority</span>
+              <span>Due</span>
+            </div>
+            <ul class="bw-list__body">
+              @for (brief of visibleBriefs(); track brief.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="bw-row"
+                    [class.is-selected]="brief.id === selectedId()"
+                    [attr.aria-current]="
+                      brief.id === selectedId() ? 'true' : null
+                    "
+                    [attr.aria-label]="rowLabel(brief)"
+                    (click)="selectBrief(brief.id)"
+                  >
+                    <span class="bw-row__main">
+                      <span class="bw-row__title">{{ brief.title }}</span>
+                      @if (tagsOf(brief).length > 0) {
+                        <span class="bw-row__tags">
+                          @for (tag of tagsOf(brief); track $index) {
+                            <span class="bw-tag">#{{ tag }}</span>
+                          }
+                        </span>
+                      }
+                    </span>
+                    <span class="bw-row__owner">
+                      <span class="bw-avatar" aria-hidden="true">
+                        {{ initials(brief.requester) }}
+                      </span>
+                      <span class="bw-row__owner-copy">
+                        <span class="bw-row__requester">{{
+                          brief.requester
+                        }}</span>
+                        <span class="bw-row__team">{{ brief.team }}</span>
+                      </span>
+                    </span>
+                    <span [class]="statusClass(brief.status)">
+                      {{ statusLabel(brief.status) }}
+                    </span>
+                    <span [class]="priorityClass(brief.priority)">
+                      {{ priorityLabel(brief.priority) }}
+                    </span>
+                    <span
+                      class="bw-row__due"
+                      [class.is-overdue]="isOverdue(brief)"
+                    >
+                      {{ dueLabel(brief) }}
+                    </span>
+                  </button>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+
+      @if (selectedBrief(); as brief) {
+        <button
+          type="button"
+          class="bw-scrim"
+          aria-label="Close brief details"
+          (click)="closeDetail()"
+        ></button>
+        <aside
+          #detailHeading
+          class="bw-detail"
+          tabindex="-1"
+          aria-labelledby="bw-detail-title"
+        >
+          <header class="bw-detail__head">
+            <div class="bw-detail__heading">
+              <p class="bw-detail__eyebrow">
+                {{ brief.team }} · {{ brief.requester }}
+              </p>
+              <h2 class="bw-detail__title" id="bw-detail-title">
+                {{ brief.title }}
+              </h2>
+            </div>
+            <button
+              type="button"
+              class="bw-icon-btn"
+              aria-label="Close brief details"
+              (click)="closeDetail()"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="m6.8 6.8 10.4 10.4M17.2 6.8 6.8 17.2" />
+              </svg>
+            </button>
+          </header>
+
+          <div class="bw-detail__badges">
+            <span [class]="statusClass(brief.status)">{{
+              statusLabel(brief.status)
+            }}</span>
+            <span [class]="priorityClass(brief.priority)">
+              {{ priorityLabel(brief.priority) }} priority
+            </span>
+            <span class="bw-detail__due" [class.is-overdue]="isOverdue(brief)">
+              {{ dueLabel(brief) }}
+            </span>
+          </div>
+
+          <p class="bw-detail__summary">{{ brief.summary }}</p>
+
+          <dl class="bw-detail__meta">
+            <div>
+              <dt>Requester</dt>
+              <dd>{{ brief.requester }}</dd>
+            </div>
+            <div>
+              <dt>Team</dt>
+              <dd>{{ brief.team }}</dd>
+            </div>
+            <div>
+              <dt>Due</dt>
+              <dd>{{ dueHint(brief) }}</dd>
+            </div>
+            <div>
+              <dt>Created</dt>
+              <dd>
+                <time [attr.datetime]="brief.createdAt">
+                  {{ formatDateTime(brief.createdAt) }}
+                </time>
+              </dd>
+            </div>
+            <div>
+              <dt>Updated</dt>
+              <dd>
+                <time [attr.datetime]="brief.updatedAt">
+                  {{ relativeTime(brief.updatedAt) }}
+                </time>
+              </dd>
+            </div>
+          </dl>
+
+          @if (tagsOf(brief).length > 0) {
+            <ul class="bw-detail__tags" aria-label="Tags">
+              @for (tag of tagsOf(brief); track $index) {
+                <li class="bw-tag bw-tag--lg">#{{ tag }}</li>
+              }
+            </ul>
+          }
+
+          <div class="bw-actions" role="group" aria-label="Move this brief">
+            <button
+              type="button"
+              class="bw-btn bw-btn--ghost bw-btn--sm"
+              [disabled]="brief.status === 'review' || isPending(brief.id)"
+              (click)="setStatus(brief, 'review')"
+            >
+              Send to review
+            </button>
+            <button
+              type="button"
+              class="bw-btn bw-btn--primary bw-btn--sm"
+              [disabled]="brief.status === 'approved' || isPending(brief.id)"
+              (click)="setStatus(brief, 'approved')"
+            >
+              Approve
+            </button>
+            <button
+              type="button"
+              class="bw-btn bw-btn--ghost bw-btn--sm"
+              [disabled]="brief.status === 'archived' || isPending(brief.id)"
+              (click)="setStatus(brief, 'archived')"
+            >
+              Archive
+            </button>
+            @if (brief.status === "archived") {
+              <button
+                type="button"
+                class="bw-btn bw-btn--ghost bw-btn--sm"
+                [disabled]="isPending(brief.id)"
+                (click)="setStatus(brief, 'inbox')"
+              >
+                Reopen in inbox
+              </button>
+            }
+            @if (isPending(brief.id)) {
+              <span class="bw-actions__busy" role="status">Saving…</span>
+            }
+          </div>
+
+          <section class="bw-notes" aria-labelledby="bw-notes-title">
+            <h3 class="bw-notes__title" id="bw-notes-title">
+              Notes
+              <span class="bw-notes__count">{{ notesOf(brief).length }}</span>
+            </h3>
+            @if (notesOf(brief).length === 0) {
+              <p class="bw-notes__empty">
+                No notes yet — log the first update, decision, or blocker.
+              </p>
+            } @else {
+              <ol class="bw-timeline">
+                @for (note of notesOf(brief); track note.id) {
+                  <li class="bw-note">
+                    <span class="bw-note__marker" aria-hidden="true"></span>
+                    <div class="bw-note__body">
+                      <p class="bw-note__meta">
+                        <span class="bw-note__author">{{ note.author }}</span>
+                        <time
+                          [attr.datetime]="note.createdAt"
+                          [attr.title]="formatDateTime(note.createdAt)"
+                        >
+                          {{ relativeTime(note.createdAt) }}
+                        </time>
+                      </p>
+                      <p class="bw-note__text">{{ note.body }}</p>
+                    </div>
+                  </li>
+                }
+              </ol>
+            }
+
+            <form class="bw-note-form" (ngSubmit)="submitNote(brief)">
+              <label class="bw-visually-hidden" for="bw-note-input">
+                Add a note
+              </label>
+              <textarea
+                id="bw-note-input"
+                class="bw-note-form__input"
+                name="noteBody"
+                rows="3"
+                [attr.maxlength]="noteLimit"
+                placeholder="Add an update, decision, or blocker…"
+                [ngModel]="noteDraft()"
+                (ngModelChange)="noteDraft.set($event)"
+              ></textarea>
+              <div class="bw-note-form__foot">
+                <span class="bw-note-form__count">
+                  {{ noteDraft().length }}/{{ noteLimit }}
+                </span>
+                <button
+                  type="submit"
+                  class="bw-btn bw-btn--primary bw-btn--sm"
+                  [disabled]="!canSubmitNote() || isPending(brief.id)"
+                >
+                  Add note
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <footer class="bw-danger">
+            @if (confirmDeleteId() === brief.id) {
+              <div
+                class="bw-danger__confirm"
+                role="alertdialog"
+                aria-modal="true"
+              >
+                <p class="bw-danger__text">
+                  Delete “{{ brief.title }}”? This removes the brief and its
+                  notes for good.
+                </p>
+                <div class="bw-danger__actions">
+                  <button
+                    type="button"
+                    class="bw-btn bw-btn--ghost bw-btn--sm"
+                    (click)="cancelDelete()"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    class="bw-btn bw-btn--danger bw-btn--sm"
+                    [disabled]="isPending(brief.id)"
+                    (click)="confirmDelete(brief)"
+                  >
+                    Delete brief
+                  </button>
+                </div>
+              </div>
+            } @else {
+              <button
+                type="button"
+                class="bw-btn bw-btn--quiet bw-btn--sm"
+                (click)="requestDelete(brief.id)"
+              >
+                Delete brief
+              </button>
+            }
+          </footer>
+        </aside>
+      }
+    </section>
+
+    <section
+      #activitySection
+      class="bw-activity"
+      aria-labelledby="bw-activity-title"
+    >
+      <header class="bw-activity__head">
+        <div>
+          <h2 class="bw-activity__title" id="bw-activity-title">
+            Recent activity
+          </h2>
+          <p class="bw-activity__sub">
+            Every change in this workspace, newest first.
+          </p>
+        </div>
+        <button
+          type="button"
+          class="bw-btn bw-btn--ghost bw-btn--sm"
+          [disabled]="activityLoading()"
+          (click)="fetchActivity(true)"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="15"
+            height="15"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M4.6 12a7.4 7.4 0 0 1 12.6-5.2l2.2 2" />
+            <path d="M19.4 4.6v4.4h-4.4" />
+            <path d="M19.4 12a7.4 7.4 0 0 1-12.6 5.2l-2.2-2" />
+            <path d="M4.6 19.4V15h4.4" />
+          </svg>
+          <span>{{ activityLoading() ? "Refreshing" : "Refresh" }}</span>
+        </button>
+      </header>
+
+      @if (activityError(); as message) {
+        <p class="bw-activity__note" role="status">{{ message }}</p>
+      }
+
+      @if (activity().length === 0) {
+        <p class="bw-activity__empty">
+          No activity yet. Create a brief or move one through the queue and it
+          will show up here.
+        </p>
+      } @else {
+        <ol class="bw-activity__list">
+          @for (item of visibleActivity(); track item.id) {
+            <li class="bw-activity__item">
+              <span
+                [class]="activityClass(item.type)"
+                aria-hidden="true"
+              ></span>
+              <div class="bw-activity__body">
+                <p class="bw-activity__message">{{ item.message }}</p>
+                <p class="bw-activity__meta">
+                  <span class="bw-activity__kind">{{
+                    activityLabel(item.type)
+                  }}</span>
+                  <button
+                    type="button"
+                    class="bw-linkish"
+                    (click)="selectBrief(item.briefId)"
+                  >
+                    {{ item.briefTitle }}
+                  </button>
+                  <span class="bw-activity__sep" aria-hidden="true">·</span>
+                  <time
+                    [attr.datetime]="item.createdAt"
+                    [attr.title]="formatDateTime(item.createdAt)"
+                  >
+                    {{ relativeTime(item.createdAt) }}
+                  </time>
+                </p>
+              </div>
+            </li>
+          }
+        </ol>
+        @if (activity().length > activityPreviewCount) {
+          <button
+            type="button"
+            class="bw-btn bw-btn--ghost bw-btn--sm bw-activity__more"
+            (click)="activityExpanded.set(!activityExpanded())"
+          >
+            {{
+              activityExpanded() ? "Show less" : "Show all " + activity().length
+            }}
+          </button>
+        }
+      }
+    </section>
+  </main>
+
+  @if (createOpen()) {
+    <button
+      type="button"
+      class="bw-scrim bw-scrim--modal"
+      aria-label="Dismiss the new brief form"
+      (click)="closeCreate()"
+    ></button>
+    <div
+      class="bw-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="bw-create-title"
+    >
+      <form
+        class="bw-form"
+        #createForm="ngForm"
+        (ngSubmit)="submitCreate(createForm)"
+      >
+        <header class="bw-modal__head">
+          <div>
+            <p class="bw-modal__eyebrow">Intake</p>
+            <h2 class="bw-modal__title" id="bw-create-title">New brief</h2>
+            <p class="bw-modal__sub">
+              Capture the request now, triage it in the queue.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="bw-icon-btn"
+            aria-label="Close the new brief form"
+            (click)="closeCreate()"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="m6.8 6.8 10.4 10.4M17.2 6.8 6.8 17.2" />
+            </svg>
+          </button>
+        </header>
+
+        @if (createError(); as message) {
+          <p class="bw-form__error" role="alert">{{ message }}</p>
+        }
+
+        <div class="bw-form__grid">
+          <div class="bw-field bw-field--full">
+            <label class="bw-field__label" for="bw-new-title">Title</label>
+            <input
+              #createTitleInput
+              id="bw-new-title"
+              class="bw-field__control"
+              name="title"
+              type="text"
+              required
+              minlength="3"
+              maxlength="120"
+              autocomplete="off"
+              placeholder="Spring collection launch campaign"
+              [ngModel]="createModel().title"
+              (ngModelChange)="updateCreateField('title', $event)"
+              #titleRef="ngModel"
+              [attr.aria-invalid]="
+                titleRef.invalid && titleRef.touched ? 'true' : null
+              "
+              [attr.aria-describedby]="
+                titleRef.invalid && titleRef.touched
+                  ? 'bw-new-title-error'
+                  : null
+              "
+            />
+            @if (titleRef.invalid && titleRef.touched) {
+              <p class="bw-field__error" id="bw-new-title-error">
+                Use at least 3 characters so the brief is easy to spot.
+              </p>
+            }
+          </div>
+
+          <div class="bw-field">
+            <label class="bw-field__label" for="bw-new-requester"
+              >Requester</label
+            >
+            <input
+              id="bw-new-requester"
+              class="bw-field__control"
+              name="requester"
+              type="text"
+              required
+              maxlength="80"
+              autocomplete="off"
+              placeholder="Maya Chen"
+              [ngModel]="createModel().requester"
+              (ngModelChange)="updateCreateField('requester', $event)"
+              #requesterRef="ngModel"
+              [attr.aria-invalid]="
+                requesterRef.invalid && requesterRef.touched ? 'true' : null
+              "
+              [attr.aria-describedby]="
+                requesterRef.invalid && requesterRef.touched
+                  ? 'bw-new-requester-error'
+                  : null
+              "
+            />
+            @if (requesterRef.invalid && requesterRef.touched) {
+              <p class="bw-field__error" id="bw-new-requester-error">
+                Who asked for this work?
+              </p>
+            }
+          </div>
+
+          <div class="bw-field">
+            <label class="bw-field__label" for="bw-new-team">Team</label>
+            <input
+              id="bw-new-team"
+              class="bw-field__control"
+              name="team"
+              type="text"
+              required
+              maxlength="80"
+              autocomplete="off"
+              placeholder="Brand Studio"
+              [ngModel]="createModel().team"
+              (ngModelChange)="updateCreateField('team', $event)"
+              #teamRef="ngModel"
+              [attr.aria-invalid]="
+                teamRef.invalid && teamRef.touched ? 'true' : null
+              "
+              [attr.aria-describedby]="
+                teamRef.invalid && teamRef.touched ? 'bw-new-team-error' : null
+              "
+            />
+            @if (teamRef.invalid && teamRef.touched) {
+              <p class="bw-field__error" id="bw-new-team-error">
+                Add the team that will pick this up.
+              </p>
+            }
+          </div>
+
+          <div class="bw-field">
+            <label class="bw-field__label" for="bw-new-due">Due date</label>
+            <input
+              id="bw-new-due"
+              class="bw-field__control"
+              name="dueDate"
+              type="date"
+              required
+              [ngModel]="createModel().dueDate"
+              (ngModelChange)="updateCreateField('dueDate', $event)"
+              #dueRef="ngModel"
+              [attr.aria-invalid]="
+                dueRef.invalid && dueRef.touched ? 'true' : null
+              "
+              [attr.aria-describedby]="
+                dueRef.invalid && dueRef.touched ? 'bw-new-due-error' : null
+              "
+            />
+            @if (dueRef.invalid && dueRef.touched) {
+              <p class="bw-field__error" id="bw-new-due-error">
+                Pick the date this needs to land.
+              </p>
+            }
+          </div>
+
+          <div class="bw-field">
+            <label class="bw-field__label" for="bw-new-priority"
+              >Priority</label
+            >
+            <select
+              id="bw-new-priority"
+              class="bw-field__control"
+              name="priority"
+              [ngModel]="createModel().priority"
+              (ngModelChange)="updateCreateField('priority', $event)"
+            >
+              @for (priority of priorities; track priority) {
+                <option [ngValue]="priority">
+                  {{ priorityLabel(priority) }}
+                </option>
+              }
+            </select>
+          </div>
+
+          <div class="bw-field bw-field--full">
+            <label class="bw-field__label" for="bw-new-summary">Summary</label>
+            <textarea
+              id="bw-new-summary"
+              class="bw-field__control bw-field__control--area"
+              name="summary"
+              rows="4"
+              required
+              minlength="12"
+              maxlength="600"
+              placeholder="What is being asked for, who it is for, and what good looks like."
+              [ngModel]="createModel().summary"
+              (ngModelChange)="updateCreateField('summary', $event)"
+              #summaryRef="ngModel"
+              [attr.aria-invalid]="
+                summaryRef.invalid && summaryRef.touched ? 'true' : null
+              "
+              [attr.aria-describedby]="
+                summaryRef.invalid && summaryRef.touched
+                  ? 'bw-new-summary-error'
+                  : null
+              "
+            ></textarea>
+            @if (summaryRef.invalid && summaryRef.touched) {
+              <p class="bw-field__error" id="bw-new-summary-error">
+                Add at least a sentence of context for the team.
+              </p>
+            }
+          </div>
+
+          <div class="bw-field bw-field--full">
+            <label class="bw-field__label" for="bw-new-tags">
+              Tags <span class="bw-field__hint">comma separated</span>
+            </label>
+            <input
+              id="bw-new-tags"
+              class="bw-field__control"
+              name="tags"
+              type="text"
+              maxlength="160"
+              autocomplete="off"
+              placeholder="campaign, social, q3"
+              [ngModel]="createModel().tags"
+              (ngModelChange)="updateCreateField('tags', $event)"
+            />
+          </div>
+        </div>
+
+        <footer class="bw-modal__foot">
+          <button
+            type="button"
+            class="bw-btn bw-btn--ghost"
+            (click)="closeCreate()"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="bw-btn bw-btn--primary"
+            [disabled]="createSubmitting() || createForm.invalid"
+          >
+            {{ createSubmitting() ? "Saving…" : "Create brief" }}
+          </button>
+        </footer>
+      </form>
+    </div>
+  }
+
+  @if (flashMessage(); as flash) {
+    <div
+      [class]="'bw-toast bw-toast--' + flash.tone"
+      role="status"
+      aria-live="polite"
+    >
+      <span class="bw-toast__mark" aria-hidden="true"></span>
+      <p class="bw-toast__text">{{ flash.message }}</p>
+      <button
+        type="button"
+        class="bw-toast__close"
+        aria-label="Dismiss notification"
+        (click)="dismissFlash()"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="14"
+          height="14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="m6.8 6.8 10.4 10.4M17.2 6.8 6.8 17.2" />
+        </svg>
+      </button>
+    </div>
+  }
+</div>

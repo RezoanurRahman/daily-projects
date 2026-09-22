@@ -1,0 +1,119 @@
+/* Briefwell global canvas and design tokens. Component styles live in app.component.css. */
+
+:root {
+  --bw-canvas: #f7f3ec;
+  --bw-surface: #fffdfa;
+  --bw-surface-muted: #f2ece1;
+  --bw-surface-sunken: #ece5d8;
+
+  --bw-ink: #16203a;
+  --bw-ink-soft: #38415a;
+  --bw-muted: #6d7387;
+  --bw-muted-soft: #8d92a3;
+
+  --bw-border: #e7ddcd;
+  --bw-border-strong: #d8cbb6;
+
+  --bw-navy: #111a2e;
+  --bw-navy-soft: #1a2440;
+  --bw-navy-ink: #c9d2e6;
+  --bw-navy-muted: #8b97b4;
+
+  --bw-accent: #c0572f;
+  --bw-accent-strong: #a2451f;
+  --bw-accent-soft: #f7e7dd;
+  --bw-accent-ink: #8f3d1c;
+  --bw-accent-tint: #e0a17c;
+
+  --bw-ok: #2f7d55;
+  --bw-ok-soft: #e5f2e9;
+  --bw-warn: #a1650f;
+  --bw-warn-soft: #fbeed8;
+  --bw-risk: #a63119;
+  --bw-risk-soft: #fbe7e2;
+  --bw-info: #2b4a7d;
+  --bw-info-soft: #e8eef8;
+
+  --bw-focus: #c0572f;
+  --bw-radius-xs: 6px;
+  --bw-radius-sm: 9px;
+  --bw-radius: 13px;
+  --bw-radius-lg: 20px;
+
+  --bw-shadow-xs: 0 1px 2px rgba(22, 32, 58, 0.06);
+  --bw-shadow-sm: 0 6px 16px -12px rgba(22, 32, 58, 0.35);
+  --bw-shadow: 0 18px 40px -28px rgba(22, 32, 58, 0.45);
+  --bw-shadow-lg: 0 32px 70px -34px rgba(17, 26, 46, 0.5);
+
+  --bw-font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --bw-font-serif: ui-serif, Georgia, "Times New Roman", serif;
+  --bw-mono:
+    ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bw-canvas);
+  background-image:
+    radial-gradient(
+      1100px 520px at 82% -12%,
+      #fdf7ee 0%,
+      rgba(253, 247, 238, 0) 62%
+    ),
+    radial-gradient(
+      900px 520px at -8% 102%,
+      #f1e9db 0%,
+      rgba(241, 233, 219, 0) 58%
+    );
+  background-attachment: fixed;
+  color: var(--bw-ink);
+  font-family: var(--bw-font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--bw-focus);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--bw-accent-soft);
+  color: var(--bw-accent-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
