@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Install, lint, typecheck, test, build
+    name: Install, lint, typecheck, test, build, smoke
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -28,46 +28,64 @@ jobs:
           node-version: "20"
           cache: npm
 
-      - name: Install dependencies
+      - name: Install dependencies (npm ci)
         run: npm ci
 
-      - name: Lint (ESLint + Prettier)
+      - name: Lint (npm run lint)
         run: npm run lint
 
-      - name: Typecheck
+      - name: Typecheck (npm run typecheck)
         run: npm run typecheck
 
-      - name: Test
+      - name: Test (npm test)
         run: npm test
 
-      - name: Build
+      - name: Build (npm run build)
         run: npm run build
 
-      - name: Smoke test the health endpoint
+      - name: Smoke test (npm start + /api/health)
         run: |
           set -euo pipefail
+
+          log_file="${RUNNER_TEMP:-/tmp}/briefwell-server.log"
+          health_file="${RUNNER_TEMP:-/tmp}/briefwell-health.json"
+
           cleanup() {
-            if [ -n "${SERVER_PID:-}" ] && kill -0 "$SERVER_PID" 2>/dev/null; then
-              kill "$SERVER_PID" 2>/dev/null || true
-              wait "$SERVER_PID" 2>/dev/null || true
+            if [ -n "${server_pid:-}" ]; then
+              # Stop the whole process group created by setsid, which covers npm and the server.
+              kill -TERM -- "-$server_pid" 2>/dev/null || true
+              # Fallback when setsid was unavailable: stop npm's direct child, then npm itself.
+              for child_pid in $(pgrep -P "$server_pid" 2>/dev/null || true); do
+                kill -TERM "$child_pid" 2>/dev/null || true
+              done
+              kill -TERM "$server_pid" 2>/dev/null || true
+              wait "$server_pid" 2>/dev/null || true
             fi
-            rm -f server.log
+            rm -f "$log_file" "$health_file"
           }
           trap cleanup EXIT
 
-          node dist/server/main.js > server.log 2>&1 &
-          SERVER_PID=$!
+          # Start exactly what the README documents: `npm start` -> node dist/server/main.js.
+          # setsid keeps the server in its own process group so cleanup can stop the whole tree.
+          if command -v setsid >/dev/null 2>&1; then
+            setsid npm start >"$log_file" 2>&1 &
+          else
+            npm start >"$log_file" 2>&1 &
+          fi
+          server_pid=$!
 
           for attempt in $(seq 1 30); do
-            if curl --fail --silent --show-error --max-time 2 http://127.0.0.1:3000/api/health > health.json; then
+            if curl --fail --silent --show-error --max-time 2 \
+              "http://127.0.0.1:3000/api/health" >"$health_file" \
+              && grep -q '"status":"ok"' "$health_file" \
+              && grep -q '"service":"briefwell"' "$health_file"; then
               echo "Health check passed on attempt ${attempt}:"
-              cat health.json
-              rm -f health.json
+              cat "$health_file"
               exit 0
             fi
             sleep 1
           done
 
           echo "::error::Health check never became ready at http://127.0.0.1:3000/api/health"
-          cat server.log
+          cat "$log_file"
           exit 1
