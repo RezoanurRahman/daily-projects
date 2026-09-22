@@ -37,11 +37,7 @@
   padding: 26px 20px 22px;
   overflow-y: auto;
   background: var(--bw-navy);
-  background-image: radial-gradient(
-    420px 240px at 12% -6%,
-    #1d2a4b 0%,
-    rgba(29, 42, 75, 0) 70%
-  );
+  background-image: radial-gradient(420px 240px at 12% -6%, #1d2a4b 0%, rgba(29, 42, 75, 0) 70%);
   color: var(--bw-navy-ink);
   border-right: 1px solid rgba(226, 232, 245, 0.08);
 }
@@ -334,7 +330,7 @@
 }
 
 .bw-metric::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0 0 auto 0;
   height: 3px;
@@ -760,7 +756,7 @@
 }
 
 .bw-badge::before {
-  content: "";
+  content: '';
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -1168,7 +1164,7 @@
 }
 
 .bw-note:not(:last-child) .bw-note__marker::after {
-  content: "";
+  content: '';
   position: absolute;
   top: 100%;
   left: 50%;

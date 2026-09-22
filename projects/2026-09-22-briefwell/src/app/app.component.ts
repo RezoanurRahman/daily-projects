@@ -1,5 +1,5 @@
-import { CommonModule, DOCUMENT } from "@angular/common";
-import { HttpErrorResponse } from "@angular/common/http";
+import { CommonModule, DOCUMENT } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -14,10 +14,10 @@ import {
   inject,
   signal,
   viewChild,
-} from "@angular/core";
-import { FormsModule, NgForm } from "@angular/forms";
+} from '@angular/core';
+import { FormsModule, NgForm } from '@angular/forms';
 
-import { BriefwellApiService } from "./briefwell-api.service";
+import { BriefwellApiService } from './briefwell-api.service';
 import {
   ACTIVITY_LABELS,
   ActivityItem,
@@ -34,11 +34,11 @@ import {
   STATUS_LABELS,
   StatusFilter,
   isBriefPriority,
-} from "./briefwell.models";
+} from './briefwell.models';
 
-type ApiState = "connecting" | "online" | "offline";
-type FlashTone = "success" | "error" | "info";
-type NavView = "inbox" | "review" | "approved" | "activity" | null;
+type ApiState = 'connecting' | 'online' | 'offline';
+type FlashTone = 'success' | 'error' | 'info';
+type NavView = 'inbox' | 'review' | 'approved' | 'activity' | null;
 
 interface FlashMessage {
   readonly tone: FlashTone;
@@ -61,11 +61,11 @@ interface StatusPill {
 }
 
 const STATUS_PILLS: readonly StatusPill[] = [
-  { value: "all", label: "All" },
-  { value: "inbox", label: "Inbox" },
-  { value: "review", label: "In review" },
-  { value: "approved", label: "Approved" },
-  { value: "archived", label: "Archived" },
+  { value: 'all', label: 'All' },
+  { value: 'inbox', label: 'Inbox' },
+  { value: 'review', label: 'In review' },
+  { value: 'approved', label: 'Approved' },
+  { value: 'archived', label: 'Archived' },
 ];
 
 const ACTIVITY_PREVIEW_COUNT = 6;
@@ -74,16 +74,12 @@ const DAY_MS = 86_400_000;
 const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 function parseDate(value: string | null | undefined): Date | null {
-  if (typeof value !== "string" || value.length === 0) {
+  if (typeof value !== 'string' || value.length === 0) {
     return null;
   }
   const match = DATE_ONLY.exec(value);
   if (match !== null) {
-    const date = new Date(
-      Number(match[1]),
-      Number(match[2]) - 1,
-      Number(match[3]),
-    );
+    const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
     return Number.isNaN(date.getTime()) ? null : date;
   }
   const parsed = new Date(value);
@@ -108,43 +104,43 @@ function weekWindow(date: Date): { start: Date; end: Date } {
 }
 
 function formatDayShort(date: Date): string {
-  return date.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 }
 
 function formatFullDate(date: Date): string {
   return date.toLocaleDateString(undefined, {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
   });
 }
 
 function isoDateOffset(from: Date, days: number): string {
   const date = new Date(from);
   date.setDate(date.getDate() + days);
-  const month = `${date.getMonth() + 1}`.padStart(2, "0");
-  const day = `${date.getDate()}`.padStart(2, "0");
+  const month = `${date.getMonth() + 1}`.padStart(2, '0');
+  const day = `${date.getDate()}`.padStart(2, '0');
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
 function emptyDraft(from: Date): BriefDraft {
   return {
-    title: "",
-    requester: "",
-    team: "",
+    title: '',
+    requester: '',
+    team: '',
     dueDate: isoDateOffset(from, 7),
-    priority: "normal",
-    summary: "",
-    tags: "",
+    priority: 'normal',
+    summary: '',
+    tags: '',
   };
 }
 
 function parseTags(value: string): string[] {
   const seen = new Set<string>();
   const tags: string[] = [];
-  for (const raw of value.split(",")) {
-    const tag = raw.trim().replace(/^#+/, "");
+  for (const raw of value.split(',')) {
+    const tag = raw.trim().replace(/^#+/, '');
     const key = tag.toLowerCase();
     if (tag.length === 0 || seen.has(key)) {
       continue;
@@ -160,35 +156,34 @@ function initialsFor(name: string): string {
     .trim()
     .split(/\s+/)
     .filter((part) => part.length > 0);
-  const first = parts[0]?.charAt(0) ?? "";
-  const last =
-    parts.length > 1 ? (parts[parts.length - 1]?.charAt(0) ?? "") : "";
+  const first = parts[0]?.charAt(0) ?? '';
+  const last = parts.length > 1 ? (parts[parts.length - 1]?.charAt(0) ?? '') : '';
   const initials = `${first}${last}`.toUpperCase();
-  return initials.length > 0 ? initials : "?";
+  return initials.length > 0 ? initials : '?';
 }
 
 function readServerMessage(body: unknown): string | null {
-  if (typeof body !== "object" || body === null) {
+  if (typeof body !== 'object' || body === null) {
     return null;
   }
-  const raw = (body as Record<string, unknown>)["message"];
-  if (typeof raw === "string" && raw.trim().length > 0) {
+  const raw = (body as Record<string, unknown>)['message'];
+  if (typeof raw === 'string' && raw.trim().length > 0) {
     return raw;
   }
   if (Array.isArray(raw)) {
     const parts = raw.filter(
-      (entry): entry is string => typeof entry === "string" && entry.length > 0,
+      (entry): entry is string => typeof entry === 'string' && entry.length > 0,
     );
     if (parts.length > 0) {
-      return parts.join(" ");
+      return parts.join(' ');
     }
   }
   return null;
 }
 
 function compareBriefs(a: Brief, b: Brief): number {
-  const aArchived = a.status === "archived" ? 1 : 0;
-  const bArchived = b.status === "archived" ? 1 : 0;
+  const aArchived = a.status === 'archived' ? 1 : 0;
+  const bArchived = b.status === 'archived' ? 1 : 0;
   if (aArchived !== bArchived) {
     return aArchived - bArchived;
   }
@@ -205,11 +200,11 @@ function compareBriefs(a: Brief, b: Brief): number {
 }
 
 @Component({
-  selector: "app-root",
+  selector: 'app-root',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: "./app.component.html",
-  styleUrls: ["./app.component.css"],
+  templateUrl: './app.component.html',
+  styleUrls: ['./app.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent implements OnInit, OnDestroy {
@@ -222,14 +217,10 @@ export class AppComponent implements OnInit, OnDestroy {
   private readonly week = weekWindow(this.now);
   private flashTimer: ReturnType<typeof setTimeout> | null = null;
 
-  private readonly detailHeading =
-    viewChild<ElementRef<HTMLElement>>("detailHeading");
-  private readonly createTitleInput =
-    viewChild<ElementRef<HTMLElement>>("createTitleInput");
-  private readonly createTrigger =
-    viewChild<ElementRef<HTMLElement>>("createTrigger");
-  private readonly activitySection =
-    viewChild<ElementRef<HTMLElement>>("activitySection");
+  private readonly detailHeading = viewChild<ElementRef<HTMLElement>>('detailHeading');
+  private readonly createTitleInput = viewChild<ElementRef<HTMLElement>>('createTitleInput');
+  private readonly createTrigger = viewChild<ElementRef<HTMLElement>>('createTrigger');
+  private readonly activitySection = viewChild<ElementRef<HTMLElement>>('activitySection');
 
   readonly statusPills = STATUS_PILLS;
   readonly priorities = BRIEF_PRIORITIES;
@@ -237,9 +228,7 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly noteLimit = NOTE_LIMIT;
   readonly activityPreviewCount = ACTIVITY_PREVIEW_COUNT;
   readonly todayLabel = formatFullDate(this.now);
-  readonly weekLabel = `${formatDayShort(this.week.start)} – ${formatDayShort(
-    this.week.end,
-  )}`;
+  readonly weekLabel = `${formatDayShort(this.week.start)} – ${formatDayShort(this.week.end)}`;
 
   readonly briefs = signal<readonly Brief[]>([]);
   readonly activity = signal<readonly ActivityItem[]>([]);
@@ -248,27 +237,27 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly activityLoading = signal(false);
   readonly activityError = signal<string | null>(null);
   readonly activityExpanded = signal(false);
-  readonly apiState = signal<ApiState>("connecting");
+  readonly apiState = signal<ApiState>('connecting');
   readonly flashMessage = signal<FlashMessage | null>(null);
 
   readonly apiStateLabel = computed(() => {
     switch (this.apiState()) {
-      case "online":
-        return "Local API connected";
-      case "offline":
-        return "Local API unreachable";
-      case "connecting":
-        return "Connecting to local API";
+      case 'online':
+        return 'Local API connected';
+      case 'offline':
+        return 'Local API unreachable';
+      case 'connecting':
+        return 'Connecting to local API';
     }
   });
 
-  readonly query = signal("");
-  readonly statusFilter = signal<StatusFilter>("all");
-  readonly priorityFilter = signal<PriorityFilter>("all");
-  readonly navView = signal<NavView>("inbox");
+  readonly query = signal('');
+  readonly statusFilter = signal<StatusFilter>('all');
+  readonly priorityFilter = signal<PriorityFilter>('all');
+  readonly navView = signal<NavView>('inbox');
 
   readonly selectedId = signal<string | null>(null);
-  readonly noteDraft = signal("");
+  readonly noteDraft = signal('');
   readonly pendingId = signal<string | null>(null);
   readonly confirmDeleteId = signal<string | null>(null);
 
@@ -277,23 +266,17 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly createError = signal<string | null>(null);
   readonly createModel = signal<BriefDraft>(emptyDraft(this.now));
 
-  readonly sortedBriefs = computed(() =>
-    [...this.briefs()].sort(compareBriefs),
-  );
+  readonly sortedBriefs = computed(() => [...this.briefs()].sort(compareBriefs));
 
   readonly visibleBriefs = computed(() => {
-    const terms = this.query()
-      .trim()
-      .toLowerCase()
-      .split(/\s+/)
-      .filter(Boolean);
+    const terms = this.query().trim().toLowerCase().split(/\s+/).filter(Boolean);
     const status = this.statusFilter();
     const priority = this.priorityFilter();
     return this.sortedBriefs().filter((brief) => {
-      if (status !== "all" && brief.status !== status) {
+      if (status !== 'all' && brief.status !== status) {
         return false;
       }
-      if (priority !== "all" && brief.priority !== priority) {
+      if (priority !== 'all' && brief.priority !== priority) {
         return false;
       }
       if (terms.length === 0) {
@@ -306,7 +289,7 @@ export class AppComponent implements OnInit, OnDestroy {
         brief.summary,
         ...this.tagsOf(brief),
       ]
-        .join(" ")
+        .join(' ')
         .toLowerCase();
       return terms.every((term) => haystack.includes(term));
     });
@@ -317,14 +300,12 @@ export class AppComponent implements OnInit, OnDestroy {
   );
 
   readonly visibleActivity = computed(() =>
-    this.activityExpanded()
-      ? this.activity()
-      : this.activity().slice(0, ACTIVITY_PREVIEW_COUNT),
+    this.activityExpanded() ? this.activity() : this.activity().slice(0, ACTIVITY_PREVIEW_COUNT),
   );
 
   readonly metrics = computed(() => {
     const briefs = this.briefs();
-    const open = briefs.filter((brief) => brief.status !== "archived");
+    const open = briefs.filter((brief) => brief.status !== 'archived');
     const dueThisWeek = open.filter((brief) => {
       const due = parseDate(brief.dueDate);
       return due !== null && due >= this.week.start && due <= this.week.end;
@@ -332,19 +313,19 @@ export class AppComponent implements OnInit, OnDestroy {
     return {
       open: open.length,
       dueThisWeek: dueThisWeek.length,
-      needsReview: briefs.filter((brief) => brief.status === "review").length,
-      approved: briefs.filter((brief) => brief.status === "approved").length,
+      needsReview: briefs.filter((brief) => brief.status === 'review').length,
+      approved: briefs.filter((brief) => brief.status === 'approved').length,
       total: briefs.length,
     };
   });
 
   readonly queueSummary = computed(() => {
     if (this.loading()) {
-      return "Loading the queue";
+      return 'Loading the queue';
     }
     const { open, total } = this.metrics();
     if (total === 0) {
-      return "Nothing captured yet";
+      return 'Nothing captured yet';
     }
     return `${open} open of ${total} briefs`;
   });
@@ -363,7 +344,7 @@ export class AppComponent implements OnInit, OnDestroy {
     this.setScrollLock(false);
   }
 
-  @HostListener("document:keydown.escape")
+  @HostListener('document:keydown.escape')
   handleEscape(): void {
     if (this.createOpen()) {
       this.closeCreate();
@@ -379,26 +360,21 @@ export class AppComponent implements OnInit, OnDestroy {
   reload(): void {
     this.loading.set(true);
     this.loadError.set(null);
-    this.apiState.set("connecting");
+    this.apiState.set('connecting');
     this.api.listBriefs().subscribe({
       next: (briefs) => {
         this.briefs.set(briefs ?? []);
         this.loading.set(false);
-        this.apiState.set("online");
+        this.apiState.set('online');
         const selected = this.selectedId();
-        if (
-          selected !== null &&
-          !briefs.some((brief) => brief.id === selected)
-        ) {
+        if (selected !== null && !briefs.some((brief) => brief.id === selected)) {
           this.selectedId.set(null);
         }
       },
       error: (error: unknown) => {
         this.loading.set(false);
-        this.apiState.set("offline");
-        this.loadError.set(
-          this.describeError(error, "We couldn't load the brief queue."),
-        );
+        this.apiState.set('offline');
+        this.loadError.set(this.describeError(error, "We couldn't load the brief queue."));
       },
     });
     this.fetchActivity(true);
@@ -413,15 +389,13 @@ export class AppComponent implements OnInit, OnDestroy {
         this.activity.set(items ?? []);
         this.activityLoading.set(false);
         this.activityError.set(null);
-        if (this.apiState() === "connecting") {
-          this.apiState.set("online");
+        if (this.apiState() === 'connecting') {
+          this.apiState.set('online');
         }
       },
       error: (error: unknown) => {
         this.activityLoading.set(false);
-        this.activityError.set(
-          this.describeError(error, "The activity feed is unavailable."),
-        );
+        this.activityError.set(this.describeError(error, 'The activity feed is unavailable.'));
       },
     });
   }
@@ -431,31 +405,27 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   onPriorityChange(value: string): void {
-    this.priorityFilter.set(
-      value === "all" || isBriefPriority(value) ? value : "all",
-    );
+    this.priorityFilter.set(value === 'all' || isBriefPriority(value) ? value : 'all');
   }
 
   setStatusFilter(filter: StatusFilter): void {
     this.statusFilter.set(filter);
     this.navView.set(
-      filter === "inbox" || filter === "review" || filter === "approved"
-        ? filter
-        : null,
+      filter === 'inbox' || filter === 'review' || filter === 'approved' ? filter : null,
     );
   }
 
   clearFilters(): void {
-    this.query.set("");
-    this.statusFilter.set("all");
-    this.priorityFilter.set("all");
+    this.query.set('');
+    this.statusFilter.set('all');
+    this.priorityFilter.set('all');
     this.navView.set(null);
   }
 
-  selectView(view: "inbox" | "review" | "approved" | "activity"): void {
+  selectView(view: 'inbox' | 'review' | 'approved' | 'activity'): void {
     this.navView.set(view);
-    if (view === "activity") {
-      this.statusFilter.set("all");
+    if (view === 'activity') {
+      this.statusFilter.set('all');
       this.scrollToActivity();
       return;
     }
@@ -467,19 +437,19 @@ export class AppComponent implements OnInit, OnDestroy {
   selectBrief(id: string): void {
     const brief = this.briefs().find((item) => item.id === id);
     if (brief === undefined) {
-      this.flash("info", "That brief is no longer in this workspace.");
+      this.flash('info', 'That brief is no longer in this workspace.');
       return;
     }
     this.selectedId.set(id);
     this.confirmDeleteId.set(null);
-    this.noteDraft.set("");
+    this.noteDraft.set('');
     this.focusAfterRender(this.detailHeading);
   }
 
   closeDetail(): void {
     this.selectedId.set(null);
     this.confirmDeleteId.set(null);
-    this.noteDraft.set("");
+    this.noteDraft.set('');
   }
 
   setStatus(brief: Brief, status: BriefStatus): void {
@@ -491,18 +461,12 @@ export class AppComponent implements OnInit, OnDestroy {
       next: (updated) => {
         this.pendingId.set(null);
         this.applyBrief(updated);
-        this.flash(
-          "success",
-          `${updated.title} ${this.statusMessage(status)}.`,
-        );
+        this.flash('success', `${updated.title} ${this.statusMessage(status)}.`);
         this.fetchActivity();
       },
       error: (error: unknown) => {
         this.pendingId.set(null);
-        this.flash(
-          "error",
-          this.describeError(error, "We couldn't move that brief."),
-        );
+        this.flash('error', this.describeError(error, "We couldn't move that brief."));
       },
     });
   }
@@ -516,17 +480,14 @@ export class AppComponent implements OnInit, OnDestroy {
     this.api.addNote(brief.id, body).subscribe({
       next: (updated) => {
         this.pendingId.set(null);
-        this.noteDraft.set("");
+        this.noteDraft.set('');
         this.applyBrief(updated);
-        this.flash("success", `Note added to ${updated.title}.`);
+        this.flash('success', `Note added to ${updated.title}.`);
         this.fetchActivity();
       },
       error: (error: unknown) => {
         this.pendingId.set(null);
-        this.flash(
-          "error",
-          this.describeError(error, "We couldn't save that note."),
-        );
+        this.flash('error', this.describeError(error, "We couldn't save that note."));
       },
     });
   }
@@ -548,21 +509,16 @@ export class AppComponent implements OnInit, OnDestroy {
       next: () => {
         this.pendingId.set(null);
         this.confirmDeleteId.set(null);
-        this.briefs.update((list) =>
-          list.filter((item) => item.id !== brief.id),
-        );
+        this.briefs.update((list) => list.filter((item) => item.id !== brief.id));
         if (this.selectedId() === brief.id) {
           this.selectedId.set(null);
         }
-        this.flash("success", `${brief.title} was deleted.`);
+        this.flash('success', `${brief.title} was deleted.`);
         this.fetchActivity();
       },
       error: (error: unknown) => {
         this.pendingId.set(null);
-        this.flash(
-          "error",
-          this.describeError(error, "We couldn't delete that brief."),
-        );
+        this.flash('error', this.describeError(error, "We couldn't delete that brief."));
       },
     });
   }
@@ -592,10 +548,7 @@ export class AppComponent implements OnInit, OnDestroy {
     }
   }
 
-  updateCreateField<K extends keyof BriefDraft>(
-    field: K,
-    value: BriefDraft[K],
-  ): void {
+  updateCreateField<K extends keyof BriefDraft>(field: K, value: BriefDraft[K]): void {
     this.createModel.update((model) => ({ ...model, [field]: value }));
   }
 
@@ -605,7 +558,7 @@ export class AppComponent implements OnInit, OnDestroy {
     }
     if (form.invalid) {
       form.control.markAllAsTouched();
-      this.createError.set("Add the highlighted details before saving.");
+      this.createError.set('Add the highlighted details before saving.');
       return;
     }
     const draft = this.createModel();
@@ -626,20 +579,18 @@ export class AppComponent implements OnInit, OnDestroy {
         this.createOpen.set(false);
         this.setScrollLock(false);
         this.briefs.update((list) => [created, ...list]);
-        this.statusFilter.set("all");
+        this.statusFilter.set('all');
         this.navView.set(null);
-        this.query.set("");
+        this.query.set('');
         this.selectedId.set(created.id);
         this.confirmDeleteId.set(null);
-        this.flash("success", `${created.title} was added to the queue.`);
+        this.flash('success', `${created.title} was added to the queue.`);
         this.fetchActivity();
         this.focusAfterRender(this.detailHeading);
       },
       error: (error: unknown) => {
         this.createSubmitting.set(false);
-        this.createError.set(
-          this.describeError(error, "We couldn't create that brief."),
-        );
+        this.createError.set(this.describeError(error, "We couldn't create that brief."));
       },
     });
   }
@@ -683,31 +634,26 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   statusCount(filter: StatusFilter): number {
-    if (filter === "all") {
+    if (filter === 'all') {
       return this.briefs().length;
     }
-    return this.briefs().reduce(
-      (count, brief) => (brief.status === filter ? count + 1 : count),
-      0,
-    );
+    return this.briefs().reduce((count, brief) => (brief.status === filter ? count + 1 : count), 0);
   }
 
   dueLabel(brief: Brief): string {
     const due = parseDate(brief.dueDate);
     if (due === null) {
-      return "No due date";
+      return 'No due date';
     }
-    const days = Math.round(
-      (startOfDay(due).getTime() - startOfDay(this.now).getTime()) / DAY_MS,
-    );
+    const days = Math.round((startOfDay(due).getTime() - startOfDay(this.now).getTime()) / DAY_MS);
     if (days === 0) {
-      return "Due today";
+      return 'Due today';
     }
     if (days === 1) {
-      return "Due tomorrow";
+      return 'Due tomorrow';
     }
     if (days === -1) {
-      return "1 day late";
+      return '1 day late';
     }
     if (days < 0) {
       return `${Math.abs(days)} days late`;
@@ -721,17 +667,17 @@ export class AppComponent implements OnInit, OnDestroy {
   dueHint(brief: Brief): string {
     const due = parseDate(brief.dueDate);
     if (due === null) {
-      return "No due date recorded";
+      return 'No due date recorded';
     }
     return `${formatFullDate(due)} · ${this.dueLabel(brief).toLowerCase()}`;
   }
 
   isOverdue(brief: Brief): boolean {
     const due = parseDate(brief.dueDate);
-    if (due === null || brief.status === "archived") {
+    if (due === null || brief.status === 'archived') {
       return false;
     }
-    if (brief.status === "approved") {
+    if (brief.status === 'approved') {
       return false;
     }
     return startOfDay(due).getTime() < startOfDay(this.now).getTime();
@@ -740,25 +686,25 @@ export class AppComponent implements OnInit, OnDestroy {
   formatDateTime(value: string): string {
     const date = parseDate(value);
     if (date === null) {
-      return "—";
+      return '—';
     }
     return date.toLocaleString(undefined, {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
     });
   }
 
   relativeTime(value: string): string {
     const date = parseDate(value);
     if (date === null) {
-      return "—";
+      return '—';
     }
     const elapsed = this.now.getTime() - date.getTime();
     if (elapsed < 60_000) {
-      return "just now";
+      return 'just now';
     }
     const minutes = Math.round(elapsed / 60_000);
     if (minutes < 60) {
@@ -777,7 +723,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   rowLabel(brief: Brief): string {
     const notes = this.notesOf(brief).length;
-    const noteText = notes === 1 ? "1 note" : `${notes} notes`;
+    const noteText = notes === 1 ? '1 note' : `${notes} notes`;
     return [
       brief.title,
       this.statusLabel(brief.status),
@@ -785,7 +731,7 @@ export class AppComponent implements OnInit, OnDestroy {
       this.dueLabel(brief),
       `${brief.requester}, ${brief.team}`,
       noteText,
-    ].join(". ");
+    ].join('. ');
   }
 
   dismissFlash(): void {
@@ -810,14 +756,14 @@ export class AppComponent implements OnInit, OnDestroy {
 
   private statusMessage(status: BriefStatus): string {
     switch (status) {
-      case "review":
-        return "moved to the review queue";
-      case "approved":
-        return "is approved";
-      case "archived":
-        return "is archived";
-      case "inbox":
-        return "is back in the inbox";
+      case 'review':
+        return 'moved to the review queue';
+      case 'approved':
+        return 'is approved';
+      case 'archived':
+        return 'is archived';
+      case 'inbox':
+        return 'is back in the inbox';
     }
   }
 
@@ -842,7 +788,7 @@ export class AppComponent implements OnInit, OnDestroy {
         return detail;
       }
       if (error.status === 404) {
-        return "That brief is no longer available.";
+        return 'That brief is no longer available.';
       }
       return `${fallback} (HTTP ${error.status})`;
     }
@@ -853,20 +799,15 @@ export class AppComponent implements OnInit, OnDestroy {
     afterNextRender(
       () => {
         const section = this.activitySection()?.nativeElement;
-        if (
-          section !== undefined &&
-          typeof section.scrollIntoView === "function"
-        ) {
-          section.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (section !== undefined && typeof section.scrollIntoView === 'function') {
+          section.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       },
       { injector: this.injector },
     );
   }
 
-  private focusAfterRender(
-    target: Signal<ElementRef<HTMLElement> | undefined>,
-  ): void {
+  private focusAfterRender(target: Signal<ElementRef<HTMLElement> | undefined>): void {
     afterNextRender(
       () => {
         target()?.nativeElement.focus({ preventScroll: true });
@@ -876,9 +817,9 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private setScrollLock(locked: boolean): void {
-    if (typeof this.document === "undefined") {
+    if (typeof this.document === 'undefined') {
       return;
     }
-    this.document.body.style.overflow = locked ? "hidden" : "";
+    this.document.body.style.overflow = locked ? 'hidden' : '';
   }
 }

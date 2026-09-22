@@ -2,12 +2,11 @@
  * Shared API types for Briefwell. Mirrors the NestJS contract served from `/api`.
  */
 
-export type BriefStatus = "inbox" | "review" | "approved" | "archived";
+export type BriefStatus = 'inbox' | 'review' | 'approved' | 'archived';
 
-export type BriefPriority = "urgent" | "high" | "normal";
+export type BriefPriority = 'urgent' | 'high' | 'normal';
 
-export type ActivityType =
-  "created" | "status" | "priority" | "note" | "archived";
+export type ActivityType = 'created' | 'status' | 'priority' | 'note' | 'archived';
 
 export interface BriefNote {
   readonly id: string;
@@ -66,42 +65,33 @@ export interface DeletedBrief {
   readonly id: string;
 }
 
-export type StatusFilter = "all" | BriefStatus;
+export type StatusFilter = 'all' | BriefStatus;
 
-export type PriorityFilter = "all" | BriefPriority;
+export type PriorityFilter = 'all' | BriefPriority;
 
-export const BRIEF_STATUSES: readonly BriefStatus[] = [
-  "inbox",
-  "review",
-  "approved",
-  "archived",
-];
+export const BRIEF_STATUSES: readonly BriefStatus[] = ['inbox', 'review', 'approved', 'archived'];
 
-export const BRIEF_PRIORITIES: readonly BriefPriority[] = [
-  "urgent",
-  "high",
-  "normal",
-];
+export const BRIEF_PRIORITIES: readonly BriefPriority[] = ['urgent', 'high', 'normal'];
 
 export const STATUS_LABELS: Readonly<Record<BriefStatus, string>> = {
-  inbox: "Inbox",
-  review: "In review",
-  approved: "Approved",
-  archived: "Archived",
+  inbox: 'Inbox',
+  review: 'In review',
+  approved: 'Approved',
+  archived: 'Archived',
 };
 
 export const PRIORITY_LABELS: Readonly<Record<BriefPriority, string>> = {
-  urgent: "Urgent",
-  high: "High",
-  normal: "Normal",
+  urgent: 'Urgent',
+  high: 'High',
+  normal: 'Normal',
 };
 
 export const ACTIVITY_LABELS: Readonly<Record<ActivityType, string>> = {
-  created: "Created",
-  status: "Status",
-  priority: "Priority",
-  note: "Note",
-  archived: "Archived",
+  created: 'Created',
+  status: 'Status',
+  priority: 'Priority',
+  note: 'Note',
+  archived: 'Archived',
 };
 
 /** Triage order: urgent first, then high, then normal. */
@@ -112,15 +102,9 @@ export const PRIORITY_RANK: Readonly<Record<BriefPriority, number>> = {
 };
 
 export function isBriefStatus(value: unknown): value is BriefStatus {
-  return (
-    typeof value === "string" &&
-    (BRIEF_STATUSES as readonly string[]).includes(value)
-  );
+  return typeof value === 'string' && (BRIEF_STATUSES as readonly string[]).includes(value);
 }
 
 export function isBriefPriority(value: unknown): value is BriefPriority {
-  return (
-    typeof value === "string" &&
-    (BRIEF_PRIORITIES as readonly string[]).includes(value)
-  );
+  return typeof value === 'string' && (BRIEF_PRIORITIES as readonly string[]).includes(value);
 }

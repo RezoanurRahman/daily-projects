@@ -46,12 +46,10 @@
   --bw-shadow-lg: 0 32px 70px -34px rgba(17, 26, 46, 0.5);
 
   --bw-font-sans:
-    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
-  --bw-font-serif: ui-serif, Georgia, "Times New Roman", serif;
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --bw-font-serif: ui-serif, Georgia, 'Times New Roman', serif;
   --bw-mono:
-    ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas,
-    "Liberation Mono", monospace;
+    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 }
 
 *,
@@ -70,16 +68,8 @@ body {
   min-height: 100vh;
   background-color: var(--bw-canvas);
   background-image:
-    radial-gradient(
-      1100px 520px at 82% -12%,
-      #fdf7ee 0%,
-      rgba(253, 247, 238, 0) 62%
-    ),
-    radial-gradient(
-      900px 520px at -8% 102%,
-      #f1e9db 0%,
-      rgba(241, 233, 219, 0) 58%
-    );
+    radial-gradient(1100px 520px at 82% -12%, #fdf7ee 0%, rgba(253, 247, 238, 0) 62%),
+    radial-gradient(900px 520px at -8% 102%, #f1e9db 0%, rgba(241, 233, 219, 0) 58%);
   background-attachment: fixed;
   color: var(--bw-ink);
   font-family: var(--bw-font-sans);

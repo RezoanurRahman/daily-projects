@@ -5,33 +5,14 @@
         <span class="bw-brand__mark" aria-hidden="true">
           <svg viewBox="0 0 32 32" width="34" height="34" focusable="false">
             <rect width="32" height="32" rx="9" fill="#233053" />
-            <path
-              d="M11 8.5h6.4a4.1 4.1 0 0 1 1.3 8 4.4 4.4 0 0 1-1.2 8.6H11z"
-              fill="#e0a17c"
-            />
-            <rect
-              x="13.4"
-              y="11.6"
-              width="5.6"
-              height="2.2"
-              rx="1.1"
-              fill="#233053"
-            />
-            <rect
-              x="13.4"
-              y="17.4"
-              width="6.4"
-              height="2.2"
-              rx="1.1"
-              fill="#233053"
-            />
+            <path d="M11 8.5h6.4a4.1 4.1 0 0 1 1.3 8 4.4 4.4 0 0 1-1.2 8.6H11z" fill="#e0a17c" />
+            <rect x="13.4" y="11.6" width="5.6" height="2.2" rx="1.1" fill="#233053" />
+            <rect x="13.4" y="17.4" width="6.4" height="2.2" rx="1.1" fill="#233053" />
           </svg>
         </span>
         <span class="bw-brand__text">
           <span class="bw-brand__name">BRIEFWELL</span>
-          <span class="bw-brand__tagline"
-            >Creative brief triage, kept local.</span
-          >
+          <span class="bw-brand__tagline">Creative brief triage, kept local.</span>
         </span>
       </div>
 
@@ -63,7 +44,7 @@
                 <path d="M4 13.2h4.1l1.2 2h5.4l1.2-2H20" />
               </svg>
               <span class="bw-nav__text">Inbox</span>
-              <span class="bw-nav__count">{{ statusCount("inbox") }}</span>
+              <span class="bw-nav__count">{{ statusCount('inbox') }}</span>
             </button>
           </li>
           <li>
@@ -87,13 +68,11 @@
                 aria-hidden="true"
                 focusable="false"
               >
-                <path
-                  d="M2.9 12S6.5 5.9 12 5.9 21.1 12 21.1 12 17.5 18.1 12 18.1 2.9 12 2.9 12z"
-                />
+                <path d="M2.9 12S6.5 5.9 12 5.9 21.1 12 21.1 12 17.5 18.1 12 18.1 2.9 12 2.9 12z" />
                 <circle cx="12" cy="12" r="2.9" />
               </svg>
               <span class="bw-nav__text">Review queue</span>
-              <span class="bw-nav__count">{{ statusCount("review") }}</span>
+              <span class="bw-nav__count">{{ statusCount('review') }}</span>
             </button>
           </li>
           <li>
@@ -121,7 +100,7 @@
                 <path d="m8.4 12.3 2.5 2.5 4.7-5.1" />
               </svg>
               <span class="bw-nav__text">Approved</span>
-              <span class="bw-nav__count">{{ statusCount("approved") }}</span>
+              <span class="bw-nav__count">{{ statusCount('approved') }}</span>
             </button>
           </li>
           <li>
@@ -169,12 +148,7 @@
           <small>Briefs stay on this machine in memory.</small>
         </span>
       </div>
-      <button
-        type="button"
-        class="bw-sidebar__refresh"
-        [disabled]="loading()"
-        (click)="reload()"
-      >
+      <button type="button" class="bw-sidebar__refresh" [disabled]="loading()" (click)="reload()">
         <svg
           viewBox="0 0 24 24"
           width="16"
@@ -192,7 +166,7 @@
           <path d="M19.4 12a7.4 7.4 0 0 1-12.6 5.2l-2.2-2" />
           <path d="M4.6 19.4V15h4.4" />
         </svg>
-        <span>{{ loading() ? "Refreshing" : "Refresh data" }}</span>
+        <span>{{ loading() ? 'Refreshing' : 'Refresh data' }}</span>
       </button>
     </div>
   </aside>
@@ -207,8 +181,8 @@
         </p>
         <h1 class="bw-header__title">Good morning, let's shape the work.</h1>
         <p class="bw-header__lede">
-          Capture every creative request in one place, then balance priority,
-          due dates, and momentum before anything reaches production.
+          Capture every creative request in one place, then balance priority, due dates, and
+          momentum before anything reaches production.
         </p>
       </div>
       <div class="bw-header__actions">
@@ -237,9 +211,7 @@
     </header>
 
     <section class="bw-metrics" aria-labelledby="bw-metrics-title">
-      <h2 class="bw-visually-hidden" id="bw-metrics-title">
-        Workspace overview
-      </h2>
+      <h2 class="bw-visually-hidden" id="bw-metrics-title">Workspace overview</h2>
       <dl class="bw-metrics__grid">
         <div class="bw-metric bw-metric--open">
           <dt class="bw-metric__label">Open briefs</dt>
@@ -287,9 +259,7 @@
 
         <div class="bw-toolbar">
           <div class="bw-search">
-            <label class="bw-visually-hidden" for="bw-search-input">
-              Search briefs
-            </label>
+            <label class="bw-visually-hidden" for="bw-search-input"> Search briefs </label>
             <span class="bw-search__icon" aria-hidden="true">
               <svg
                 viewBox="0 0 24 24"
@@ -342,9 +312,7 @@
           </div>
 
           <div class="bw-select">
-            <label class="bw-select__label" for="bw-priority-filter">
-              Priority
-            </label>
+            <label class="bw-select__label" for="bw-priority-filter"> Priority </label>
             <select
               id="bw-priority-filter"
               class="bw-select__control"
@@ -389,11 +357,7 @@
           <div class="bw-state bw-state--error" role="alert">
             <h3 class="bw-state__title">We couldn't reach the workspace</h3>
             <p class="bw-state__body">{{ loadError() }}</p>
-            <button
-              type="button"
-              class="bw-btn bw-btn--primary"
-              (click)="reload()"
-            >
+            <button type="button" class="bw-btn bw-btn--primary" (click)="reload()">
               Try again
             </button>
           </div>
@@ -419,14 +383,9 @@
             </span>
             <h3 class="bw-state__title">The queue is empty</h3>
             <p class="bw-state__body">
-              Capture the first request and Briefwell will keep it triaged from
-              intake to approval.
+              Capture the first request and Briefwell will keep it triaged from intake to approval.
             </p>
-            <button
-              type="button"
-              class="bw-btn bw-btn--primary"
-              (click)="openCreate()"
-            >
+            <button type="button" class="bw-btn bw-btn--primary" (click)="openCreate()">
               Create the first brief
             </button>
           </div>
@@ -452,14 +411,9 @@
             </span>
             <h3 class="bw-state__title">No briefs match these filters</h3>
             <p class="bw-state__body">
-              Try a different search term or reset the queue to see every brief
-              again.
+              Try a different search term or reset the queue to see every brief again.
             </p>
-            <button
-              type="button"
-              class="bw-btn bw-btn--ghost"
-              (click)="clearFilters()"
-            >
+            <button type="button" class="bw-btn bw-btn--ghost" (click)="clearFilters()">
               Clear filters
             </button>
           </div>
@@ -479,9 +433,7 @@
                     type="button"
                     class="bw-row"
                     [class.is-selected]="brief.id === selectedId()"
-                    [attr.aria-current]="
-                      brief.id === selectedId() ? 'true' : null
-                    "
+                    [attr.aria-current]="brief.id === selectedId() ? 'true' : null"
                     [attr.aria-label]="rowLabel(brief)"
                     (click)="selectBrief(brief.id)"
                   >
@@ -500,9 +452,7 @@
                         {{ initials(brief.requester) }}
                       </span>
                       <span class="bw-row__owner-copy">
-                        <span class="bw-row__requester">{{
-                          brief.requester
-                        }}</span>
+                        <span class="bw-row__requester">{{ brief.requester }}</span>
                         <span class="bw-row__team">{{ brief.team }}</span>
                       </span>
                     </span>
@@ -512,10 +462,7 @@
                     <span [class]="priorityClass(brief.priority)">
                       {{ priorityLabel(brief.priority) }}
                     </span>
-                    <span
-                      class="bw-row__due"
-                      [class.is-overdue]="isOverdue(brief)"
-                    >
+                    <span class="bw-row__due" [class.is-overdue]="isOverdue(brief)">
                       {{ dueLabel(brief) }}
                     </span>
                   </button>
@@ -533,17 +480,10 @@
           aria-label="Close brief details"
           (click)="closeDetail()"
         ></button>
-        <aside
-          #detailHeading
-          class="bw-detail"
-          tabindex="-1"
-          aria-labelledby="bw-detail-title"
-        >
+        <aside #detailHeading class="bw-detail" tabindex="-1" aria-labelledby="bw-detail-title">
           <header class="bw-detail__head">
             <div class="bw-detail__heading">
-              <p class="bw-detail__eyebrow">
-                {{ brief.team }} · {{ brief.requester }}
-              </p>
+              <p class="bw-detail__eyebrow">{{ brief.team }} · {{ brief.requester }}</p>
               <h2 class="bw-detail__title" id="bw-detail-title">
                 {{ brief.title }}
               </h2>
@@ -571,9 +511,7 @@
           </header>
 
           <div class="bw-detail__badges">
-            <span [class]="statusClass(brief.status)">{{
-              statusLabel(brief.status)
-            }}</span>
+            <span [class]="statusClass(brief.status)">{{ statusLabel(brief.status) }}</span>
             <span [class]="priorityClass(brief.priority)">
               {{ priorityLabel(brief.priority) }} priority
             </span>
@@ -648,7 +586,7 @@
             >
               Archive
             </button>
-            @if (brief.status === "archived") {
+            @if (brief.status === 'archived') {
               <button
                 type="button"
                 class="bw-btn bw-btn--ghost bw-btn--sm"
@@ -695,9 +633,7 @@
             }
 
             <form class="bw-note-form" (ngSubmit)="submitNote(brief)">
-              <label class="bw-visually-hidden" for="bw-note-input">
-                Add a note
-              </label>
+              <label class="bw-visually-hidden" for="bw-note-input"> Add a note </label>
               <textarea
                 id="bw-note-input"
                 class="bw-note-form__input"
@@ -709,9 +645,7 @@
                 (ngModelChange)="noteDraft.set($event)"
               ></textarea>
               <div class="bw-note-form__foot">
-                <span class="bw-note-form__count">
-                  {{ noteDraft().length }}/{{ noteLimit }}
-                </span>
+                <span class="bw-note-form__count"> {{ noteDraft().length }}/{{ noteLimit }} </span>
                 <button
                   type="submit"
                   class="bw-btn bw-btn--primary bw-btn--sm"
@@ -725,14 +659,9 @@
 
           <footer class="bw-danger">
             @if (confirmDeleteId() === brief.id) {
-              <div
-                class="bw-danger__confirm"
-                role="alertdialog"
-                aria-modal="true"
-              >
+              <div class="bw-danger__confirm" role="alertdialog" aria-modal="true">
                 <p class="bw-danger__text">
-                  Delete “{{ brief.title }}”? This removes the brief and its
-                  notes for good.
+                  Delete “{{ brief.title }}”? This removes the brief and its notes for good.
                 </p>
                 <div class="bw-danger__actions">
                   <button
@@ -766,19 +695,11 @@
       }
     </section>
 
-    <section
-      #activitySection
-      class="bw-activity"
-      aria-labelledby="bw-activity-title"
-    >
+    <section #activitySection class="bw-activity" aria-labelledby="bw-activity-title">
       <header class="bw-activity__head">
         <div>
-          <h2 class="bw-activity__title" id="bw-activity-title">
-            Recent activity
-          </h2>
-          <p class="bw-activity__sub">
-            Every change in this workspace, newest first.
-          </p>
+          <h2 class="bw-activity__title" id="bw-activity-title">Recent activity</h2>
+          <p class="bw-activity__sub">Every change in this workspace, newest first.</p>
         </div>
         <button
           type="button"
@@ -803,7 +724,7 @@
             <path d="M19.4 12a7.4 7.4 0 0 1-12.6 5.2l-2.2-2" />
             <path d="M4.6 19.4V15h4.4" />
           </svg>
-          <span>{{ activityLoading() ? "Refreshing" : "Refresh" }}</span>
+          <span>{{ activityLoading() ? 'Refreshing' : 'Refresh' }}</span>
         </button>
       </header>
 
@@ -813,28 +734,18 @@
 
       @if (activity().length === 0) {
         <p class="bw-activity__empty">
-          No activity yet. Create a brief or move one through the queue and it
-          will show up here.
+          No activity yet. Create a brief or move one through the queue and it will show up here.
         </p>
       } @else {
         <ol class="bw-activity__list">
           @for (item of visibleActivity(); track item.id) {
             <li class="bw-activity__item">
-              <span
-                [class]="activityClass(item.type)"
-                aria-hidden="true"
-              ></span>
+              <span [class]="activityClass(item.type)" aria-hidden="true"></span>
               <div class="bw-activity__body">
                 <p class="bw-activity__message">{{ item.message }}</p>
                 <p class="bw-activity__meta">
-                  <span class="bw-activity__kind">{{
-                    activityLabel(item.type)
-                  }}</span>
-                  <button
-                    type="button"
-                    class="bw-linkish"
-                    (click)="selectBrief(item.briefId)"
-                  >
+                  <span class="bw-activity__kind">{{ activityLabel(item.type) }}</span>
+                  <button type="button" class="bw-linkish" (click)="selectBrief(item.briefId)">
                     {{ item.briefTitle }}
                   </button>
                   <span class="bw-activity__sep" aria-hidden="true">·</span>
@@ -855,9 +766,7 @@
             class="bw-btn bw-btn--ghost bw-btn--sm bw-activity__more"
             (click)="activityExpanded.set(!activityExpanded())"
           >
-            {{
-              activityExpanded() ? "Show less" : "Show all " + activity().length
-            }}
+            {{ activityExpanded() ? 'Show less' : 'Show all ' + activity().length }}
           </button>
         }
       }
@@ -871,24 +780,13 @@
       aria-label="Dismiss the new brief form"
       (click)="closeCreate()"
     ></button>
-    <div
-      class="bw-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="bw-create-title"
-    >
-      <form
-        class="bw-form"
-        #createForm="ngForm"
-        (ngSubmit)="submitCreate(createForm)"
-      >
+    <div class="bw-modal" role="dialog" aria-modal="true" aria-labelledby="bw-create-title">
+      <form class="bw-form" #createForm="ngForm" (ngSubmit)="submitCreate(createForm)">
         <header class="bw-modal__head">
           <div>
             <p class="bw-modal__eyebrow">Intake</p>
             <h2 class="bw-modal__title" id="bw-create-title">New brief</h2>
-            <p class="bw-modal__sub">
-              Capture the request now, triage it in the queue.
-            </p>
+            <p class="bw-modal__sub">Capture the request now, triage it in the queue.</p>
           </div>
           <button
             type="button"
@@ -933,13 +831,9 @@
               [ngModel]="createModel().title"
               (ngModelChange)="updateCreateField('title', $event)"
               #titleRef="ngModel"
-              [attr.aria-invalid]="
-                titleRef.invalid && titleRef.touched ? 'true' : null
-              "
+              [attr.aria-invalid]="titleRef.invalid && titleRef.touched ? 'true' : null"
               [attr.aria-describedby]="
-                titleRef.invalid && titleRef.touched
-                  ? 'bw-new-title-error'
-                  : null
+                titleRef.invalid && titleRef.touched ? 'bw-new-title-error' : null
               "
             />
             @if (titleRef.invalid && titleRef.touched) {
@@ -950,9 +844,7 @@
           </div>
 
           <div class="bw-field">
-            <label class="bw-field__label" for="bw-new-requester"
-              >Requester</label
-            >
+            <label class="bw-field__label" for="bw-new-requester">Requester</label>
             <input
               id="bw-new-requester"
               class="bw-field__control"
@@ -965,19 +857,13 @@
               [ngModel]="createModel().requester"
               (ngModelChange)="updateCreateField('requester', $event)"
               #requesterRef="ngModel"
-              [attr.aria-invalid]="
-                requesterRef.invalid && requesterRef.touched ? 'true' : null
-              "
+              [attr.aria-invalid]="requesterRef.invalid && requesterRef.touched ? 'true' : null"
               [attr.aria-describedby]="
-                requesterRef.invalid && requesterRef.touched
-                  ? 'bw-new-requester-error'
-                  : null
+                requesterRef.invalid && requesterRef.touched ? 'bw-new-requester-error' : null
               "
             />
             @if (requesterRef.invalid && requesterRef.touched) {
-              <p class="bw-field__error" id="bw-new-requester-error">
-                Who asked for this work?
-              </p>
+              <p class="bw-field__error" id="bw-new-requester-error">Who asked for this work?</p>
             }
           </div>
 
@@ -995,9 +881,7 @@
               [ngModel]="createModel().team"
               (ngModelChange)="updateCreateField('team', $event)"
               #teamRef="ngModel"
-              [attr.aria-invalid]="
-                teamRef.invalid && teamRef.touched ? 'true' : null
-              "
+              [attr.aria-invalid]="teamRef.invalid && teamRef.touched ? 'true' : null"
               [attr.aria-describedby]="
                 teamRef.invalid && teamRef.touched ? 'bw-new-team-error' : null
               "
@@ -1020,24 +904,16 @@
               [ngModel]="createModel().dueDate"
               (ngModelChange)="updateCreateField('dueDate', $event)"
               #dueRef="ngModel"
-              [attr.aria-invalid]="
-                dueRef.invalid && dueRef.touched ? 'true' : null
-              "
-              [attr.aria-describedby]="
-                dueRef.invalid && dueRef.touched ? 'bw-new-due-error' : null
-              "
+              [attr.aria-invalid]="dueRef.invalid && dueRef.touched ? 'true' : null"
+              [attr.aria-describedby]="dueRef.invalid && dueRef.touched ? 'bw-new-due-error' : null"
             />
             @if (dueRef.invalid && dueRef.touched) {
-              <p class="bw-field__error" id="bw-new-due-error">
-                Pick the date this needs to land.
-              </p>
+              <p class="bw-field__error" id="bw-new-due-error">Pick the date this needs to land.</p>
             }
           </div>
 
           <div class="bw-field">
-            <label class="bw-field__label" for="bw-new-priority"
-              >Priority</label
-            >
+            <label class="bw-field__label" for="bw-new-priority">Priority</label>
             <select
               id="bw-new-priority"
               class="bw-field__control"
@@ -1067,13 +943,9 @@
               [ngModel]="createModel().summary"
               (ngModelChange)="updateCreateField('summary', $event)"
               #summaryRef="ngModel"
-              [attr.aria-invalid]="
-                summaryRef.invalid && summaryRef.touched ? 'true' : null
-              "
+              [attr.aria-invalid]="summaryRef.invalid && summaryRef.touched ? 'true' : null"
               [attr.aria-describedby]="
-                summaryRef.invalid && summaryRef.touched
-                  ? 'bw-new-summary-error'
-                  : null
+                summaryRef.invalid && summaryRef.touched ? 'bw-new-summary-error' : null
               "
             ></textarea>
             @if (summaryRef.invalid && summaryRef.touched) {
@@ -1102,19 +974,13 @@
         </div>
 
         <footer class="bw-modal__foot">
-          <button
-            type="button"
-            class="bw-btn bw-btn--ghost"
-            (click)="closeCreate()"
-          >
-            Cancel
-          </button>
+          <button type="button" class="bw-btn bw-btn--ghost" (click)="closeCreate()">Cancel</button>
           <button
             type="submit"
             class="bw-btn bw-btn--primary"
             [disabled]="createSubmitting() || createForm.invalid"
           >
-            {{ createSubmitting() ? "Saving…" : "Create brief" }}
+            {{ createSubmitting() ? 'Saving…' : 'Create brief' }}
           </button>
         </footer>
       </form>
@@ -1122,11 +988,7 @@
   }
 
   @if (flashMessage(); as flash) {
-    <div
-      [class]="'bw-toast bw-toast--' + flash.tone"
-      role="status"
-      aria-live="polite"
-    >
+    <div [class]="'bw-toast bw-toast--' + flash.tone" role="status" aria-live="polite">
       <span class="bw-toast__mark" aria-hidden="true"></span>
       <p class="bw-toast__text">{{ flash.message }}</p>
       <button
