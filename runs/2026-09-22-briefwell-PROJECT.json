@@ -1,0 +1,33 @@
+{
+  "name": "Briefwell",
+  "slug": "briefwell",
+  "summary": "Built Briefwell, a polished local-first creative-brief triage workspace using Angular 19 and NestJS 11 with deterministic in-memory seed data. It supports intake, filtering, status workflows, notes, activity history, deletion, responsive detail views, and a documented production start flow.",
+  "frontend": "Angular 19 + Vite",
+  "backend": "NestJS 11",
+  "storage": "in-memory",
+  "language": "typescript",
+  "status": "publishing",
+  "verdict": "accept",
+  "highlights": [
+    "Responsive Angular dashboard with metrics, status and priority filters, search, creation modal, detail drawer, notes, activity feed, and accessible controls.",
+    "NestJS API with validated CRUD-style brief operations, status/priority activity tracking, seeded data, CORS, static dashboard serving, and `/api/health`.",
+    "Strict TypeScript, ESLint 9, Prettier, Vitest unit coverage with 16 passing service tests, and Angular production build configuration.",
+    "README documents the exact three-command quick start, API contract, development workflow, in-memory behavior, and quality gates.",
+    "GitHub Actions runs install, lint, typecheck, tests, build, and a bounded `npm start` health smoke test."
+  ],
+  "known_issues": [
+    "`npm ci` reports upstream dependency audit findings in the Angular/Nest toolchain; all configured quality gates and the health smoke test pass."
+  ],
+  "gates_passed": true,
+  "gates": {
+    "install": "npm ci",
+    "lint": "npm run lint",
+    "typecheck": "npm run typecheck",
+    "test": "npm test",
+    "build": "npm run build",
+    "start": "npm start",
+    "smoke_url": "http://127.0.0.1:3000/api/health"
+  },
+  "subagents": 6,
+  "cost_usd": 0.3702
+}
