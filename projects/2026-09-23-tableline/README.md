@@ -130,7 +130,11 @@ npm run build
 ```
 
 CI uses Node 22 with the npm cache enabled and fails on lint, formatting, type, test, or build
-errors.
+errors. After the build it also boots the production server with `npm run start` and polls
+**http://127.0.0.1:4173/api/health** with `curl`, retrying a bounded number of times until the
+endpoint answers with a 2xx status. If the probe never succeeds, CI prints the server log and
+fails the job; either way it terminates the background server. That smoke check is what proves
+a green run serves the real API from the built app, not just that the code compiles.
 
 ## License
 
