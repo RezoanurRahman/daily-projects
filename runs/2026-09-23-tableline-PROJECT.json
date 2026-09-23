@@ -6,7 +6,7 @@
   "backend": "Polka 1 + Node HTTP",
   "storage": "in-memory",
   "language": "typescript",
-  "status": "publishing",
+  "status": "accepted",
   "verdict": "accept",
   "highlights": [
     "Typed Polka API with validation, filtering, CRUD mutations, activity tracking, health endpoint, and deterministic seeded data.",
@@ -29,5 +29,6 @@
     "smoke_url": "http://127.0.0.1:4173/api/health"
   },
   "subagents": 8,
-  "cost_usd": 0.6383
+  "cost_usd": 0.6383,
+  "repository_url": "https://github.com/RezoanurRahman/tableline"
 }
