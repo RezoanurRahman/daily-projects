@@ -27,25 +27,25 @@ export type IsoTimestamp = string;
 /* -------------------------------------------------------------------------- */
 
 /** Lifecycle of a dinner. */
-export const DINNER_STATUSES = ['planning', 'confirmed', 'completed'] as const;
+export const DINNER_STATUSES = ["planning", "confirmed", "completed"] as const;
 export type DinnerStatus = (typeof DINNER_STATUSES)[number];
 
 /** A guest's reply to the invitation. */
-export const RSVP_STATUSES = ['invited', 'confirmed', 'declined'] as const;
+export const RSVP_STATUSES = ["invited", "confirmed", "declined"] as const;
 export type RsvpStatus = (typeof RSVP_STATUSES)[number];
 
 /** Dietary preference or restriction reported by a guest. */
 export const DIETARY_PREFERENCES = [
-  'none',
-  'vegetarian',
-  'vegan',
-  'gluten-free',
-  'allergy',
+  "none",
+  "vegetarian",
+  "vegan",
+  "gluten-free",
+  "allergy",
 ] as const;
 export type DietaryPreference = (typeof DIETARY_PREFERENCES)[number];
 
 /** Visual tone the client applies to an activity entry. */
-export const ACTIVITY_TONES = ['neutral', 'positive', 'warning'] as const;
+export const ACTIVITY_TONES = ["neutral", "positive", "warning"] as const;
 export type ActivityTone = (typeof ACTIVITY_TONES)[number];
 
 /* -------------------------------------------------------------------------- */
@@ -196,7 +196,7 @@ export interface UpdateTaskInput {
 
 /** Response body for `GET /api/health`. */
 export interface HealthResponse {
-  status: 'ok';
+  status: "ok";
   service: string;
   /** Server clock at the time of the response. */
   timestamp: IsoTimestamp;
@@ -216,11 +216,11 @@ export interface ItemResponse<T> {
 
 /** Machine-readable error kinds. */
 export const ERROR_CODES = [
-  'bad_request',
-  'validation_error',
-  'not_found',
-  'conflict',
-  'internal_error',
+  "bad_request",
+  "validation_error",
+  "not_found",
+  "conflict",
+  "internal_error",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
@@ -249,7 +249,7 @@ export interface ErrorResponse {
 /* -------------------------------------------------------------------------- */
 
 function oneOf<T extends string>(values: readonly T[], value: unknown): value is T {
-  return typeof value === 'string' && (values as readonly string[]).includes(value);
+  return typeof value === "string" && (values as readonly string[]).includes(value);
 }
 
 export function isDinnerStatus(value: unknown): value is DinnerStatus {
