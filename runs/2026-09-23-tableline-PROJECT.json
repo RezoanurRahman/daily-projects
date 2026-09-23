@@ -1,0 +1,33 @@
+{
+  "name": "Tableline",
+  "slug": "tableline",
+  "summary": "Tableline is a polished local-first supper-club planner built with Mithril 2, Vite, Polka, and TypeScript. It combines dinner scheduling, guest RSVP and dietary tracking, task checklists, activity history, dashboard insights, responsive detail views, and deterministic in-memory storage.",
+  "frontend": "Mithril 2 + Vite",
+  "backend": "Polka 1 + Node HTTP",
+  "storage": "in-memory",
+  "language": "typescript",
+  "status": "publishing",
+  "verdict": "accept",
+  "highlights": [
+    "Typed Polka API with validation, filtering, CRUD mutations, activity tracking, health endpoint, and deterministic seeded data.",
+    "Responsive Mithril dashboard with status/search filters, overview metrics, dinner cards, activity timeline, detail drawer, guest forms, task toggles, and create-dinner flow.",
+    "Production build serves the Vite client and API from one Node process with documented three-command setup.",
+    "36 API tests cover health, filtering, dashboard stats, mutations, validation, cloning, activities, and not-found behavior.",
+    "ESLint, Prettier, TypeScript, Vitest, build, start, and production health smoke gates all pass; CI runs the same checks."
+  ],
+  "known_issues": [
+    "npm ci reports two moderate transitive dependency vulnerabilities; they do not affect the passing build or runtime smoke test."
+  ],
+  "gates_passed": true,
+  "gates": {
+    "install": "npm ci",
+    "lint": "npm run lint",
+    "typecheck": "npm run typecheck",
+    "test": "npm test",
+    "build": "npm run build",
+    "start": "npm run start",
+    "smoke_url": "http://127.0.0.1:4173/api/health"
+  },
+  "subagents": 8,
+  "cost_usd": 0.6383
+}
