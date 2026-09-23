@@ -1,0 +1,39 @@
+{
+  "name": "tableline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A polished local-first supper-club planner for hosting dinners, guests, tasks, and activity.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "dev:server": "tsx watch src/server/index.ts",
+    "lint": "eslint . && prettier --check .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.server.json && vite build",
+    "start": "node dist/server/index.js"
+  },
+  "dependencies": {
+    "mithril": "^2.3.8",
+    "polka": "^1.0.0-next.28",
+    "sirv": "^3.0.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/mithril": "^2.2.9",
+    "@types/node": "^20.19.43",
+    "@types/polka": "^0.5.8",
+    "eslint": "^10.11.0",
+    "eslint-config-prettier": "^10.1.8",
+    "prettier": "^3.9.9",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.70.1",
+    "vite": "^7.3.6",
+    "vitest": "^3.2.7"
+  }
+}
