@@ -1,0 +1,9 @@
+{
+  "name": "Tableline",
+  "slug": "tableline",
+  "summary": "A thoughtful supper-club planner for coordinating hosted dinners, guests, menus, and follow-up tasks. Tableline pairs a focused Mithril dashboard with a Polka API and deterministic in-memory data for a friendly local-first workflow.",
+  "frontend": "Mithril 2 + Vite",
+  "backend": "Polka 1 + Node HTTP",
+  "storage": "in-memory",
+  "language": "typescript"
+}
