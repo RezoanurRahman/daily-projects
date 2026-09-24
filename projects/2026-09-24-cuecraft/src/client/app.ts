@@ -1,7 +1,7 @@
-export type ShowStatus = "draft" | "ready" | "live" | "archived";
-export type CueKind = "music" | "talk" | "transition" | "lighting" | "video" | "break" | "other";
-export type CueStatus = "pending" | "ready" | "active" | "done" | "skipped";
-export type ShowFilter = "all" | ShowStatus;
+export type ShowStatus = 'draft' | 'ready' | 'live' | 'archived';
+export type CueKind = 'music' | 'talk' | 'transition' | 'lighting' | 'video' | 'break' | 'other';
+export type CueStatus = 'pending' | 'ready' | 'active' | 'done' | 'skipped';
+export type ShowFilter = 'all' | ShowStatus;
 
 export interface Cue {
   id: string;
@@ -71,11 +71,11 @@ interface CueInput {
   notes: string;
 }
 
-type RouteName = "overview" | "shows" | "show" | "activity" | "not-found";
-type ModalKind = "create-show" | "delete-show";
-type LoadState = "idle" | "loading" | "ready" | "error";
-type ToastKind = "success" | "error" | "info";
-type RetryAction = "retry-dashboard" | "retry-shows" | "retry-detail";
+type RouteName = 'overview' | 'shows' | 'show' | 'activity' | 'not-found';
+type ModalKind = 'create-show' | 'delete-show';
+type LoadState = 'idle' | 'loading' | 'ready' | 'error';
+type ToastKind = 'success' | 'error' | 'info';
+type RetryAction = 'retry-dashboard' | 'retry-shows' | 'retry-detail';
 type FormField = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
 interface Route {
@@ -127,52 +127,60 @@ interface AppState {
   pendingCueDelete: { showId: string; cueId: string } | null;
 }
 
-const SHOW_STATUSES: readonly ShowStatus[] = ["draft", "ready", "live", "archived"];
-const CUE_STATUSES: readonly CueStatus[] = ["pending", "ready", "active", "done", "skipped"];
-const CUE_KINDS: readonly CueKind[] = ["music", "talk", "transition", "lighting", "video", "break", "other"];
-const FILTERS: readonly ShowFilter[] = ["all", "draft", "ready", "live", "archived"];
+const SHOW_STATUSES: readonly ShowStatus[] = ['draft', 'ready', 'live', 'archived'];
+const CUE_STATUSES: readonly CueStatus[] = ['pending', 'ready', 'active', 'done', 'skipped'];
+const CUE_KINDS: readonly CueKind[] = [
+  'music',
+  'talk',
+  'transition',
+  'lighting',
+  'video',
+  'break',
+  'other',
+];
+const FILTERS: readonly ShowFilter[] = ['all', 'draft', 'ready', 'live', 'archived'];
 const STALE_MS = 15000;
 const TOAST_MS = 4200;
 
 const STATUS_LABELS: Record<ShowStatus, string> = {
-  draft: "Draft",
-  ready: "Ready",
-  live: "Live",
-  archived: "Archived",
+  draft: 'Draft',
+  ready: 'Ready',
+  live: 'Live',
+  archived: 'Archived',
 };
 
 const FILTER_LABELS: Record<ShowFilter, string> = {
-  all: "All",
-  draft: "Draft",
-  ready: "Ready",
-  live: "Live",
-  archived: "Archived",
+  all: 'All',
+  draft: 'Draft',
+  ready: 'Ready',
+  live: 'Live',
+  archived: 'Archived',
 };
 
 const CUE_STATUS_LABELS: Record<CueStatus, string> = {
-  pending: "Pending",
-  ready: "Ready",
-  active: "Cueing",
-  done: "Done",
-  skipped: "Skipped",
+  pending: 'Pending',
+  ready: 'Ready',
+  active: 'Cueing',
+  done: 'Done',
+  skipped: 'Skipped',
 };
 
 const KIND_LABELS: Record<CueKind, string> = {
-  music: "Music",
-  talk: "Talk",
-  transition: "Transition",
-  lighting: "Lighting",
-  video: "Video",
-  break: "Break",
-  other: "Other",
+  music: 'Music',
+  talk: 'Talk',
+  transition: 'Transition',
+  lighting: 'Lighting',
+  video: 'Video',
+  break: 'Break',
+  other: 'Other',
 };
 
 const VIEW_LABELS: Record<RouteName, string> = {
-  overview: "Overview",
-  shows: "Shows",
-  show: "Run of show",
-  activity: "Activity",
-  "not-found": "Not found",
+  overview: 'Overview',
+  shows: 'Shows',
+  show: 'Run of show',
+  activity: 'Activity',
+  'not-found': 'Not found',
 };
 
 interface ShowTransition {
@@ -183,19 +191,19 @@ interface ShowTransition {
 
 const SHOW_TRANSITIONS: Record<ShowStatus, readonly ShowTransition[]> = {
   draft: [
-    { status: "ready", label: "Mark ready", primary: true },
-    { status: "archived", label: "Archive", primary: false },
+    { status: 'ready', label: 'Mark ready', primary: true },
+    { status: 'archived', label: 'Archive', primary: false },
   ],
   ready: [
-    { status: "live", label: "Go live", primary: true },
-    { status: "draft", label: "Back to draft", primary: false },
-    { status: "archived", label: "Archive", primary: false },
+    { status: 'live', label: 'Go live', primary: true },
+    { status: 'draft', label: 'Back to draft', primary: false },
+    { status: 'archived', label: 'Archive', primary: false },
   ],
   live: [
-    { status: "ready", label: "End show", primary: true },
-    { status: "archived", label: "Archive", primary: false },
+    { status: 'ready', label: 'End show', primary: true },
+    { status: 'archived', label: 'Archive', primary: false },
   ],
-  archived: [{ status: "draft", label: "Restore as draft", primary: true }],
+  archived: [{ status: 'draft', label: 'Restore as draft', primary: true }],
 };
 
 const ICON_BRAND =
@@ -211,10 +219,10 @@ let appRoot: HTMLElement | null = null;
 let toastRoot: HTMLElement | null = null;
 let toastSequence = 0;
 let cueDeleteTimer = 0;
-let state: AppState = createInitialState();
+const state: AppState = createInitialState();
 
 function createListCache(): ListCache {
-  return { data: null, state: "idle", error: "", loadedAt: 0, requestId: 0 };
+  return { data: null, state: 'idle', error: '', loadedAt: 0, requestId: 0 };
 }
 
 function createInitialState(): AppState {
@@ -224,8 +232,8 @@ function createInitialState(): AppState {
     routeKey: routeKey(route),
     navOpen: false,
     dashboard: null,
-    dashboardState: "idle",
-    dashboardError: "",
+    dashboardState: 'idle',
+    dashboardError: '',
     dashboardLoadedAt: 0,
     dashboardRequestId: 0,
     lists: {
@@ -235,11 +243,11 @@ function createInitialState(): AppState {
       live: createListCache(),
       archived: createListCache(),
     },
-    filter: "all",
+    filter: 'all',
     detail: null,
     detailId: null,
-    detailState: "idle",
-    detailError: "",
+    detailState: 'idle',
+    detailError: '',
     detailLoadedAt: 0,
     detailRequestId: 0,
     inFlight: 0,
@@ -250,7 +258,7 @@ function createInitialState(): AppState {
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function isFormField(element: Element): element is FormField {
@@ -262,28 +270,28 @@ function isFormField(element: Element): element is FormField {
 }
 
 function isShowStatus(value: unknown): value is ShowStatus {
-  return typeof value === "string" && (SHOW_STATUSES as readonly string[]).includes(value);
+  return typeof value === 'string' && (SHOW_STATUSES as readonly string[]).includes(value);
 }
 
 function isCueStatus(value: unknown): value is CueStatus {
-  return typeof value === "string" && (CUE_STATUSES as readonly string[]).includes(value);
+  return typeof value === 'string' && (CUE_STATUSES as readonly string[]).includes(value);
 }
 
 function isCueKind(value: unknown): value is CueKind {
-  return typeof value === "string" && (CUE_KINDS as readonly string[]).includes(value);
+  return typeof value === 'string' && (CUE_KINDS as readonly string[]).includes(value);
 }
 
 function isShowFilter(value: unknown): value is ShowFilter {
-  return typeof value === "string" && (FILTERS as readonly string[]).includes(value);
+  return typeof value === 'string' && (FILTERS as readonly string[]).includes(value);
 }
 
 function escapeHtml(value: unknown): string {
-  return String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 const esc = escapeHtml;
@@ -297,7 +305,7 @@ function safeDecode(value: string): string {
 }
 
 function domId(prefix: string, value: string): string {
-  return `${prefix}-${value.replace(/[^A-Za-z0-9_-]/g, "-")}`;
+  return `${prefix}-${value.replace(/[^A-Za-z0-9_-]/g, '-')}`;
 }
 
 function clampPercent(value: number): number {
@@ -311,7 +319,7 @@ function normalizePercent(value: number): number {
 }
 
 function toDate(value: string): Date | null {
-  const trimmed = (value ?? "").trim();
+  const trimmed = (value ?? '').trim();
   if (!trimmed) return null;
   const parsed = new Date(trimmed.length === 10 ? `${trimmed}T00:00:00` : trimmed);
   return Number.isNaN(parsed.getTime()) ? null : parsed;
@@ -319,43 +327,48 @@ function toDate(value: string): Date | null {
 
 function isoAttr(value: string): string {
   const date = toDate(value);
-  return date ? ` datetime="${esc(date.toISOString())}"` : "";
+  return date ? ` datetime="${esc(date.toISOString())}"` : '';
 }
 
 function formatShowDate(value: string): string {
   const date = toDate(value);
-  if (!date) return value ? value : "Date to be confirmed";
-  return date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+  if (!date) return value ? value : 'Date to be confirmed';
+  return date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 }
 
 function formatShowDateLong(value: string): string {
   const date = toDate(value);
-  if (!date) return value ? value : "Date to be confirmed";
-  return date.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  if (!date) return value ? value : 'Date to be confirmed';
+  return date.toLocaleDateString(undefined, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  });
 }
 
 function formatClock(value: string): string {
-  const trimmed = (value ?? "").trim();
-  if (!trimmed) return "";
+  const trimmed = (value ?? '').trim();
+  if (!trimmed) return '';
   const timeMatch = /^(\d{1,2}):(\d{2})/.exec(trimmed);
   if (timeMatch) {
     const hours = Number(timeMatch[1]);
-    const minutes = timeMatch[2] ?? "00";
+    const minutes = timeMatch[2] ?? '00';
     if (Number.isFinite(hours) && hours >= 0 && hours < 24) {
-      const suffix = hours >= 12 ? "PM" : "AM";
+      const suffix = hours >= 12 ? 'PM' : 'AM';
       const hour12 = hours % 12 === 0 ? 12 : hours % 12;
       return `${hour12}:${minutes} ${suffix}`;
     }
   }
   const date = toDate(trimmed);
   if (!date) return trimmed;
-  return date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  return date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 }
 
 function formatDuration(minutes: number | null): string {
-  if (minutes === null || !Number.isFinite(minutes)) return "—";
+  if (minutes === null || !Number.isFinite(minutes)) return '—';
   const total = Math.max(0, Math.round(minutes));
-  if (total === 0) return "0m";
+  if (total === 0) return '0m';
   const hours = Math.floor(total / 60);
   const rest = total % 60;
   if (hours === 0) return `${rest}m`;
@@ -364,7 +377,7 @@ function formatDuration(minutes: number | null): string {
 }
 
 function formatCount(value: number | null): string {
-  if (value === null || !Number.isFinite(value)) return "—";
+  if (value === null || !Number.isFinite(value)) return '—';
   return value.toLocaleString();
 }
 
@@ -376,30 +389,34 @@ function formatRelative(value: string): string {
   const minute = 60000;
   const hour = 60 * minute;
   const day = 24 * hour;
-  if (magnitude < minute) return "just now";
+  if (magnitude < minute) return 'just now';
   if (magnitude < hour) {
     const count = Math.round(magnitude / minute);
-    return `${count}m ${difference >= 0 ? "ago" : "from now"}`;
+    return `${count}m ${difference >= 0 ? 'ago' : 'from now'}`;
   }
   if (magnitude < day) {
     const count = Math.round(magnitude / hour);
-    return `${count}h ${difference >= 0 ? "ago" : "from now"}`;
+    return `${count}h ${difference >= 0 ? 'ago' : 'from now'}`;
   }
   if (magnitude < 7 * day) {
     const count = Math.round(magnitude / day);
-    return `${count}d ${difference >= 0 ? "ago" : "from now"}`;
+    return `${count}d ${difference >= 0 ? 'ago' : 'from now'}`;
   }
   return formatShowDate(value);
 }
 
 function formatToday(): string {
-  return new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+  return new Date().toLocaleDateString(undefined, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+  });
 }
 
 function todayIso(): string {
   const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
@@ -417,15 +434,15 @@ function pick(record: Record<string, unknown>, keys: readonly string[]): unknown
 
 function pickString(record: Record<string, unknown>, keys: readonly string[]): string {
   const value = pick(record, keys);
-  if (typeof value === "string") return value;
-  if (typeof value === "number" && Number.isFinite(value)) return String(value);
-  return "";
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  return '';
 }
 
 function pickNumber(record: Record<string, unknown>, keys: readonly string[]): number | null {
   const value = pick(record, keys);
-  if (typeof value === "number" && Number.isFinite(value)) return value;
-  if (typeof value === "string" && value.trim() !== "") {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value === 'string' && value.trim() !== '') {
     const parsed = Number(value);
     if (Number.isFinite(parsed)) return parsed;
   }
@@ -439,43 +456,55 @@ function pickArray(record: Record<string, unknown>, keys: readonly string[]): un
 
 function parseCue(value: unknown): Cue {
   const record = isRecord(value) ? value : {};
-  const rawStatus = pickString(record, ["status", "state"]);
-  const rawKind = pickString(record, ["kind", "type", "category"]);
+  const rawStatus = pickString(record, ['status', 'state']);
+  const rawKind = pickString(record, ['kind', 'type', 'category']);
   return {
-    id: pickString(record, ["id", "cueId", "slug"]),
-    showId: pickString(record, ["showId", "show_id"]),
-    title: pickString(record, ["title", "label", "name"]),
-    kind: isCueKind(rawKind.toLowerCase()) ? (rawKind.toLowerCase() as CueKind) : "other",
-    owner: pickString(record, ["owner", "lead", "assignedTo", "operator"]),
-    durationMinutes: Math.max(0, pickNumber(record, ["durationMinutes", "duration", "minutes", "lengthMinutes"]) ?? 0),
-    status: isCueStatus(rawStatus.toLowerCase()) ? (rawStatus.toLowerCase() as CueStatus) : "pending",
-    notes: pickString(record, ["notes", "note", "description"]),
+    id: pickString(record, ['id', 'cueId', 'slug']),
+    showId: pickString(record, ['showId', 'show_id']),
+    title: pickString(record, ['title', 'label', 'name']),
+    kind: isCueKind(rawKind.toLowerCase()) ? (rawKind.toLowerCase() as CueKind) : 'other',
+    owner: pickString(record, ['owner', 'lead', 'assignedTo', 'operator']),
+    durationMinutes: Math.max(
+      0,
+      pickNumber(record, ['durationMinutes', 'duration', 'minutes', 'lengthMinutes']) ?? 0,
+    ),
+    status: isCueStatus(rawStatus.toLowerCase())
+      ? (rawStatus.toLowerCase() as CueStatus)
+      : 'pending',
+    notes: pickString(record, ['notes', 'note', 'description']),
   };
 }
 
 function parseShow(value: unknown): Show | null {
   const record = isRecord(value) ? value : null;
   if (!record) return null;
-  const id = pickString(record, ["id", "showId", "slug"]);
+  const id = pickString(record, ['id', 'showId', 'slug']);
   if (!id) return null;
-  const rawStatus = pickString(record, ["status", "state"]);
+  const rawStatus = pickString(record, ['status', 'state']);
   return {
     id,
-    title: pickString(record, ["title", "name", "showTitle"]) || "Untitled show",
-    venue: pickString(record, ["venue", "venueName", "location"]),
-    date: pickString(record, ["date", "showDate", "startsAt", "startDate"]),
-    doorsTime: pickString(record, ["doorsTime", "doors", "doorsAt", "doorTime"]),
-    status: isShowStatus(rawStatus.toLowerCase()) ? (rawStatus.toLowerCase() as ShowStatus) : "draft",
-    notes: pickString(record, ["notes", "note", "description"]),
-    cues: pickArray(record, ["cues", "segments", "items"]).map(parseCue),
-    runtimeMinutes: pickNumber(record, ["runtimeMinutes", "runtime", "durationMinutes", "totalMinutes"]),
-    readiness: pickNumber(record, ["readiness", "readyPercent", "progress", "percentReady"]),
+    title: pickString(record, ['title', 'name', 'showTitle']) || 'Untitled show',
+    venue: pickString(record, ['venue', 'venueName', 'location']),
+    date: pickString(record, ['date', 'showDate', 'startsAt', 'startDate']),
+    doorsTime: pickString(record, ['doorsTime', 'doors', 'doorsAt', 'doorTime']),
+    status: isShowStatus(rawStatus.toLowerCase())
+      ? (rawStatus.toLowerCase() as ShowStatus)
+      : 'draft',
+    notes: pickString(record, ['notes', 'note', 'description']),
+    cues: pickArray(record, ['cues', 'segments', 'items']).map(parseCue),
+    runtimeMinutes: pickNumber(record, [
+      'runtimeMinutes',
+      'runtime',
+      'durationMinutes',
+      'totalMinutes',
+    ]),
+    readiness: pickNumber(record, ['readiness', 'readyPercent', 'progress', 'percentReady']),
   };
 }
 
 function parseShowEnvelope(value: unknown): Show | null {
   if (isRecord(value)) {
-    const nested = pick(value, ["show", "data", "result"]);
+    const nested = pick(value, ['show', 'data', 'result']);
     if (nested !== undefined) return parseShow(nested);
   }
   return parseShow(value);
@@ -485,7 +514,7 @@ function parseShowList(value: unknown): Show[] {
   const list = Array.isArray(value)
     ? value
     : isRecord(value)
-      ? pickArray(value, ["shows", "items", "data", "results"])
+      ? pickArray(value, ['shows', 'items', 'data', 'results'])
       : [];
   return list.map(parseShow).filter((show): show is Show => show !== null);
 }
@@ -493,26 +522,31 @@ function parseShowList(value: unknown): Show[] {
 function parseStats(value: unknown): DashboardStats {
   const record = isRecord(value) ? value : {};
   return {
-    totalShows: pickNumber(record, ["totalShows", "total", "shows", "showCount", "showsTotal"]),
-    upcoming: pickNumber(record, ["upcomingShows", "upcoming", "upcomingCount", "totalUpcoming"]),
-    draft: pickNumber(record, ["draftShows", "draft", "drafts", "draftCount"]),
-    ready: pickNumber(record, ["readyShows", "ready", "readyCount"]),
-    live: pickNumber(record, ["liveShows", "live", "liveCount"]),
-    archived: pickNumber(record, ["archivedShows", "archived", "archivedCount"]),
-    totalCues: pickNumber(record, ["totalCues", "cues", "cueCount", "cuesTotal"]),
-    totalRuntimeMinutes: pickNumber(record, ["totalRuntimeMinutes", "runtimeMinutes", "totalRuntime", "totalMinutes"]),
+    totalShows: pickNumber(record, ['totalShows', 'total', 'shows', 'showCount', 'showsTotal']),
+    upcoming: pickNumber(record, ['upcomingShows', 'upcoming', 'upcomingCount', 'totalUpcoming']),
+    draft: pickNumber(record, ['draftShows', 'draft', 'drafts', 'draftCount']),
+    ready: pickNumber(record, ['readyShows', 'ready', 'readyCount']),
+    live: pickNumber(record, ['liveShows', 'live', 'liveCount']),
+    archived: pickNumber(record, ['archivedShows', 'archived', 'archivedCount']),
+    totalCues: pickNumber(record, ['totalCues', 'cues', 'cueCount', 'cuesTotal']),
+    totalRuntimeMinutes: pickNumber(record, [
+      'totalRuntimeMinutes',
+      'runtimeMinutes',
+      'totalRuntime',
+      'totalMinutes',
+    ]),
   };
 }
 
 function parseActivity(value: unknown): ActivityEntry {
   const record = isRecord(value) ? value : {};
   return {
-    id: pickString(record, ["id", "activityId", "eventId"]),
-    type: pickString(record, ["type", "action", "kind", "event"]),
-    message: pickString(record, ["message", "summary", "description", "label"]),
-    showId: pickString(record, ["showId", "show_id"]) || null,
-    showTitle: pickString(record, ["showTitle", "showName", "show_title"]) || null,
-    timestamp: pickString(record, ["timestamp", "createdAt", "at", "time", "occurredAt"]),
+    id: pickString(record, ['id', 'activityId', 'eventId']),
+    type: pickString(record, ['type', 'action', 'kind', 'event']),
+    message: pickString(record, ['message', 'summary', 'description', 'label']),
+    showId: pickString(record, ['showId', 'show_id']) || null,
+    showTitle: pickString(record, ['showTitle', 'showName', 'show_title']) || null,
+    timestamp: pickString(record, ['timestamp', 'createdAt', 'at', 'time', 'occurredAt']),
   };
 }
 
@@ -521,8 +555,8 @@ function parseDashboard(value: unknown): Dashboard {
   const stats = isRecord(record.stats) ? record.stats : record;
   return {
     stats: parseStats(stats),
-    upcomingShows: parseShowList(pickArray(record, ["upcomingShows", "upcoming", "shows"])),
-    recentActivity: pickArray(record, ["recentActivity", "activity", "events"]).map(parseActivity),
+    upcomingShows: parseShowList(pickArray(record, ['upcomingShows', 'upcoming', 'shows'])),
+    recentActivity: pickArray(record, ['recentActivity', 'activity', 'events']).map(parseActivity),
   };
 }
 
@@ -541,11 +575,11 @@ function showRuntime(show: Show): number | null {
 
 function showReadiness(show: Show): number {
   if (show.readiness !== null) return normalizePercent(show.readiness);
-  if (show.cues.length === 0) return show.status === "draft" ? 0 : 100;
+  if (show.cues.length === 0) return show.status === 'draft' ? 0 : 100;
   let score = 0;
   for (const cue of show.cues) {
-    if (cue.status === "done" || cue.status === "skipped") score += 1;
-    else if (cue.status === "ready" || cue.status === "active") score += 0.5;
+    if (cue.status === 'done' || cue.status === 'skipped') score += 1;
+    else if (cue.status === 'ready' || cue.status === 'active') score += 0.5;
   }
   return clampPercent((score / show.cues.length) * 100);
 }
@@ -576,7 +610,7 @@ function kindChip(kind: CueKind): string {
 
 function meter(percent: number, label: string, small = false): string {
   const value = clampPercent(percent);
-  return `<div class="meter${small ? " meter--sm" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}" aria-label="${esc(label)}"><span class="meter__fill" style="width: ${value}%"></span></div>`;
+  return `<div class="meter${small ? ' meter--sm' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}" aria-label="${esc(label)}"><span class="meter__fill" style="width: ${value}%"></span></div>`;
 }
 
 class ApiError extends Error {
@@ -584,24 +618,27 @@ class ApiError extends Error {
 
   constructor(message: string, status: number) {
     super(message);
-    this.name = "ApiError";
+    this.name = 'ApiError';
     this.status = status;
   }
 }
 
 async function requestJson(path: string, init: RequestInit = {}): Promise<unknown> {
   const headers = new Headers(init.headers);
-  headers.set("Accept", "application/json");
-  if (init.body !== undefined) headers.set("Content-Type", "application/json");
+  headers.set('Accept', 'application/json');
+  if (init.body !== undefined) headers.set('Content-Type', 'application/json');
   let response: Response;
   try {
-    response = await fetch(path, { ...init, headers, cache: "no-store" });
+    response = await fetch(path, { ...init, headers, cache: 'no-store' });
   } catch {
-    throw new ApiError("Cuecraft could not reach the local API. Make sure the server is running, then try again.", 0);
+    throw new ApiError(
+      'Cuecraft could not reach the local API. Make sure the server is running, then try again.',
+      0,
+    );
   }
   const text = await response.text();
   let payload: unknown = null;
-  if (text.trim() !== "") {
+  if (text.trim() !== '') {
     try {
       payload = JSON.parse(text);
     } catch {
@@ -610,10 +647,10 @@ async function requestJson(path: string, init: RequestInit = {}): Promise<unknow
   }
   if (!response.ok) {
     const message = isRecord(payload)
-      ? pickString(payload, ["error", "message", "detail"])
-      : typeof payload === "string"
+      ? pickString(payload, ['error', 'message', 'detail'])
+      : typeof payload === 'string'
         ? payload
-        : "";
+        : '';
     throw new ApiError(message || `The API responded with ${response.status}.`, response.status);
   }
   return payload;
@@ -624,7 +661,7 @@ function encodeId(value: string): string {
 }
 
 async function cueRequest(
-  method: "POST" | "PATCH" | "DELETE",
+  method: 'POST' | 'PATCH' | 'DELETE',
   showId: string,
   cueId: string | null,
   payload: Record<string, unknown> | null,
@@ -638,74 +675,85 @@ async function cueRequest(
   } catch (error) {
     // Accept the flat cue routes too, so the client survives either backend shape.
     if (!(error instanceof ApiError) || error.status !== 404) throw error;
-    const flat = cueId ? `/api/cues/${encodeId(cueId)}` : "/api/cues";
+    const flat = cueId ? `/api/cues/${encodeId(cueId)}` : '/api/cues';
     const flatPayload = payload && !cueId ? { ...payload, showId } : payload;
-    return requestJson(flat, flatPayload ? { method, body: JSON.stringify(flatPayload) } : { method });
+    return requestJson(
+      flat,
+      flatPayload ? { method, body: JSON.stringify(flatPayload) } : { method },
+    );
   }
 }
 
 const api = {
   async dashboard(): Promise<Dashboard> {
-    return parseDashboard(await requestJson("/api/dashboard"));
+    return parseDashboard(await requestJson('/api/dashboard'));
   },
   async shows(filter: ShowFilter): Promise<Show[]> {
-    const query = filter === "all" ? "" : `?status=${encodeURIComponent(filter)}`;
+    const query = filter === 'all' ? '' : `?status=${encodeURIComponent(filter)}`;
     return parseShowList(await requestJson(`/api/shows${query}`));
   },
   async show(id: string): Promise<Show> {
     const show = parseShowEnvelope(await requestJson(`/api/shows/${encodeId(id)}`));
-    if (!show) throw new Error("The API returned a show payload Cuecraft could not read.");
+    if (!show) throw new Error('The API returned a show payload Cuecraft could not read.');
     return show;
   },
   async createShow(input: ShowInput): Promise<Show | null> {
-    return parseShowEnvelope(await requestJson("/api/shows", { method: "POST", body: JSON.stringify(input) }));
+    return parseShowEnvelope(
+      await requestJson('/api/shows', { method: 'POST', body: JSON.stringify(input) }),
+    );
   },
   async updateShow(id: string, patch: { status: ShowStatus }): Promise<Show | null> {
     return parseShowEnvelope(
-      await requestJson(`/api/shows/${encodeId(id)}`, { method: "PATCH", body: JSON.stringify(patch) }),
+      await requestJson(`/api/shows/${encodeId(id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+      }),
     );
   },
   async deleteShow(id: string): Promise<void> {
-    await requestJson(`/api/shows/${encodeId(id)}`, { method: "DELETE" });
+    await requestJson(`/api/shows/${encodeId(id)}`, { method: 'DELETE' });
   },
   async createCue(showId: string, input: CueInput): Promise<void> {
-    await cueRequest("POST", showId, null, { ...input });
+    await cueRequest('POST', showId, null, { ...input });
   },
   async updateCue(showId: string, cueId: string, patch: { status: CueStatus }): Promise<void> {
-    await cueRequest("PATCH", showId, cueId, { ...patch });
+    await cueRequest('PATCH', showId, cueId, { ...patch });
   },
   async deleteCue(showId: string, cueId: string): Promise<void> {
-    await cueRequest("DELETE", showId, cueId, null);
+    await cueRequest('DELETE', showId, cueId, null);
   },
 };
 
 function parseRoute(hash: string): Route {
-  const clean = hash.replace(/^#/, "").replace(/^\/+/, "");
-  const parts = clean.split("/").filter((part) => part !== "").map(safeDecode);
-  const head = parts[0] ?? "";
-  const second = parts[1] ?? "";
-  const third = parts[2] ?? "";
-  if (head === "" || head === "overview") return { name: "overview" };
-  if (head === "activity") return { name: "activity" };
-  if (head === "shows") {
-    if (second === "new") return { name: "shows", modal: "create-show" };
-    if (second !== "") {
-      if (third === "delete") return { name: "show", showId: second, modal: "delete-show" };
-      return { name: "show", showId: second };
+  const clean = hash.replace(/^#/, '').replace(/^\/+/, '');
+  const parts = clean
+    .split('/')
+    .filter((part) => part !== '')
+    .map(safeDecode);
+  const head = parts[0] ?? '';
+  const second = parts[1] ?? '';
+  const third = parts[2] ?? '';
+  if (head === '' || head === 'overview') return { name: 'overview' };
+  if (head === 'activity') return { name: 'activity' };
+  if (head === 'shows') {
+    if (second === 'new') return { name: 'shows', modal: 'create-show' };
+    if (second !== '') {
+      if (third === 'delete') return { name: 'show', showId: second, modal: 'delete-show' };
+      return { name: 'show', showId: second };
     }
-    return { name: "shows" };
+    return { name: 'shows' };
   }
-  return { name: "not-found" };
+  return { name: 'not-found' };
 }
 
 function routeKey(route: Route): string {
-  return `${route.name}|${route.showId ?? ""}|${route.modal ?? ""}`;
+  return `${route.name}|${route.showId ?? ''}|${route.modal ?? ''}`;
 }
 
 function errorText(error: unknown): string {
   if (error instanceof ApiError) return error.message;
   if (error instanceof Error && error.message) return error.message;
-  return "Something went wrong. Please try again.";
+  return 'Something went wrong. Please try again.';
 }
 
 function beginRequest(): void {
@@ -720,16 +768,16 @@ function endRequest(): void {
 
 function updateSyncIndicator(): void {
   const busy = state.inFlight > 0;
-  document.querySelectorAll<HTMLElement>("[data-sync-indicator]").forEach((element) => {
-    element.textContent = busy ? "Syncing…" : "Up to date";
-    element.dataset.state = busy ? "busy" : "idle";
+  document.querySelectorAll<HTMLElement>('[data-sync-indicator]').forEach((element) => {
+    element.textContent = busy ? 'Syncing…' : 'Up to date';
+    element.dataset.state = busy ? 'busy' : 'idle';
   });
-  if (appRoot) appRoot.dataset.loading = busy ? "true" : "false";
+  if (appRoot) appRoot.dataset.loading = busy ? 'true' : 'false';
 }
 
 function updateToastLayer(): void {
   if (!toastRoot) return;
-  toastRoot.innerHTML = state.toast ? renderToast(state.toast) : "";
+  toastRoot.innerHTML = state.toast ? renderToast(state.toast) : '';
 }
 
 function showToast(kind: ToastKind, message: string): void {
@@ -753,9 +801,9 @@ function activeElementId(): string | null {
 
 function captureFormValues(): Map<string, { value: string; checked: boolean }> {
   const values = new Map<string, { value: string; checked: boolean }>();
-  document.querySelectorAll("[data-form] [name]").forEach((element) => {
+  document.querySelectorAll('[data-form] [name]').forEach((element) => {
     if (!isFormField(element)) return;
-    const formName = element.closest<HTMLFormElement>("[data-form]")?.dataset.form;
+    const formName = element.closest<HTMLFormElement>('[data-form]')?.dataset.form;
     if (!formName || !element.name) return;
     values.set(`${formName}::${element.name}`, {
       value: element.value,
@@ -767,13 +815,16 @@ function captureFormValues(): Map<string, { value: string; checked: boolean }> {
 
 function restoreFormValues(values: Map<string, { value: string; checked: boolean }>): void {
   if (values.size === 0) return;
-  document.querySelectorAll("[data-form] [name]").forEach((element) => {
+  document.querySelectorAll('[data-form] [name]').forEach((element) => {
     if (!isFormField(element)) return;
-    const formName = element.closest<HTMLFormElement>("[data-form]")?.dataset.form;
+    const formName = element.closest<HTMLFormElement>('[data-form]')?.dataset.form;
     if (!formName || !element.name) return;
     const saved = values.get(`${formName}::${element.name}`);
     if (!saved) return;
-    if (element instanceof HTMLInputElement && (element.type === "checkbox" || element.type === "radio")) {
+    if (
+      element instanceof HTMLInputElement &&
+      (element.type === 'checkbox' || element.type === 'radio')
+    ) {
       element.checked = saved.checked;
       return;
     }
@@ -807,16 +858,16 @@ function render(options: RenderOptions = {}): void {
   const formValues = captureFormValues();
   const scrollY = window.scrollY;
   root.innerHTML = renderApp();
-  root.dataset.nav = state.navOpen ? "open" : "closed";
-  if (root.dataset.state === "booting") {
-    root.dataset.state = "ready";
-    root.setAttribute("aria-busy", "false");
+  root.dataset.nav = state.navOpen ? 'open' : 'closed';
+  if (root.dataset.state === 'booting') {
+    root.dataset.state = 'ready';
+    root.setAttribute('aria-busy', 'false');
   }
   restoreFormValues(formValues);
   const focusId = options.focusId === undefined ? previousFocus : options.focusId;
   if (focusId) focusById(focusId);
-  if (options.scrollToTop) window.scrollTo({ top: 0, behavior: "auto" });
-  else window.scrollTo({ top: scrollY, behavior: "auto" });
+  if (options.scrollToTop) window.scrollTo({ top: 0, behavior: 'auto' });
+  else window.scrollTo({ top: scrollY, behavior: 'auto' });
   updateSyncIndicator();
   updateToastLayer();
 }
@@ -825,7 +876,7 @@ function renderApp(): string {
   const route = state.route;
   const scrim = state.navOpen
     ? '<button class="nav-scrim" type="button" data-action="close-nav" aria-label="Close navigation"></button>'
-    : "";
+    : '';
   return `${scrim}${renderSidebar(route)}<div class="content-column">${renderTopbar(route)}<main class="main-content" id="main-content" tabindex="-1">${renderView()}${renderFooter()}</main></div>${renderModal()}`;
 }
 
@@ -835,22 +886,34 @@ function renderFooter(): string {
 
 function renderSidebar(route: Route): string {
   const items = [
-    { key: "overview", href: "#/overview", label: "Overview", icon: ICON_OVERVIEW, active: route.name === "overview" },
     {
-      key: "shows",
-      href: "#/shows",
-      label: "Shows",
-      icon: ICON_SHOWS,
-      active: route.name === "shows" || route.name === "show",
+      key: 'overview',
+      href: '#/overview',
+      label: 'Overview',
+      icon: ICON_OVERVIEW,
+      active: route.name === 'overview',
     },
-    { key: "activity", href: "#/activity", label: "Activity", icon: ICON_ACTIVITY, active: route.name === "activity" },
+    {
+      key: 'shows',
+      href: '#/shows',
+      label: 'Shows',
+      icon: ICON_SHOWS,
+      active: route.name === 'shows' || route.name === 'show',
+    },
+    {
+      key: 'activity',
+      href: '#/activity',
+      label: 'Activity',
+      icon: ICON_ACTIVITY,
+      active: route.name === 'activity',
+    },
   ];
   const links = items
     .map(
       (item) =>
-        `<li class="sidebar__item"><a class="nav-link${item.active ? " is-active" : ""}" href="${item.href}"${item.active ? ' aria-current="page"' : ""}><span class="nav-link__icon" aria-hidden="true">${item.icon}</span><span class="nav-link__label">${esc(item.label)}</span></a></li>`,
+        `<li class="sidebar__item"><a class="nav-link${item.active ? ' is-active' : ''}" href="${item.href}"${item.active ? ' aria-current="page"' : ''}><span class="nav-link__icon" aria-hidden="true">${item.icon}</span><span class="nav-link__label">${esc(item.label)}</span></a></li>`,
     )
-    .join("");
+    .join('');
   return `<aside class="sidebar" aria-label="Cuecraft navigation">
       <a class="brand" href="#/overview" aria-label="Cuecraft — go to overview">
         <span class="brand__mark" aria-hidden="true">${ICON_BRAND}</span>
@@ -867,10 +930,15 @@ function renderSidebar(route: Route): string {
 }
 
 function renderBreadcrumb(route: Route): string {
-  const items = [`<li class="breadcrumb__item"><a class="breadcrumb__link" href="#/overview">Cuecraft</a></li>`];
-  if (route.name === "show") {
-    items.push(`<li class="breadcrumb__item"><a class="breadcrumb__link" href="#/shows">Shows</a></li>`);
-    const label = state.detail && state.detail.id === route.showId ? state.detail.title : VIEW_LABELS.show;
+  const items = [
+    `<li class="breadcrumb__item"><a class="breadcrumb__link" href="#/overview">Cuecraft</a></li>`,
+  ];
+  if (route.name === 'show') {
+    items.push(
+      `<li class="breadcrumb__item"><a class="breadcrumb__link" href="#/shows">Shows</a></li>`,
+    );
+    const label =
+      state.detail && state.detail.id === route.showId ? state.detail.title : VIEW_LABELS.show;
     items.push(
       `<li class="breadcrumb__item"><span class="breadcrumb__current" aria-current="page">${esc(label)}</span></li>`,
     );
@@ -879,13 +947,13 @@ function renderBreadcrumb(route: Route): string {
       `<li class="breadcrumb__item"><span class="breadcrumb__current" aria-current="page">${esc(VIEW_LABELS[route.name])}</span></li>`,
     );
   }
-  return `<nav class="breadcrumb" aria-label="Breadcrumb"><ol class="breadcrumb__list">${items.join("")}</ol></nav>`;
+  return `<nav class="breadcrumb" aria-label="Breadcrumb"><ol class="breadcrumb__list">${items.join('')}</ol></nav>`;
 }
 
 function renderTopbar(route: Route): string {
   const newShowButton =
-    route.modal === "create-show"
-      ? ""
+    route.modal === 'create-show'
+      ? ''
       : '<a class="button button--primary button--sm" href="#/shows/new">New show</a>';
   return `<header class="topbar">
       <button class="topbar__menu" type="button" data-action="toggle-nav" aria-expanded="${state.navOpen}" aria-controls="primary-nav" aria-label="Toggle navigation"><span class="topbar__menu-icon" aria-hidden="true">☰</span></button>
@@ -902,13 +970,13 @@ function renderTopbar(route: Route): string {
 
 function renderView(): string {
   switch (state.route.name) {
-    case "overview":
+    case 'overview':
       return renderOverviewView();
-    case "shows":
+    case 'shows':
       return renderShowsView();
-    case "show":
+    case 'show':
       return renderDetailView();
-    case "activity":
+    case 'activity':
       return renderActivityView();
     default:
       return renderNotFoundView();
@@ -932,7 +1000,7 @@ function renderErrorPanel(message: string, action: RetryAction): string {
     </div>`;
 }
 
-function renderEmptyPanel(title: string, message: string, actionHtml = ""): string {
+function renderEmptyPanel(title: string, message: string, actionHtml = ''): string {
   return `<div class="state-panel state-panel--empty">
       <p class="state-panel__title">${esc(title)}</p>
       <p class="state-panel__message">${esc(message)}</p>
@@ -940,7 +1008,7 @@ function renderEmptyPanel(title: string, message: string, actionHtml = ""): stri
     </div>`;
 }
 
-function renderSectionHead(title: string, id: string, actionHtml = ""): string {
+function renderSectionHead(title: string, id: string, actionHtml = ''): string {
   return `<div class="section-head"><h2 class="section-title" id="${esc(id)}">${esc(title)}</h2>${actionHtml}</div>`;
 }
 
@@ -956,40 +1024,42 @@ function overviewHeadline(stats: DashboardStats, upcoming: readonly Show[]): str
   const total = stats.totalShows ?? derivedTotal(stats);
   const readyToRun = (stats.ready ?? 0) + (stats.live ?? 0);
   if (total !== null && total > 0) {
-    if (total === 1) return "One show on the board";
+    if (total === 1) return 'One show on the board';
     if (readyToRun > 0) return `${total} shows on the board — ${readyToRun} ready to roll`;
     return `${total} shows on the board`;
   }
   if (upcoming.length > 0) {
-    return `${upcoming.length} ${pluralize(upcoming.length, "show", "shows")} coming up`;
+    return `${upcoming.length} ${pluralize(upcoming.length, 'show', 'shows')} coming up`;
   }
-  return "Your run of show, at a glance";
+  return 'Your run of show, at a glance';
 }
 
 function renderHeroCard(show: Show): string {
   const readiness = showReadiness(show);
   const runtime = showRuntime(show);
-  const settled = countCues(show, ["done", "skipped"]);
+  const settled = countCues(show, ['done', 'skipped']);
   const href = `#/shows/${encodeId(show.id)}`;
   const transition = SHOW_TRANSITIONS[show.status][0];
-  const doorLine = show.doorsTime ? `Doors ${formatClock(show.doorsTime)}` : "Doors to be confirmed";
+  const doorLine = show.doorsTime
+    ? `Doors ${formatClock(show.doorsTime)}`
+    : 'Doors to be confirmed';
   return `<article class="hero-card">
       <p class="eyebrow">Next show</p>
       <h3 class="hero-card__title"><a class="hero-card__link" href="${href}">${esc(show.title)}</a></h3>
-      <p class="hero-card__meta-line">${esc(show.venue || "Venue to be confirmed")} · <time${isoAttr(show.date)}>${esc(formatShowDateLong(show.date))}</time> · ${esc(doorLine)}</p>
+      <p class="hero-card__meta-line">${esc(show.venue || 'Venue to be confirmed')} · <time${isoAttr(show.date)}>${esc(formatShowDateLong(show.date))}</time> · ${esc(doorLine)}</p>
       <div class="hero-card__badges">
         ${statusChip(show.status)}
         <span class="badge badge--runtime">Runtime ${esc(formatDuration(runtime))}</span>
-        <span class="badge">${show.cues.length} ${pluralize(show.cues.length, "cue", "cues")}</span>
+        <span class="badge">${show.cues.length} ${pluralize(show.cues.length, 'cue', 'cues')}</span>
       </div>
       ${meter(readiness, `Readiness ${readiness}%`)}
-      <p class="hero-card__progress-label">Readiness ${readiness}% · ${settled} of ${show.cues.length} ${pluralize(show.cues.length, "cue", "cues")} settled</p>
+      <p class="hero-card__progress-label">Readiness ${readiness}% · ${settled} of ${show.cues.length} ${pluralize(show.cues.length, 'cue', 'cues')} settled</p>
       <div class="hero-card__actions">
         <a class="button button--primary" href="${href}">Open run of show</a>
         ${
           transition
             ? `<button class="button button--ghost" type="button" id="hero-status-${transition.status}" data-action="show-status" data-show-id="${esc(show.id)}" data-status="${transition.status}">${esc(transition.label)}</button>`
-            : ""
+            : ''
         }
       </div>
     </article>`;
@@ -1009,9 +1079,9 @@ function renderShowCard(show: Show): string {
   const readiness = showReadiness(show);
   const date = toDate(show.date);
   const href = `#/shows/${encodeId(show.id)}`;
-  const weekday = date ? date.toLocaleDateString(undefined, { weekday: "short" }) : "TBC";
-  const dayNumber = date ? String(date.getDate()) : "–";
-  const month = date ? date.toLocaleDateString(undefined, { month: "short" }) : "";
+  const weekday = date ? date.toLocaleDateString(undefined, { weekday: 'short' }) : 'TBC';
+  const dayNumber = date ? String(date.getDate()) : '–';
+  const month = date ? date.toLocaleDateString(undefined, { month: 'short' }) : '';
   const cueCount = show.cues.length;
   return `<li class="show-card" data-status="${esc(show.status)}">
       <p class="show-card__date" aria-hidden="true">
@@ -1025,15 +1095,15 @@ function renderShowCard(show: Show): string {
           ${statusChip(show.status)}
         </div>
         <p class="show-card__details">
-          <span class="show-card__venue">${esc(show.venue || "Venue to be confirmed")}</span>
+          <span class="show-card__venue">${esc(show.venue || 'Venue to be confirmed')}</span>
           <span class="show-card__sep" aria-hidden="true">·</span>
           <time${isoAttr(show.date)}>${esc(formatShowDate(show.date))}</time>
-          ${show.doorsTime ? `<span class="show-card__sep" aria-hidden="true">·</span><span class="show-card__doors">Doors ${esc(formatClock(show.doorsTime))}</span>` : ""}
+          ${show.doorsTime ? `<span class="show-card__sep" aria-hidden="true">·</span><span class="show-card__doors">Doors ${esc(formatClock(show.doorsTime))}</span>` : ''}
         </p>
         <p class="show-card__stats">
           <span class="show-card__stat">Runtime ${esc(formatDuration(runtime))}</span>
           <span class="show-card__stat">Readiness ${readiness}%</span>
-          <span class="show-card__stat">${cueCount} ${pluralize(cueCount, "cue", "cues")}</span>
+          <span class="show-card__stat">${cueCount} ${pluralize(cueCount, 'cue', 'cues')}</span>
         </p>
         ${meter(readiness, `Readiness ${readiness}%`, true)}
       </div>
@@ -1047,10 +1117,10 @@ function renderActivityItem(entry: ActivityEntry): string {
   const message = entry.message || humanizeActivityType(entry.type);
   const time = entry.timestamp
     ? `<time class="activity-item__time"${isoAttr(entry.timestamp)}>${esc(formatRelative(entry.timestamp))}</time>`
-    : "";
+    : '';
   const showLink = entry.showId
-    ? `<span class="activity-item__sep" aria-hidden="true">·</span><a class="link" href="#/shows/${encodeId(entry.showId)}">${esc(entry.showTitle || "Open show")}</a>`
-    : "";
+    ? `<span class="activity-item__sep" aria-hidden="true">·</span><a class="link" href="#/shows/${encodeId(entry.showId)}">${esc(entry.showTitle || 'Open show')}</a>`
+    : '';
   return `<li class="activity-item">
       <span class="activity-item__marker" aria-hidden="true"></span>
       <div class="activity-item__body">
@@ -1061,30 +1131,33 @@ function renderActivityItem(entry: ActivityEntry): string {
 }
 
 function humanizeActivityType(type: string): string {
-  if (!type) return "Activity recorded";
-  return type.replace(/[._-]+/g, " ").replace(/\b\w/g, (character) => character.toUpperCase());
+  if (!type) return 'Activity recorded';
+  return type.replace(/[._-]+/g, ' ').replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
 function renderActivityFeed(entries: readonly ActivityEntry[], limit?: number): string {
-  const visible = typeof limit === "number" ? entries.slice(0, limit) : entries;
+  const visible = typeof limit === 'number' ? entries.slice(0, limit) : entries;
   if (visible.length === 0) {
-    return renderEmptyPanel("No activity yet", "Create or update a show and it will appear here.");
+    return renderEmptyPanel('No activity yet', 'Create or update a show and it will appear here.');
   }
-  return `<ol class="activity-feed">${visible.map(renderActivityItem).join("")}</ol>`;
+  return `<ol class="activity-feed">${visible.map(renderActivityItem).join('')}</ol>`;
 }
 
 function renderOverviewView(): string {
   const header = `<header class="dashboard-intro">
       <p class="eyebrow">Run of show</p>
       <h2 class="dashboard-intro__headline">${esc(
-        state.dashboard ? overviewHeadline(state.dashboard.stats, state.dashboard.upcomingShows) : "Getting the board ready",
+        state.dashboard
+          ? overviewHeadline(state.dashboard.stats, state.dashboard.upcomingShows)
+          : 'Getting the board ready',
       )}</h2>
       <p class="dashboard-intro__sub">${esc(formatToday())} · everything stays on this machine.</p>
     </header>`;
   const dashboard = state.dashboard;
   if (!dashboard) {
-    if (state.dashboardState === "error") return header + renderErrorPanel(state.dashboardError, "retry-dashboard");
-    return header + renderLoading("Loading your dashboard…");
+    if (state.dashboardState === 'error')
+      return header + renderErrorPanel(state.dashboardError, 'retry-dashboard');
+    return header + renderLoading('Loading your dashboard…');
   }
   const upcoming = sortShows(dashboard.upcomingShows);
   const next = upcoming[0] ?? null;
@@ -1094,12 +1167,15 @@ function renderOverviewView(): string {
   const readyToRun =
     stats.ready !== null || stats.live !== null
       ? (stats.ready ?? 0) + (stats.live ?? 0)
-      : upcoming.filter((show) => show.status === "ready" || show.status === "live").length;
+      : upcoming.filter((show) => show.status === 'ready' || show.status === 'live').length;
   const runtimeMinutes =
     stats.totalRuntimeMinutes ??
-    (upcoming.length > 0 ? upcoming.reduce((sum, show) => sum + (showRuntime(show) ?? 0), 0) : null);
+    (upcoming.length > 0
+      ? upcoming.reduce((sum, show) => sum + (showRuntime(show) ?? 0), 0)
+      : null);
   const cueTotal =
-    stats.totalCues ?? (upcoming.length > 0 ? upcoming.reduce((sum, show) => sum + show.cues.length, 0) : null);
+    stats.totalCues ??
+    (upcoming.length > 0 ? upcoming.reduce((sum, show) => sum + show.cues.length, 0) : null);
 
   const heroSection = `<section class="overview-section" aria-labelledby="next-show-heading">
       <h2 class="sr-only" id="next-show-heading">Next show</h2>
@@ -1107,30 +1183,30 @@ function renderOverviewView(): string {
     </section>`;
 
   const statSection = `<section class="overview-section" aria-labelledby="stats-heading">
-      ${renderSectionHead("At a glance", "stats-heading")}
+      ${renderSectionHead('At a glance', 'stats-heading')}
       <ul class="stat-grid">
-        ${renderStatCard("Shows tracked", formatCount(totalShows), "Across every status")}
-        ${renderStatCard("Upcoming", formatCount(upcomingCount), "Scheduled from today")}
-        ${renderStatCard("Ready to run", formatCount(readyToRun), "Marked ready or live")}
-        ${renderStatCard("Planned runtime", formatDuration(runtimeMinutes), cueTotal === null ? "Across upcoming shows" : `${formatCount(cueTotal)} cues planned`)}
+        ${renderStatCard('Shows tracked', formatCount(totalShows), 'Across every status')}
+        ${renderStatCard('Upcoming', formatCount(upcomingCount), 'Scheduled from today')}
+        ${renderStatCard('Ready to run', formatCount(readyToRun), 'Marked ready or live')}
+        ${renderStatCard('Planned runtime', formatDuration(runtimeMinutes), cueTotal === null ? 'Across upcoming shows' : `${formatCount(cueTotal)} cues planned`)}
       </ul>
     </section>`;
 
   const upcomingSection = `<section class="overview-section" aria-labelledby="upcoming-heading">
-      ${renderSectionHead("Upcoming shows", "upcoming-heading", '<a class="link" href="#/shows">View all shows</a>')}
+      ${renderSectionHead('Upcoming shows', 'upcoming-heading', '<a class="link" href="#/shows">View all shows</a>')}
       ${
         upcoming.length === 0
           ? renderEmptyPanel(
-              "Nothing scheduled yet",
-              "Add the first show and Cuecraft will start the run sheet.",
+              'Nothing scheduled yet',
+              'Add the first show and Cuecraft will start the run sheet.',
               '<a class="button button--primary" href="#/shows/new">Create a show</a>',
             )
-          : `<ul class="show-list">${upcoming.map(renderShowCard).join("")}</ul>`
+          : `<ul class="show-list">${upcoming.map(renderShowCard).join('')}</ul>`
       }
     </section>`;
 
   const activitySection = `<section class="overview-section" aria-labelledby="recent-activity-heading">
-      ${renderSectionHead("Recent activity", "recent-activity-heading", '<a class="link" href="#/activity">Full history</a>')}
+      ${renderSectionHead('Recent activity', 'recent-activity-heading', '<a class="link" href="#/activity">Full history</a>')}
       ${renderActivityFeed(dashboard.recentActivity, 6)}
     </section>`;
 
@@ -1142,10 +1218,10 @@ function filterCount(filter: ShowFilter): number | null {
   if (cached) return cached.length;
   const stats = state.dashboard?.stats;
   if (!stats) return null;
-  if (filter === "all") return stats.totalShows ?? derivedTotal(stats);
-  if (filter === "draft") return stats.draft;
-  if (filter === "ready") return stats.ready;
-  if (filter === "live") return stats.live;
+  if (filter === 'all') return stats.totalShows ?? derivedTotal(stats);
+  if (filter === 'draft') return stats.draft;
+  if (filter === 'ready') return stats.ready;
+  if (filter === 'live') return stats.live;
   return stats.archived;
 }
 
@@ -1153,9 +1229,10 @@ function renderFilterTabs(): string {
   const buttons = FILTERS.map((filter) => {
     const active = state.filter === filter;
     const count = filterCount(filter);
-    const countHtml = count === null ? "" : ` <span class="filter-tab__count">${esc(formatCount(count))}</span>`;
-    return `<li class="filter-tabs__item"><button class="filter-tab${active ? " is-active" : ""}" type="button" id="filter-${filter}" data-action="filter" data-filter="${filter}" aria-pressed="${active ? "true" : "false"}">${esc(FILTER_LABELS[filter])}${countHtml}</button></li>`;
-  }).join("");
+    const countHtml =
+      count === null ? '' : ` <span class="filter-tab__count">${esc(formatCount(count))}</span>`;
+    return `<li class="filter-tabs__item"><button class="filter-tab${active ? ' is-active' : ''}" type="button" id="filter-${filter}" data-action="filter" data-filter="${filter}" aria-pressed="${active ? 'true' : 'false'}">${esc(FILTER_LABELS[filter])}${countHtml}</button></li>`;
+  }).join('');
   return `<nav class="filter-tabs" aria-label="Filter shows by status"><ul class="filter-tabs__list">${buttons}</ul></nav>`;
 }
 
@@ -1165,19 +1242,19 @@ function renderShowsList(): string {
   if (cache.data) {
     if (cache.data.length === 0) {
       const action =
-        state.filter === "all"
+        state.filter === 'all'
           ? '<a class="button button--primary" href="#/shows/new">Create a show</a>'
           : '<button class="button button--ghost" type="button" data-action="filter" data-filter="all">Show all shows</button>';
-      const title = state.filter === "all" ? "No shows yet" : `No ${label} shows`;
+      const title = state.filter === 'all' ? 'No shows yet' : `No ${label} shows`;
       const message =
-        state.filter === "all"
-          ? "Your run sheet is empty — create a show to get started."
+        state.filter === 'all'
+          ? 'Your run sheet is empty — create a show to get started.'
           : `Nothing is currently marked ${label}. Try another filter or create a new show.`;
       return renderEmptyPanel(title, message, action);
     }
-    return `<ul class="show-list">${sortShows(cache.data).map(renderShowCard).join("")}</ul>`;
+    return `<ul class="show-list">${sortShows(cache.data).map(renderShowCard).join('')}</ul>`;
   }
-  if (cache.state === "error") return renderErrorPanel(cache.error, "retry-shows");
+  if (cache.state === 'error') return renderErrorPanel(cache.error, 'retry-shows');
   return renderLoading(`Loading ${label} shows…`);
 }
 
@@ -1190,11 +1267,16 @@ function renderShowsView(): string {
       </div>
       <a class="button button--primary" href="#/shows/new">New show</a>
     </header>`;
-  return header + renderFilterTabs() + `<section class="shows-section" aria-label="Show results">${renderShowsList()}</section>`;
+  return (
+    header +
+    renderFilterTabs() +
+    `<section class="shows-section" aria-label="Show results">${renderShowsList()}</section>`
+  );
 }
 
 function renderCueDeleteCell(cue: Cue, show: Show, rowKey: string): string {
-  const armed = state.pendingCueDelete?.showId === show.id && state.pendingCueDelete?.cueId === cue.id;
+  const armed =
+    state.pendingCueDelete?.showId === show.id && state.pendingCueDelete?.cueId === cue.id;
   if (armed) {
     return `<span class="cue-row__confirm">
         <span class="cue-row__confirm-text">Delete cue?</span>
@@ -1206,20 +1288,21 @@ function renderCueDeleteCell(cue: Cue, show: Show, rowKey: string): string {
 }
 
 function renderCueRow(cue: Cue, index: number, show: Show): string {
-  const rowKey = domId("cue", cue.id || String(index + 1));
+  const rowKey = domId('cue', cue.id || String(index + 1));
   const selectId = `${rowKey}-status`;
   const options = CUE_STATUSES.map(
-    (status) => `<option value="${status}"${status === cue.status ? " selected" : ""}>${esc(CUE_STATUS_LABELS[status])}</option>`,
-  ).join("");
+    (status) =>
+      `<option value="${status}"${status === cue.status ? ' selected' : ''}>${esc(CUE_STATUS_LABELS[status])}</option>`,
+  ).join('');
   return `<tr class="cue-row" data-status="${esc(cue.status)}">
       <td class="cue-table__index">${index + 1}</td>
       <td class="cue-table__cue">
         <span class="cue-row__title">${esc(cue.title)}</span>
-        ${cue.notes ? `<span class="cue-row__notes">${esc(cue.notes)}</span>` : ""}
+        ${cue.notes ? `<span class="cue-row__notes">${esc(cue.notes)}</span>` : ''}
         <span class="cue-row__chip">${cueStatusChip(cue.status)}</span>
       </td>
       <td class="cue-table__kind">${kindChip(cue.kind)}</td>
-      <td class="cue-table__owner">${esc(cue.owner || "—")}</td>
+      <td class="cue-table__owner">${esc(cue.owner || '—')}</td>
       <td class="cue-table__duration">${esc(formatDuration(cue.durationMinutes))}</td>
       <td class="cue-table__status">
         <label class="sr-only" for="${esc(selectId)}">Status for ${esc(cue.title)}</label>
@@ -1232,17 +1315,17 @@ function renderCueRow(cue: Cue, index: number, show: Show): string {
 function renderCueSection(show: Show): string {
   if (show.cues.length === 0) {
     return `<section class="cue-section" aria-labelledby="cue-heading">
-        ${renderSectionHead("Cues", "cue-heading")}
-        ${renderEmptyPanel("No cues yet", "Add the first cue so the crew knows how the show starts.")}
+        ${renderSectionHead('Cues', 'cue-heading')}
+        ${renderEmptyPanel('No cues yet', 'Add the first cue so the crew knows how the show starts.')}
       </section>`;
   }
-  const settled = countCues(show, ["done", "skipped"]);
+  const settled = countCues(show, ['done', 'skipped']);
   const runtime = showRuntime(show);
-  const rows = show.cues.map((cue, index) => renderCueRow(cue, index, show)).join("");
+  const rows = show.cues.map((cue, index) => renderCueRow(cue, index, show)).join('');
   return `<section class="cue-section" aria-labelledby="cue-heading">
       ${renderSectionHead(
-        "Cues",
-        "cue-heading",
+        'Cues',
+        'cue-heading',
         `<p class="section-hint">${settled} of ${show.cues.length} settled · ${esc(formatDuration(runtime))}</p>`,
       )}
       <div class="table-wrap">
@@ -1285,29 +1368,31 @@ function fieldError(form: string, field: string): string | null {
 }
 
 function errorAttrs(form: string, field: string, errorId: string): string {
-  if (!fieldError(form, field)) return "";
+  if (!fieldError(form, field)) return '';
   return ` aria-invalid="true" aria-describedby="${esc(errorId)}"`;
 }
 
 function renderCueForm(show: Show): string {
-  const formError = formErrorFor("add-cue");
+  const formError = formErrorFor('add-cue');
   const kindOptions = CUE_KINDS.map(
-    (kind) => `<option value="${kind}"${kind === "music" ? " selected" : ""}>${esc(KIND_LABELS[kind])}</option>`,
-  ).join("");
+    (kind) =>
+      `<option value="${kind}"${kind === 'music' ? ' selected' : ''}>${esc(KIND_LABELS[kind])}</option>`,
+  ).join('');
   const statusOptions = CUE_STATUSES.map(
-    (status) => `<option value="${status}"${status === "pending" ? " selected" : ""}>${esc(CUE_STATUS_LABELS[status])}</option>`,
-  ).join("");
+    (status) =>
+      `<option value="${status}"${status === 'pending' ? ' selected' : ''}>${esc(CUE_STATUS_LABELS[status])}</option>`,
+  ).join('');
   return `<section class="cue-form-section" aria-labelledby="add-cue-heading">
-      ${renderSectionHead("Add cue", "add-cue-heading")}
+      ${renderSectionHead('Add cue', 'add-cue-heading')}
       <form class="cue-form" data-form="add-cue" data-show-id="${esc(show.id)}" novalidate>
         ${
           formError
             ? `<p class="form-error" id="add-cue-error" role="alert">${esc(formError.message)}</p>`
-            : ""
+            : ''
         }
         <div class="field">
           <label class="field__label" for="cue-title">Cue <span class="field__required" aria-hidden="true">*</span></label>
-          <input class="input" id="cue-title" name="title" type="text" required autocomplete="off" placeholder="Walk-on music"${errorAttrs("add-cue", "title", "add-cue-error")} />
+          <input class="input" id="cue-title" name="title" type="text" required autocomplete="off" placeholder="Walk-on music"${errorAttrs('add-cue', 'title', 'add-cue-error')} />
         </div>
         <div class="field-row">
           <div class="field">
@@ -1316,7 +1401,7 @@ function renderCueForm(show: Show): string {
           </div>
           <div class="field">
             <label class="field__label" for="cue-duration">Duration (min) <span class="field__required" aria-hidden="true">*</span></label>
-            <input class="input" id="cue-duration" name="durationMinutes" type="number" min="1" max="600" step="1" inputmode="numeric" required value="10"${errorAttrs("add-cue", "durationMinutes", "add-cue-error")} />
+            <input class="input" id="cue-duration" name="durationMinutes" type="number" min="1" max="600" step="1" inputmode="numeric" required value="10"${errorAttrs('add-cue', 'durationMinutes', 'add-cue-error')} />
           </div>
         </div>
         <div class="field-row">
@@ -1340,11 +1425,11 @@ function renderShowActions(show: Show): string {
   const buttons = transitions
     .map(
       (transition) =>
-        `<button class="button ${transition.primary ? "button--primary" : "button--ghost"}" type="button" id="action-status-${transition.status}" data-action="show-status" data-show-id="${esc(show.id)}" data-status="${transition.status}">${esc(transition.label)}</button>`,
+        `<button class="button ${transition.primary ? 'button--primary' : 'button--ghost'}" type="button" id="action-status-${transition.status}" data-action="show-status" data-show-id="${esc(show.id)}" data-status="${transition.status}">${esc(transition.label)}</button>`,
     )
-    .join("");
+    .join('');
   return `<section class="show-actions" aria-labelledby="show-actions-heading">
-      ${renderSectionHead("Show actions", "show-actions-heading")}
+      ${renderSectionHead('Show actions', 'show-actions-heading')}
       <div class="show-actions__buttons">${buttons}</div>
       <a class="button button--danger button--sm show-actions__delete" id="delete-show-link" href="#/shows/${encodeId(show.id)}/delete">Delete show</a>
       <p class="show-actions__hint">Status changes save instantly to the in-memory store.</p>
@@ -1352,36 +1437,37 @@ function renderShowActions(show: Show): string {
 }
 
 function renderDetailView(): string {
-  const back = '<a class="button button--ghost button--sm back-button" href="#/shows">← Back to shows</a>';
-  const routeId = state.route.showId ?? "";
+  const back =
+    '<a class="button button--ghost button--sm back-button" href="#/shows">← Back to shows</a>';
+  const routeId = state.route.showId ?? '';
   const show = state.detail;
   if (!show || show.id !== routeId) {
-    if (state.detailState === "error") {
-      return back + renderErrorPanel(state.detailError, "retry-detail");
+    if (state.detailState === 'error') {
+      return back + renderErrorPanel(state.detailError, 'retry-detail');
     }
-    return back + renderLoading("Loading this run of show…");
+    return back + renderLoading('Loading this run of show…');
   }
   const readiness = showReadiness(show);
   const runtime = showRuntime(show);
-  const settled = countCues(show, ["done", "skipped"]);
-  const doorLine = show.doorsTime ? formatClock(show.doorsTime) : "To be confirmed";
+  const settled = countCues(show, ['done', 'skipped']);
+  const doorLine = show.doorsTime ? formatClock(show.doorsTime) : 'To be confirmed';
   return `${back}
     <header class="detail-header">
       <div class="detail-header__info">
         <p class="eyebrow">Run of show</p>
         <h2 class="detail-header__title">${esc(show.title)}</h2>
         <dl class="detail-meta">
-          <div class="detail-meta__item"><dt class="detail-meta__label">Venue</dt><dd class="detail-meta__value">${esc(show.venue || "To be confirmed")}</dd></div>
+          <div class="detail-meta__item"><dt class="detail-meta__label">Venue</dt><dd class="detail-meta__value">${esc(show.venue || 'To be confirmed')}</dd></div>
           <div class="detail-meta__item"><dt class="detail-meta__label">Date</dt><dd class="detail-meta__value"><time${isoAttr(show.date)}>${esc(formatShowDateLong(show.date))}</time></dd></div>
           <div class="detail-meta__item"><dt class="detail-meta__label">Doors</dt><dd class="detail-meta__value">${esc(doorLine)}</dd></div>
           <div class="detail-meta__item"><dt class="detail-meta__label">Status</dt><dd class="detail-meta__value">${statusChip(show.status)}</dd></div>
         </dl>
-        ${show.notes ? `<p class="detail-header__notes">${esc(show.notes)}</p>` : ""}
+        ${show.notes ? `<p class="detail-header__notes">${esc(show.notes)}</p>` : ''}
       </div>
       <div class="detail-header__progress">
         <p class="detail-header__progress-label">Readiness <strong>${readiness}%</strong></p>
         ${meter(readiness, `Readiness ${readiness}%`)}
-        <p class="detail-header__progress-meta">${settled} of ${show.cues.length} ${pluralize(show.cues.length, "cue", "cues")} settled · ${esc(formatDuration(runtime))} runtime</p>
+        <p class="detail-header__progress-meta">${settled} of ${show.cues.length} ${pluralize(show.cues.length, 'cue', 'cues')} settled · ${esc(formatDuration(runtime))} runtime</p>
       </div>
     </header>
     <div class="detail-layout">
@@ -1401,17 +1487,18 @@ function renderActivityView(): string {
     </header>`;
   const dashboard = state.dashboard;
   if (!dashboard) {
-    if (state.dashboardState === "error") return header + renderErrorPanel(state.dashboardError, "retry-dashboard");
-    return header + renderLoading("Loading activity…");
+    if (state.dashboardState === 'error')
+      return header + renderErrorPanel(state.dashboardError, 'retry-dashboard');
+    return header + renderLoading('Loading activity…');
   }
   const stats = dashboard.stats;
   const summary = `<aside class="activity-summary" aria-label="Library totals">
       <h3 class="section-title">Library totals</h3>
       <ul class="summary-list">
-        ${renderSummaryRow("Shows tracked", formatCount(stats.totalShows ?? derivedTotal(stats)))}
-        ${renderSummaryRow("Cues planned", formatCount(stats.totalCues))}
-        ${renderSummaryRow("Planned runtime", formatDuration(stats.totalRuntimeMinutes))}
-        ${renderSummaryRow("Ready to run", formatCount(stats.ready))}
+        ${renderSummaryRow('Shows tracked', formatCount(stats.totalShows ?? derivedTotal(stats)))}
+        ${renderSummaryRow('Cues planned', formatCount(stats.totalCues))}
+        ${renderSummaryRow('Planned runtime', formatDuration(stats.totalRuntimeMinutes))}
+        ${renderSummaryRow('Ready to run', formatCount(stats.ready))}
       </ul>
     </aside>`;
   return `${header}<div class="activity-layout"><div class="activity-layout__main">${renderActivityFeed(dashboard.recentActivity)}</div>${summary}</div>`;
@@ -1419,14 +1506,14 @@ function renderActivityView(): string {
 
 function renderNotFoundView(): string {
   return renderEmptyPanel(
-    "That page is not part of Cuecraft",
-    "The link may be out of date — head back to your run of show.",
+    'That page is not part of Cuecraft',
+    'The link may be out of date — head back to your run of show.',
     '<a class="button button--primary" href="#/overview">Back to overview</a>',
   );
 }
 
 function renderToast(toast: Toast): string {
-  const icon = toast.kind === "success" ? "✓" : toast.kind === "error" ? "!" : "i";
+  const icon = toast.kind === 'success' ? '✓' : toast.kind === 'error' ? '!' : 'i';
   return `<div class="toast toast--${toast.kind}">
       <span class="toast__icon" aria-hidden="true">${icon}</span>
       <p class="toast__message">${esc(toast.message)}</p>
@@ -1435,10 +1522,11 @@ function renderToast(toast: Toast): string {
 }
 
 function renderCreateShowModal(): string {
-  const formError = formErrorFor("create-show");
+  const formError = formErrorFor('create-show');
   const statusOptions = SHOW_STATUSES.map(
-    (status) => `<option value="${status}"${status === "draft" ? " selected" : ""}>${esc(STATUS_LABELS[status])}</option>`,
-  ).join("");
+    (status) =>
+      `<option value="${status}"${status === 'draft' ? ' selected' : ''}>${esc(STATUS_LABELS[status])}</option>`,
+  ).join('');
   return `<div class="modal-backdrop" data-action="close-modal" data-modal="create-show">
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="create-show-heading">
         <header class="modal__header">
@@ -1449,19 +1537,19 @@ function renderCreateShowModal(): string {
           <button class="button button--icon" type="button" data-action="close-modal" aria-label="Close dialog">✕</button>
         </header>
         <form class="modal__form" data-form="create-show" novalidate>
-          ${formError ? `<p class="form-error" id="create-show-error" role="alert">${esc(formError.message)}</p>` : ""}
+          ${formError ? `<p class="form-error" id="create-show-error" role="alert">${esc(formError.message)}</p>` : ''}
           <div class="field">
             <label class="field__label" for="show-title">Show title <span class="field__required" aria-hidden="true">*</span></label>
-            <input class="input" id="show-title" name="title" type="text" required autocomplete="off" placeholder="Midnight Sessions"${errorAttrs("create-show", "title", "create-show-error")} />
+            <input class="input" id="show-title" name="title" type="text" required autocomplete="off" placeholder="Midnight Sessions"${errorAttrs('create-show', 'title', 'create-show-error')} />
           </div>
           <div class="field-row">
             <div class="field">
               <label class="field__label" for="show-venue">Venue <span class="field__required" aria-hidden="true">*</span></label>
-              <input class="input" id="show-venue" name="venue" type="text" required autocomplete="off" value="The Harlow Room"${errorAttrs("create-show", "venue", "create-show-error")} />
+              <input class="input" id="show-venue" name="venue" type="text" required autocomplete="off" value="The Harlow Room"${errorAttrs('create-show', 'venue', 'create-show-error')} />
             </div>
             <div class="field">
               <label class="field__label" for="show-date">Date <span class="field__required" aria-hidden="true">*</span></label>
-              <input class="input" id="show-date" name="date" type="date" required value="${todayIso()}"${errorAttrs("create-show", "date", "create-show-error")} />
+              <input class="input" id="show-date" name="date" type="date" required value="${todayIso()}"${errorAttrs('create-show', 'date', 'create-show-error')} />
             </div>
           </div>
           <div class="field-row">
@@ -1490,7 +1578,7 @@ function renderCreateShowModal(): string {
 
 function renderDeleteShowModal(): string {
   const show = state.detail && state.detail.id === state.route.showId ? state.detail : null;
-  const title = show ? show.title : "this show";
+  const title = show ? show.title : 'this show';
   const cueCount = show ? show.cues.length : 0;
   return `<div class="modal-backdrop" data-action="close-modal" data-modal="delete-show">
       <div class="modal modal--danger" role="dialog" aria-modal="true" aria-labelledby="delete-show-heading">
@@ -1502,26 +1590,26 @@ function renderDeleteShowModal(): string {
           <button class="button button--icon" type="button" data-action="close-modal" aria-label="Close dialog">✕</button>
         </header>
         <div class="modal__body">
-          <p>This removes the show and its ${cueCount} ${pluralize(cueCount, "cue", "cues")} from the in-memory store. This cannot be undone.</p>
-          ${show ? `<p class="modal__meta">${esc(show.venue || "Venue to be confirmed")} · ${esc(formatShowDate(show.date))} · ${statusChip(show.status)}</p>` : ""}
+          <p>This removes the show and its ${cueCount} ${pluralize(cueCount, 'cue', 'cues')} from the in-memory store. This cannot be undone.</p>
+          ${show ? `<p class="modal__meta">${esc(show.venue || 'Venue to be confirmed')} · ${esc(formatShowDate(show.date))} · ${statusChip(show.status)}</p>` : ''}
         </div>
         <footer class="modal__footer">
           <button class="button button--ghost" type="button" data-action="close-modal" id="delete-show-cancel">Keep show</button>
-          <button class="button button--danger" type="button" data-action="delete-show" data-show-id="${esc(show?.id ?? state.route.showId ?? "")}">Delete show</button>
+          <button class="button button--danger" type="button" data-action="delete-show" data-show-id="${esc(show?.id ?? state.route.showId ?? '')}">Delete show</button>
         </footer>
       </div>
     </div>`;
 }
 
 function renderModal(): string {
-  if (state.route.modal === "create-show") return renderCreateShowModal();
-  if (state.route.modal === "delete-show") return renderDeleteShowModal();
-  return "";
+  if (state.route.modal === 'create-show') return renderCreateShowModal();
+  if (state.route.modal === 'delete-show') return renderDeleteShowModal();
+  return '';
 }
 
 function modalFocusId(route: Route): string | null {
-  if (route.modal === "create-show") return "show-title";
-  if (route.modal === "delete-show") return "delete-show-cancel";
+  if (route.modal === 'create-show') return 'show-title';
+  if (route.modal === 'delete-show') return 'delete-show-cancel';
   return null;
 }
 
@@ -1529,8 +1617,8 @@ function invalidateLists(): void {
   for (const filter of FILTERS) {
     const cache = state.lists[filter];
     cache.data = null;
-    cache.state = "idle";
-    cache.error = "";
+    cache.state = 'idle';
+    cache.error = '';
     cache.loadedAt = 0;
     cache.requestId += 1;
   }
@@ -1544,8 +1632,8 @@ async function loadDashboard(options: { silent?: boolean } = {}): Promise<void> 
   const silent = options.silent === true && state.dashboard !== null;
   const token = ++state.dashboardRequestId;
   if (!silent) {
-    state.dashboardState = "loading";
-    state.dashboardError = "";
+    state.dashboardState = 'loading';
+    state.dashboardError = '';
     render();
   }
   beginRequest();
@@ -1553,15 +1641,15 @@ async function loadDashboard(options: { silent?: boolean } = {}): Promise<void> 
     const dashboard = await api.dashboard();
     if (token !== state.dashboardRequestId) return;
     state.dashboard = dashboard;
-    state.dashboardState = "ready";
-    state.dashboardError = "";
+    state.dashboardState = 'ready';
+    state.dashboardError = '';
     state.dashboardLoadedAt = Date.now();
   } catch (error) {
     if (token !== state.dashboardRequestId) return;
     if (state.dashboard) {
-      showToast("error", errorText(error));
+      showToast('error', errorText(error));
     } else {
-      state.dashboardState = "error";
+      state.dashboardState = 'error';
       state.dashboardError = errorText(error);
     }
   } finally {
@@ -1575,8 +1663,8 @@ async function loadShows(filter: ShowFilter, options: { silent?: boolean } = {})
   const silent = options.silent === true && cache.data !== null;
   const token = ++cache.requestId;
   if (!silent) {
-    cache.state = "loading";
-    cache.error = "";
+    cache.state = 'loading';
+    cache.error = '';
     if (state.filter === filter) render();
   }
   beginRequest();
@@ -1584,15 +1672,15 @@ async function loadShows(filter: ShowFilter, options: { silent?: boolean } = {})
     const shows = await api.shows(filter);
     if (cache.requestId !== token) return;
     cache.data = shows;
-    cache.state = "ready";
-    cache.error = "";
+    cache.state = 'ready';
+    cache.error = '';
     cache.loadedAt = Date.now();
   } catch (error) {
     if (cache.requestId !== token) return;
     if (cache.data) {
-      showToast("error", errorText(error));
+      showToast('error', errorText(error));
     } else {
-      cache.state = "error";
+      cache.state = 'error';
       cache.error = errorText(error);
     }
   } finally {
@@ -1607,8 +1695,8 @@ async function loadDetail(id: string, options: { silent?: boolean } = {}): Promi
   state.detailId = id;
   const token = ++state.detailRequestId;
   if (!silent) {
-    state.detailState = "loading";
-    state.detailError = "";
+    state.detailState = 'loading';
+    state.detailError = '';
     render();
   }
   beginRequest();
@@ -1616,19 +1704,19 @@ async function loadDetail(id: string, options: { silent?: boolean } = {}): Promi
     const show = await api.show(id);
     if (token !== state.detailRequestId) return;
     state.detail = show;
-    state.detailState = "ready";
-    state.detailError = "";
+    state.detailState = 'ready';
+    state.detailError = '';
     state.detailLoadedAt = Date.now();
   } catch (error) {
     if (token !== state.detailRequestId) return;
     const message =
       error instanceof ApiError && error.status === 404
-        ? "That show is not in the run sheet — it may have been deleted."
+        ? 'That show is not in the run sheet — it may have been deleted.'
         : errorText(error);
     if (silent) {
-      showToast("error", message);
+      showToast('error', message);
     } else {
-      state.detailState = "error";
+      state.detailState = 'error';
       state.detailError = message;
     }
   } finally {
@@ -1642,7 +1730,7 @@ function ensureDashboard(): void {
     void loadDashboard();
     return;
   }
-  if (Date.now() - state.dashboardLoadedAt > STALE_MS && state.dashboardState !== "loading") {
+  if (Date.now() - state.dashboardLoadedAt > STALE_MS && state.dashboardState !== 'loading') {
     void loadDashboard({ silent: true });
   }
 }
@@ -1653,7 +1741,7 @@ function ensureShows(filter: ShowFilter): void {
     void loadShows(filter);
     return;
   }
-  if (Date.now() - cache.loadedAt > STALE_MS && cache.state !== "loading") {
+  if (Date.now() - cache.loadedAt > STALE_MS && cache.state !== 'loading') {
     void loadShows(filter, { silent: true });
   }
 }
@@ -1663,23 +1751,23 @@ function ensureDetail(id: string): void {
     void loadDetail(id);
     return;
   }
-  if (Date.now() - state.detailLoadedAt > STALE_MS && state.detailState !== "loading") {
+  if (Date.now() - state.detailLoadedAt > STALE_MS && state.detailState !== 'loading') {
     void loadDetail(id, { silent: true });
   }
 }
 
 function ensureRouteData(route: Route): void {
-  if (route.name === "show" && route.showId) {
+  if (route.name === 'show' && route.showId) {
     ensureDashboard();
     ensureDetail(route.showId);
     return;
   }
-  if (route.name === "shows") {
+  if (route.name === 'shows') {
     ensureDashboard();
     ensureShows(state.filter);
     return;
   }
-  if (route.name === "overview" || route.name === "activity") {
+  if (route.name === 'overview' || route.name === 'activity') {
     ensureDashboard();
   }
 }
@@ -1687,13 +1775,13 @@ function ensureRouteData(route: Route): void {
 function refreshCurrentView(): void {
   markDashboardStale();
   const route = state.route;
-  if (route.name === "show" && route.showId) {
+  if (route.name === 'show' && route.showId) {
     invalidateLists();
     void loadDetail(route.showId);
     void loadDashboard({ silent: true });
     return;
   }
-  if (route.name === "shows") {
+  if (route.name === 'shows') {
     void loadShows(state.filter);
     void loadDashboard({ silent: true });
     return;
@@ -1713,15 +1801,15 @@ function navigateTo(hash: string): void {
 
 function closeModal(): void {
   const route = state.route;
-  if (route.modal === "delete-show" && route.showId) {
+  if (route.modal === 'delete-show' && route.showId) {
     navigateTo(`#/shows/${encodeId(route.showId)}`);
     return;
   }
-  if (route.name === "shows") {
-    navigateTo("#/shows");
+  if (route.name === 'shows') {
+    navigateTo('#/shows');
     return;
   }
-  navigateTo("#/overview");
+  navigateTo('#/overview');
 }
 
 function handleRouteChange(): void {
@@ -1735,54 +1823,80 @@ function handleRouteChange(): void {
     state.pendingCueDelete = null;
     state.formError = null;
   }
-  render({ scrollToTop: changed, focusId: changed ? (modalFocusId(route) ?? "view-title") : undefined });
+  render({
+    scrollToTop: changed,
+    focusId: changed ? (modalFocusId(route) ?? 'view-title') : undefined,
+  });
   ensureRouteData(route);
 }
 
 function readFormValues(form: HTMLFormElement): Record<string, string> {
   const values: Record<string, string> = {};
   new FormData(form).forEach((value, key) => {
-    if (typeof value === "string") values[key] = value;
+    if (typeof value === 'string') values[key] = value;
   });
   return values;
 }
 
 function setFormBusy(form: HTMLFormElement, busy: boolean): void {
-  form.setAttribute("aria-busy", busy ? "true" : "false");
+  form.setAttribute('aria-busy', busy ? 'true' : 'false');
   const submit = form.querySelector('button[type="submit"]');
   if (submit instanceof HTMLButtonElement) submit.disabled = busy;
 }
 
 function validateShowForm(values: Record<string, string>): FormError | null {
-  if (!(values.title ?? "").trim()) {
-    return { form: "create-show", field: "title", message: "Give the show a title so the crew knows what it is." };
+  if (!(values.title ?? '').trim()) {
+    return {
+      form: 'create-show',
+      field: 'title',
+      message: 'Give the show a title so the crew knows what it is.',
+    };
   }
-  if (!(values.venue ?? "").trim()) {
-    return { form: "create-show", field: "venue", message: "Add a venue — everyone needs to know where to load in." };
+  if (!(values.venue ?? '').trim()) {
+    return {
+      form: 'create-show',
+      field: 'venue',
+      message: 'Add a venue — everyone needs to know where to load in.',
+    };
   }
-  const date = (values.date ?? "").trim();
+  const date = (values.date ?? '').trim();
   if (!date) {
-    return { form: "create-show", field: "date", message: "Pick a date for this show." };
+    return { form: 'create-show', field: 'date', message: 'Pick a date for this show.' };
   }
   if (!toDate(date)) {
-    return { form: "create-show", field: "date", message: "That date does not look right — try the date picker." };
+    return {
+      form: 'create-show',
+      field: 'date',
+      message: 'That date does not look right — try the date picker.',
+    };
   }
   return null;
 }
 
 function validateCueForm(values: Record<string, string>): FormError | null {
-  if (!(values.title ?? "").trim()) {
-    return { form: "add-cue", field: "title", message: "Name the cue so the team knows what happens next." };
+  if (!(values.title ?? '').trim()) {
+    return {
+      form: 'add-cue',
+      field: 'title',
+      message: 'Name the cue so the team knows what happens next.',
+    };
   }
-  const rawDuration = (values.durationMinutes ?? "").trim();
+  const rawDuration = (values.durationMinutes ?? '').trim();
   const duration = Number(rawDuration);
   if (!rawDuration || !Number.isFinite(duration) || duration <= 0) {
-    return { form: "add-cue", field: "durationMinutes", message: "Give the cue a duration in minutes, for example 10." };
+    return {
+      form: 'add-cue',
+      field: 'durationMinutes',
+      message: 'Give the cue a duration in minutes, for example 10.',
+    };
   }
   return null;
 }
 
-async function submitCreateShow(form: HTMLFormElement, values: Record<string, string>): Promise<void> {
+async function submitCreateShow(
+  form: HTMLFormElement,
+  values: Record<string, string>,
+): Promise<void> {
   const validationError = validateShowForm(values);
   if (validationError) {
     state.formError = validationError;
@@ -1793,55 +1907,57 @@ async function submitCreateShow(form: HTMLFormElement, values: Record<string, st
   setFormBusy(form, true);
   try {
     const created = await api.createShow({
-      title: (values.title ?? "").trim(),
-      venue: (values.venue ?? "").trim(),
-      date: (values.date ?? "").trim(),
-      doorsTime: (values.doorsTime ?? "").trim() || "19:00",
-      status: isShowStatus(values.status) ? values.status : "draft",
-      notes: (values.notes ?? "").trim(),
+      title: (values.title ?? '').trim(),
+      venue: (values.venue ?? '').trim(),
+      date: (values.date ?? '').trim(),
+      doorsTime: (values.doorsTime ?? '').trim() || '19:00',
+      status: isShowStatus(values.status) ? values.status : 'draft',
+      notes: (values.notes ?? '').trim(),
     });
     form.reset();
     invalidateLists();
     markDashboardStale();
-    showToast("success", created ? `“${created.title}” is on the run sheet.` : "Show created.");
-    navigateTo(created ? `#/shows/${encodeId(created.id)}` : "#/shows");
+    showToast('success', created ? `“${created.title}” is on the run sheet.` : 'Show created.');
+    navigateTo(created ? `#/shows/${encodeId(created.id)}` : '#/shows');
     void loadDashboard({ silent: true });
   } catch (error) {
-    state.formError = { form: "create-show", field: "", message: errorText(error) };
+    state.formError = { form: 'create-show', field: '', message: errorText(error) };
     setFormBusy(form, false);
     render();
   }
 }
 
 async function submitAddCue(form: HTMLFormElement, values: Record<string, string>): Promise<void> {
-  const showId = form.dataset.showId ?? state.detailId ?? "";
+  const showId = form.dataset.showId ?? state.detailId ?? '';
   if (!showId) return;
   const validationError = validateCueForm(values);
   if (validationError) {
     state.formError = validationError;
-    render({ focusId: `cue-${validationError.field === "durationMinutes" ? "duration" : validationError.field}` });
+    render({
+      focusId: `cue-${validationError.field === 'durationMinutes' ? 'duration' : validationError.field}`,
+    });
     return;
   }
   state.formError = null;
   setFormBusy(form, true);
-  const title = (values.title ?? "").trim();
+  const title = (values.title ?? '').trim();
   try {
     await api.createCue(showId, {
       title,
-      kind: isCueKind(values.kind) ? values.kind : "other",
-      owner: (values.owner ?? "").trim(),
+      kind: isCueKind(values.kind) ? values.kind : 'other',
+      owner: (values.owner ?? '').trim(),
       durationMinutes: Math.max(1, Math.round(Number(values.durationMinutes))),
-      status: isCueStatus(values.status) ? values.status : "pending",
-      notes: "",
+      status: isCueStatus(values.status) ? values.status : 'pending',
+      notes: '',
     });
     form.reset();
     invalidateLists();
     markDashboardStale();
-    showToast("success", `Cue “${title}” added to the run of show.`);
+    showToast('success', `Cue “${title}” added to the run of show.`);
     void loadDashboard({ silent: true });
     void loadDetail(showId, { silent: true });
   } catch (error) {
-    state.formError = { form: "add-cue", field: "", message: errorText(error) };
+    state.formError = { form: 'add-cue', field: '', message: errorText(error) };
     setFormBusy(form, false);
     render();
   }
@@ -1850,14 +1966,14 @@ async function submitAddCue(form: HTMLFormElement, values: Record<string, string
 async function changeShowStatus(showId: string, status: ShowStatus): Promise<void> {
   try {
     const updated = await api.updateShow(showId, { status });
-    const title = updated?.title ?? state.detail?.title ?? "Show";
+    const title = updated?.title ?? state.detail?.title ?? 'Show';
     invalidateLists();
     markDashboardStale();
-    showToast("success", `${title} is now ${STATUS_LABELS[status].toLowerCase()}.`);
+    showToast('success', `${title} is now ${STATUS_LABELS[status].toLowerCase()}.`);
     if (state.detailId === showId) void loadDetail(showId, { silent: true });
     void loadDashboard({ silent: true });
   } catch (error) {
-    showToast("error", errorText(error));
+    showToast('error', errorText(error));
   }
 }
 
@@ -1866,11 +1982,11 @@ async function changeCueStatus(showId: string, cueId: string, status: CueStatus)
     await api.updateCue(showId, cueId, { status });
     invalidateLists();
     markDashboardStale();
-    showToast("success", `Cue marked ${CUE_STATUS_LABELS[status].toLowerCase()}.`);
+    showToast('success', `Cue marked ${CUE_STATUS_LABELS[status].toLowerCase()}.`);
     if (state.detailId === showId) void loadDetail(showId, { silent: true });
     void loadDashboard({ silent: true });
   } catch (error) {
-    showToast("error", errorText(error));
+    showToast('error', errorText(error));
     if (state.detailId === showId) void loadDetail(showId, { silent: true });
   }
 }
@@ -1881,11 +1997,11 @@ async function confirmDeleteCue(showId: string, cueId: string): Promise<void> {
     await api.deleteCue(showId, cueId);
     invalidateLists();
     markDashboardStale();
-    showToast("success", "Cue removed from the run of show.");
+    showToast('success', 'Cue removed from the run of show.');
     void loadDetail(showId, { silent: true });
     void loadDashboard({ silent: true });
   } catch (error) {
-    showToast("error", errorText(error));
+    showToast('error', errorText(error));
     render();
   }
 }
@@ -1898,13 +2014,13 @@ async function confirmDeleteShow(showId: string): Promise<void> {
     if (state.detail?.id === showId) {
       state.detail = null;
       state.detailId = null;
-      state.detailState = "idle";
+      state.detailState = 'idle';
     }
-    showToast("success", "Show deleted.");
-    navigateTo("#/shows");
+    showToast('success', 'Show deleted.');
+    navigateTo('#/shows');
     void loadDashboard({ silent: true });
   } catch (error) {
-    showToast("error", errorText(error));
+    showToast('error', errorText(error));
     render();
   }
 }
@@ -1923,31 +2039,31 @@ function armCueDeleteTimer(): void {
 function handleClick(event: MouseEvent): void {
   const target = event.target;
   if (!(target instanceof Element)) return;
-  const actionElement = target.closest<HTMLElement>("[data-action]");
+  const actionElement = target.closest<HTMLElement>('[data-action]');
   if (!actionElement) return;
-  const action = actionElement.dataset.action ?? "";
+  const action = actionElement.dataset.action ?? '';
   switch (action) {
-    case "close-modal": {
-      const isBackdrop = actionElement.classList.contains("modal-backdrop");
+    case 'close-modal': {
+      const isBackdrop = actionElement.classList.contains('modal-backdrop');
       if (isBackdrop && event.target !== actionElement) return;
       closeModal();
       return;
     }
-    case "toggle-nav": {
+    case 'toggle-nav': {
       state.navOpen = !state.navOpen;
       render();
       return;
     }
-    case "close-nav": {
+    case 'close-nav': {
       state.navOpen = false;
       render();
       return;
     }
-    case "refresh": {
+    case 'refresh': {
       refreshCurrentView();
       return;
     }
-    case "filter": {
+    case 'filter': {
       const filter = actionElement.dataset.filter;
       if (!isShowFilter(filter)) return;
       state.filter = filter;
@@ -1955,14 +2071,14 @@ function handleClick(event: MouseEvent): void {
       ensureShows(filter);
       return;
     }
-    case "show-status": {
+    case 'show-status': {
       const showId = actionElement.dataset.showId;
       const status = actionElement.dataset.status;
       if (!showId || !isShowStatus(status)) return;
       void changeShowStatus(showId, status);
       return;
     }
-    case "cue-delete": {
+    case 'cue-delete': {
       const showId = actionElement.dataset.showId;
       const cueId = actionElement.dataset.cueId;
       if (!showId || !cueId) return;
@@ -1971,14 +2087,14 @@ function handleClick(event: MouseEvent): void {
       armCueDeleteTimer();
       return;
     }
-    case "cue-delete-confirm": {
+    case 'cue-delete-confirm': {
       const showId = actionElement.dataset.showId;
       const cueId = actionElement.dataset.cueId;
       if (!showId || !cueId) return;
       void confirmDeleteCue(showId, cueId);
       return;
     }
-    case "cue-delete-cancel": {
+    case 'cue-delete-cancel': {
       const cueId = actionElement.dataset.cueId;
       if (state.pendingCueDelete?.cueId === cueId) {
         state.pendingCueDelete = null;
@@ -1986,26 +2102,26 @@ function handleClick(event: MouseEvent): void {
       }
       return;
     }
-    case "delete-show": {
+    case 'delete-show': {
       const showId = actionElement.dataset.showId;
       if (!showId) return;
       void confirmDeleteShow(showId);
       return;
     }
-    case "dismiss-toast": {
+    case 'dismiss-toast': {
       state.toast = null;
       updateToastLayer();
       return;
     }
-    case "retry-dashboard": {
+    case 'retry-dashboard': {
       void loadDashboard();
       return;
     }
-    case "retry-shows": {
+    case 'retry-shows': {
       void loadShows(state.filter);
       return;
     }
-    case "retry-detail": {
+    case 'retry-detail': {
       if (state.route.showId) void loadDetail(state.route.showId);
       return;
     }
@@ -2017,7 +2133,7 @@ function handleClick(event: MouseEvent): void {
 function handleChange(event: Event): void {
   const target = event.target;
   if (!(target instanceof HTMLSelectElement)) return;
-  if (target.dataset.action !== "cue-status") return;
+  if (target.dataset.action !== 'cue-status') return;
   const showId = target.dataset.showId;
   const cueId = target.dataset.cueId;
   if (!showId || !cueId || !isCueStatus(target.value)) return;
@@ -2031,17 +2147,17 @@ function handleSubmit(event: SubmitEvent): void {
   if (!formName) return;
   event.preventDefault();
   const values = readFormValues(target);
-  if (formName === "create-show") {
+  if (formName === 'create-show') {
     void submitCreateShow(target, values);
     return;
   }
-  if (formName === "add-cue") {
+  if (formName === 'add-cue') {
     void submitAddCue(target, values);
   }
 }
 
 function handleKeydown(event: KeyboardEvent): void {
-  if (event.key === "Escape") {
+  if (event.key === 'Escape') {
     if (state.route.modal) {
       closeModal();
       return;
@@ -2052,8 +2168,8 @@ function handleKeydown(event: KeyboardEvent): void {
     }
     return;
   }
-  if (event.key !== "Tab" || !state.route.modal) return;
-  const panel = document.querySelector<HTMLElement>(".modal");
+  if (event.key !== 'Tab' || !state.route.modal) return;
+  const panel = document.querySelector<HTMLElement>('.modal');
   if (!panel) return;
   const focusable = Array.from(
     panel.querySelectorAll<HTMLElement>(
@@ -2079,25 +2195,25 @@ function handleKeydown(event: KeyboardEvent): void {
 }
 
 function boot(): void {
-  appRoot = document.getElementById("app");
-  toastRoot = document.querySelector<HTMLElement>("[data-toast-layer]");
+  appRoot = document.getElementById('app');
+  toastRoot = document.querySelector<HTMLElement>('[data-toast-layer]');
   if (!appRoot) {
-    console.error("Cuecraft could not find the #app root element.");
+    console.error('Cuecraft could not find the #app root element.');
     return;
   }
   state.route = parseRoute(window.location.hash);
   state.routeKey = routeKey(state.route);
   render({ scrollToTop: true, focusId: null });
-  document.addEventListener("click", handleClick);
-  document.addEventListener("change", handleChange);
-  document.addEventListener("submit", handleSubmit);
-  document.addEventListener("keydown", handleKeydown);
-  window.addEventListener("hashchange", handleRouteChange);
+  document.addEventListener('click', handleClick);
+  document.addEventListener('change', handleChange);
+  document.addEventListener('submit', handleSubmit);
+  document.addEventListener('keydown', handleKeydown);
+  window.addEventListener('hashchange', handleRouteChange);
   ensureRouteData(state.route);
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", boot, { once: true });
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', boot, { once: true });
 } else {
   boot();
 }
