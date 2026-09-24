@@ -570,7 +570,7 @@ function parseActivity(value: unknown): ActivityEntry {
   return {
     id: pickString(record, ['id', 'activityId', 'eventId']),
     type: pickString(record, ['type', 'action', 'kind', 'event']),
-    message: pickString(record, ['message', 'summary', 'description', 'label']),
+    message: pickString(record, ['detail', 'message', 'summary', 'description', 'label']),
     showId: pickString(record, ['showId', 'show_id']) || null,
     showTitle: pickString(record, ['showTitle', 'showName', 'show_title']) || null,
     timestamp: pickString(record, ['timestamp', 'createdAt', 'at', 'time', 'occurredAt']),
