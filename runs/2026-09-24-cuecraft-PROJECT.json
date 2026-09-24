@@ -6,7 +6,7 @@
   "backend": "Express 5",
   "storage": "in-memory",
   "language": "typescript",
-  "status": "publishing",
+  "status": "accepted",
   "verdict": "accept",
   "highlights": [
     "Responsive Astro workspace with overview, show filters, run-of-show detail pages, cue status controls, create/delete flows, loading states, toasts, and accessible navigation.",
@@ -30,5 +30,6 @@
     "smoke_url": "http://127.0.0.1:3000/api/health"
   },
   "subagents": 9,
-  "cost_usd": 0.6504
+  "cost_usd": 0.6504,
+  "repository_url": "https://github.com/RezoanurRahman/cuecraft"
 }
