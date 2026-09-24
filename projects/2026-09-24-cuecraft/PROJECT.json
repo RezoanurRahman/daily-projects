@@ -1,0 +1,9 @@
+{
+  "name": "Cuecraft",
+  "slug": "cuecraft",
+  "summary": "Cuecraft is a local-first live-show run-of-show planner for organizing performances, timing segments, and keeping production teams ready. It pairs a polished Astro workspace with a typed Express API and deterministic in-memory storage.",
+  "frontend": "Astro 5 + Vite",
+  "backend": "Express 5",
+  "storage": "in-memory",
+  "language": "typescript"
+}
