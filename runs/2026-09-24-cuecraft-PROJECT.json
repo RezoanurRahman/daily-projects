@@ -1,0 +1,34 @@
+{
+  "name": "Cuecraft",
+  "slug": "cuecraft",
+  "summary": "Cuecraft is a polished local-first live-show run-of-show planner built with Astro 5, Vite, Express 5, and deterministic in-memory storage. It provides dashboard insights, show and cue workflows, activity history, responsive views, a compiled production server, and documented setup.",
+  "frontend": "Astro 5 + Vite",
+  "backend": "Express 5",
+  "storage": "in-memory",
+  "language": "typescript",
+  "status": "publishing",
+  "verdict": "accept",
+  "highlights": [
+    "Responsive Astro workspace with overview, show filters, run-of-show detail pages, cue status controls, create/delete flows, loading states, toasts, and accessible navigation.",
+    "Typed Express API with seeded shows and cues, validation, status workflows, activity tracking, runtime/readiness metrics, and health endpoint.",
+    "Client/API contract alignment verified for exact show fields, cue kinds, cue statuses, activity details, and mutation payloads.",
+    "21 unit and integration tests cover health, dashboard data, filtering, validation, show and cue CRUD, status updates, and store calculations.",
+    "All configured gates passed: npm ci, ESLint and Prettier, Astro/server typecheck, tests, production build, and live smoke test; README and GitHub Actions CI document the same flow."
+  ],
+  "known_issues": [
+    "Storage is intentionally in-memory, so changes reset when the server restarts.",
+    "npm ci reports three dependency-tree audit findings from transitive packages; all quality gates still pass."
+  ],
+  "gates_passed": true,
+  "gates": {
+    "install": "npm ci",
+    "lint": "npm run lint",
+    "typecheck": "npm run typecheck",
+    "test": "npm test",
+    "build": "npm run build",
+    "start": "npm start",
+    "smoke_url": "http://127.0.0.1:3000/api/health"
+  },
+  "subagents": 9,
+  "cost_usd": 0.6504
+}
