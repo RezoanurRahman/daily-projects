@@ -1,6 +1,6 @@
 export type ShowStatus = 'draft' | 'ready' | 'live' | 'archived';
-export type CueKind = 'music' | 'talk' | 'transition' | 'lighting' | 'video' | 'break' | 'other';
-export type CueStatus = 'pending' | 'ready' | 'active' | 'done' | 'skipped';
+export type CueKind = 'music' | 'lighting' | 'spoken' | 'video' | 'transition';
+export type CueStatus = 'queued' | 'in-progress' | 'complete';
 export type ShowFilter = 'all' | ShowStatus;
 
 export interface Cue {
@@ -12,6 +12,7 @@ export interface Cue {
   durationMinutes: number;
   status: CueStatus;
   notes: string;
+  position: number;
 }
 
 export interface Show {
@@ -23,6 +24,8 @@ export interface Show {
   status: ShowStatus;
   notes: string;
   cues: Cue[];
+  cueCount: number | null;
+  completedCueCount: number | null;
   runtimeMinutes: number | null;
   readiness: number | null;
 }
@@ -128,16 +131,8 @@ interface AppState {
 }
 
 const SHOW_STATUSES: readonly ShowStatus[] = ['draft', 'ready', 'live', 'archived'];
-const CUE_STATUSES: readonly CueStatus[] = ['pending', 'ready', 'active', 'done', 'skipped'];
-const CUE_KINDS: readonly CueKind[] = [
-  'music',
-  'talk',
-  'transition',
-  'lighting',
-  'video',
-  'break',
-  'other',
-];
+const CUE_STATUSES: readonly CueStatus[] = ['queued', 'in-progress', 'complete'];
+const CUE_KINDS: readonly CueKind[] = ['music', 'lighting', 'spoken', 'video', 'transition'];
 const FILTERS: readonly ShowFilter[] = ['all', 'draft', 'ready', 'live', 'archived'];
 const STALE_MS = 15000;
 const TOAST_MS = 4200;
@@ -158,21 +153,17 @@ const FILTER_LABELS: Record<ShowFilter, string> = {
 };
 
 const CUE_STATUS_LABELS: Record<CueStatus, string> = {
-  pending: 'Pending',
-  ready: 'Ready',
-  active: 'Cueing',
-  done: 'Done',
-  skipped: 'Skipped',
+  queued: 'Queued',
+  'in-progress': 'In progress',
+  complete: 'Complete',
 };
 
 const KIND_LABELS: Record<CueKind, string> = {
   music: 'Music',
-  talk: 'Talk',
-  transition: 'Transition',
   lighting: 'Lighting',
+  spoken: 'Spoken',
   video: 'Video',
-  break: 'Break',
-  other: 'Other',
+  transition: 'Transition',
 };
 
 const VIEW_LABELS: Record<RouteName, string> = {
@@ -281,6 +272,38 @@ function isCueKind(value: unknown): value is CueKind {
   return typeof value === 'string' && (CUE_KINDS as readonly string[]).includes(value);
 }
 
+const CUE_STATUS_ALIASES: Record<string, CueStatus> = {
+  queued: 'queued',
+  'in-progress': 'in-progress',
+  complete: 'complete',
+  pending: 'queued',
+  ready: 'queued',
+  active: 'in-progress',
+  done: 'complete',
+  skipped: 'complete',
+};
+
+const CUE_KIND_ALIASES: Record<string, CueKind> = {
+  music: 'music',
+  lighting: 'lighting',
+  spoken: 'spoken',
+  video: 'video',
+  transition: 'transition',
+  talk: 'spoken',
+  break: 'transition',
+  other: 'transition',
+};
+
+function normalizeCueStatus(value: unknown): CueStatus {
+  if (typeof value !== 'string') return 'queued';
+  return CUE_STATUS_ALIASES[value.trim().toLowerCase()] ?? 'queued';
+}
+
+function normalizeCueKind(value: unknown): CueKind {
+  if (typeof value !== 'string') return 'transition';
+  return CUE_KIND_ALIASES[value.trim().toLowerCase()] ?? 'transition';
+}
+
 function isShowFilter(value: unknown): value is ShowFilter {
   return typeof value === 'string' && (FILTERS as readonly string[]).includes(value);
 }
@@ -311,11 +334,6 @@ function domId(prefix: string, value: string): string {
 function clampPercent(value: number): number {
   if (!Number.isFinite(value)) return 0;
   return Math.max(0, Math.min(100, Math.round(value)));
-}
-
-function normalizePercent(value: number): number {
-  const scaled = value > 0 && value <= 1 ? value * 100 : value;
-  return clampPercent(scaled);
 }
 
 function toDate(value: string): Date | null {
@@ -462,16 +480,15 @@ function parseCue(value: unknown): Cue {
     id: pickString(record, ['id', 'cueId', 'slug']),
     showId: pickString(record, ['showId', 'show_id']),
     title: pickString(record, ['title', 'label', 'name']),
-    kind: isCueKind(rawKind.toLowerCase()) ? (rawKind.toLowerCase() as CueKind) : 'other',
+    kind: normalizeCueKind(rawKind),
     owner: pickString(record, ['owner', 'lead', 'assignedTo', 'operator']),
     durationMinutes: Math.max(
       0,
       pickNumber(record, ['durationMinutes', 'duration', 'minutes', 'lengthMinutes']) ?? 0,
     ),
-    status: isCueStatus(rawStatus.toLowerCase())
-      ? (rawStatus.toLowerCase() as CueStatus)
-      : 'pending',
+    status: normalizeCueStatus(rawStatus),
     notes: pickString(record, ['notes', 'note', 'description']),
+    position: Math.max(0, Math.round(pickNumber(record, ['position', 'order', 'index']) ?? 0)),
   };
 }
 
@@ -485,20 +502,30 @@ function parseShow(value: unknown): Show | null {
     id,
     title: pickString(record, ['title', 'name', 'showTitle']) || 'Untitled show',
     venue: pickString(record, ['venue', 'venueName', 'location']),
-    date: pickString(record, ['date', 'showDate', 'startsAt', 'startDate']),
-    doorsTime: pickString(record, ['doorsTime', 'doors', 'doorsAt', 'doorTime']),
+    date: pickString(record, ['showDate', 'date', 'startsAt', 'startDate']),
+    doorsTime: pickString(record, ['doorsAt', 'doorsTime', 'doors', 'doorTime']),
     status: isShowStatus(rawStatus.toLowerCase())
       ? (rawStatus.toLowerCase() as ShowStatus)
       : 'draft',
-    notes: pickString(record, ['notes', 'note', 'description']),
-    cues: pickArray(record, ['cues', 'segments', 'items']).map(parseCue),
+    notes: pickString(record, ['note', 'notes', 'description']),
+    cues: pickArray(record, ['cues', 'segments', 'items'])
+      .map(parseCue)
+      .sort((left, right) => left.position - right.position),
+    cueCount: pickNumber(record, ['cueCount', 'totalCues']),
+    completedCueCount: pickNumber(record, ['completedCueCount', 'completedCues']),
     runtimeMinutes: pickNumber(record, [
       'runtimeMinutes',
       'runtime',
       'durationMinutes',
       'totalMinutes',
     ]),
-    readiness: pickNumber(record, ['readiness', 'readyPercent', 'progress', 'percentReady']),
+    readiness: pickNumber(record, [
+      'completionPercent',
+      'readiness',
+      'readyPercent',
+      'progress',
+      'percentReady',
+    ]),
   };
 }
 
@@ -567,25 +594,26 @@ function derivedTotal(stats: DashboardStats): number | null {
 }
 
 function showRuntime(show: Show): number | null {
-  if (show.runtimeMinutes !== null && show.runtimeMinutes > 0) return show.runtimeMinutes;
+  if (show.runtimeMinutes !== null) return show.runtimeMinutes;
   const cueTotal = show.cues.reduce((sum, cue) => sum + Math.max(0, cue.durationMinutes), 0);
-  if (cueTotal > 0) return cueTotal;
-  return null;
+  return show.cues.length > 0 ? cueTotal : null;
+}
+
+function showCueCount(show: Show): number {
+  if (show.cueCount !== null) return show.cueCount;
+  return show.cues.length;
+}
+
+function showSettledCount(show: Show): number {
+  if (show.completedCueCount !== null) return show.completedCueCount;
+  return show.cues.filter((cue) => cue.status === 'complete').length;
 }
 
 function showReadiness(show: Show): number {
-  if (show.readiness !== null) return normalizePercent(show.readiness);
-  if (show.cues.length === 0) return show.status === 'draft' ? 0 : 100;
-  let score = 0;
-  for (const cue of show.cues) {
-    if (cue.status === 'done' || cue.status === 'skipped') score += 1;
-    else if (cue.status === 'ready' || cue.status === 'active') score += 0.5;
-  }
-  return clampPercent((score / show.cues.length) * 100);
-}
-
-function countCues(show: Show, statuses: readonly CueStatus[]): number {
-  return show.cues.filter((cue) => statuses.includes(cue.status)).length;
+  if (show.readiness !== null) return clampPercent(show.readiness);
+  const total = showCueCount(show);
+  if (total === 0) return 0;
+  return clampPercent((showSettledCount(show) / total) * 100);
 }
 
 function sortShows(shows: readonly Show[]): Show[] {
@@ -698,8 +726,16 @@ const api = {
     return show;
   },
   async createShow(input: ShowInput): Promise<Show | null> {
+    const payload = {
+      title: input.title,
+      venue: input.venue,
+      showDate: input.date,
+      doorsAt: input.doorsTime,
+      status: input.status,
+      note: input.notes,
+    };
     return parseShowEnvelope(
-      await requestJson('/api/shows', { method: 'POST', body: JSON.stringify(input) }),
+      await requestJson('/api/shows', { method: 'POST', body: JSON.stringify(payload) }),
     );
   },
   async updateShow(id: string, patch: { status: ShowStatus }): Promise<Show | null> {
@@ -714,7 +750,14 @@ const api = {
     await requestJson(`/api/shows/${encodeId(id)}`, { method: 'DELETE' });
   },
   async createCue(showId: string, input: CueInput): Promise<void> {
-    await cueRequest('POST', showId, null, { ...input });
+    await cueRequest('POST', showId, null, {
+      title: input.title,
+      kind: input.kind,
+      durationMinutes: input.durationMinutes,
+      owner: input.owner,
+      notes: input.notes,
+      status: input.status,
+    });
   },
   async updateCue(showId: string, cueId: string, patch: { status: CueStatus }): Promise<void> {
     await cueRequest('PATCH', showId, cueId, { ...patch });
@@ -1037,7 +1080,8 @@ function overviewHeadline(stats: DashboardStats, upcoming: readonly Show[]): str
 function renderHeroCard(show: Show): string {
   const readiness = showReadiness(show);
   const runtime = showRuntime(show);
-  const settled = countCues(show, ['done', 'skipped']);
+  const cueCount = showCueCount(show);
+  const settled = showSettledCount(show);
   const href = `#/shows/${encodeId(show.id)}`;
   const transition = SHOW_TRANSITIONS[show.status][0];
   const doorLine = show.doorsTime
@@ -1050,10 +1094,10 @@ function renderHeroCard(show: Show): string {
       <div class="hero-card__badges">
         ${statusChip(show.status)}
         <span class="badge badge--runtime">Runtime ${esc(formatDuration(runtime))}</span>
-        <span class="badge">${show.cues.length} ${pluralize(show.cues.length, 'cue', 'cues')}</span>
+        <span class="badge">${cueCount} ${pluralize(cueCount, 'cue', 'cues')}</span>
       </div>
       ${meter(readiness, `Readiness ${readiness}%`)}
-      <p class="hero-card__progress-label">Readiness ${readiness}% · ${settled} of ${show.cues.length} ${pluralize(show.cues.length, 'cue', 'cues')} settled</p>
+      <p class="hero-card__progress-label">Readiness ${readiness}% · ${settled} of ${cueCount} ${pluralize(cueCount, 'cue', 'cues')} settled</p>
       <div class="hero-card__actions">
         <a class="button button--primary" href="${href}">Open run of show</a>
         ${
@@ -1082,7 +1126,7 @@ function renderShowCard(show: Show): string {
   const weekday = date ? date.toLocaleDateString(undefined, { weekday: 'short' }) : 'TBC';
   const dayNumber = date ? String(date.getDate()) : '–';
   const month = date ? date.toLocaleDateString(undefined, { month: 'short' }) : '';
-  const cueCount = show.cues.length;
+  const cueCount = showCueCount(show);
   return `<li class="show-card" data-status="${esc(show.status)}">
       <p class="show-card__date" aria-hidden="true">
         <span class="show-card__weekday">${esc(weekday)}</span>
@@ -1175,7 +1219,7 @@ function renderOverviewView(): string {
       : null);
   const cueTotal =
     stats.totalCues ??
-    (upcoming.length > 0 ? upcoming.reduce((sum, show) => sum + show.cues.length, 0) : null);
+    (upcoming.length > 0 ? upcoming.reduce((sum, show) => sum + showCueCount(show), 0) : null);
 
   const heroSection = `<section class="overview-section" aria-labelledby="next-show-heading">
       <h2 class="sr-only" id="next-show-heading">Next show</h2>
@@ -1319,14 +1363,14 @@ function renderCueSection(show: Show): string {
         ${renderEmptyPanel('No cues yet', 'Add the first cue so the crew knows how the show starts.')}
       </section>`;
   }
-  const settled = countCues(show, ['done', 'skipped']);
+  const settled = showSettledCount(show);
   const runtime = showRuntime(show);
   const rows = show.cues.map((cue, index) => renderCueRow(cue, index, show)).join('');
   return `<section class="cue-section" aria-labelledby="cue-heading">
       ${renderSectionHead(
         'Cues',
         'cue-heading',
-        `<p class="section-hint">${settled} of ${show.cues.length} settled · ${esc(formatDuration(runtime))}</p>`,
+        `<p class="section-hint">${settled} of ${showCueCount(show)} settled · ${esc(formatDuration(runtime))}</p>`,
       )}
       <div class="table-wrap">
         <table class="cue-table">
@@ -1380,7 +1424,7 @@ function renderCueForm(show: Show): string {
   ).join('');
   const statusOptions = CUE_STATUSES.map(
     (status) =>
-      `<option value="${status}"${status === 'pending' ? ' selected' : ''}>${esc(CUE_STATUS_LABELS[status])}</option>`,
+      `<option value="${status}"${status === 'queued' ? ' selected' : ''}>${esc(CUE_STATUS_LABELS[status])}</option>`,
   ).join('');
   return `<section class="cue-form-section" aria-labelledby="add-cue-heading">
       ${renderSectionHead('Add cue', 'add-cue-heading')}
@@ -1449,7 +1493,7 @@ function renderDetailView(): string {
   }
   const readiness = showReadiness(show);
   const runtime = showRuntime(show);
-  const settled = countCues(show, ['done', 'skipped']);
+  const settled = showSettledCount(show);
   const doorLine = show.doorsTime ? formatClock(show.doorsTime) : 'To be confirmed';
   return `${back}
     <header class="detail-header">
@@ -1467,7 +1511,7 @@ function renderDetailView(): string {
       <div class="detail-header__progress">
         <p class="detail-header__progress-label">Readiness <strong>${readiness}%</strong></p>
         ${meter(readiness, `Readiness ${readiness}%`)}
-        <p class="detail-header__progress-meta">${settled} of ${show.cues.length} ${pluralize(show.cues.length, 'cue', 'cues')} settled · ${esc(formatDuration(runtime))} runtime</p>
+        <p class="detail-header__progress-meta">${settled} of ${showCueCount(show)} ${pluralize(showCueCount(show), 'cue', 'cues')} settled · ${esc(formatDuration(runtime))} runtime</p>
       </div>
     </header>
     <div class="detail-layout">
@@ -1579,7 +1623,7 @@ function renderCreateShowModal(): string {
 function renderDeleteShowModal(): string {
   const show = state.detail && state.detail.id === state.route.showId ? state.detail : null;
   const title = show ? show.title : 'this show';
-  const cueCount = show ? show.cues.length : 0;
+  const cueCount = show ? showCueCount(show) : 0;
   return `<div class="modal-backdrop" data-action="close-modal" data-modal="delete-show">
       <div class="modal modal--danger" role="dialog" aria-modal="true" aria-labelledby="delete-show-heading">
         <header class="modal__header">
@@ -1944,10 +1988,10 @@ async function submitAddCue(form: HTMLFormElement, values: Record<string, string
   try {
     await api.createCue(showId, {
       title,
-      kind: isCueKind(values.kind) ? values.kind : 'other',
+      kind: isCueKind(values.kind) ? values.kind : 'music',
       owner: (values.owner ?? '').trim(),
       durationMinutes: Math.max(1, Math.round(Number(values.durationMinutes))),
-      status: isCueStatus(values.status) ? values.status : 'pending',
+      status: isCueStatus(values.status) ? values.status : 'queued',
       notes: '',
     });
     form.reset();
