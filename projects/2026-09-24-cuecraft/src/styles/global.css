@@ -333,7 +333,8 @@ samp {
 [data-tone='accent'],
 [data-tone='coral'],
 [data-status='live'],
-[data-status='active'] {
+[data-status='active'],
+[data-status='in-progress'] {
   --tone-soft: var(--coral-100);
   --tone-ink: var(--accent-ink);
   --tone-line: var(--coral-200);
@@ -355,7 +356,8 @@ samp {
 [data-tone='draft'],
 [data-status='draft'],
 [data-status='pending'],
-[data-status='planned'] {
+[data-status='planned'],
+[data-status='queued'] {
   --tone-soft: var(--surface-3);
   --tone-ink: #4c5a72;
   --tone-line: var(--line-strong);
@@ -1554,7 +1556,7 @@ samp {
 
 .chip--live::before,
 .chip--active::before,
-.chip--cue-active::before {
+.chip--cue-in-progress::before {
   animation: cue-pulse 1.8s var(--ease-in-out) infinite;
   box-shadow: 0 0 0 3px rgba(249, 99, 61, 0.22);
 }
@@ -1567,7 +1569,7 @@ samp {
 }
 
 .chip--draft,
-.chip--cue-pending,
+.chip--cue-queued,
 .chip--kind-transition,
 .chip--kind-other {
   --tone-soft: var(--surface-3);
@@ -1577,8 +1579,7 @@ samp {
 }
 
 .chip--ready,
-.chip--cue-ready,
-.chip--kind-talk {
+.chip--kind-spoken {
   --tone-soft: var(--mint-100);
   --tone-ink: var(--secondary-ink);
   --tone-line: var(--mint-200);
@@ -1586,7 +1587,7 @@ samp {
 }
 
 .chip--live,
-.chip--cue-active,
+.chip--cue-in-progress,
 .chip--kind-music {
   --tone-soft: var(--coral-100);
   --tone-ink: var(--accent-ink);
@@ -1595,8 +1596,7 @@ samp {
 }
 
 .chip--archived,
-.chip--cue-done,
-.chip--cue-skipped {
+.chip--cue-complete {
   --tone-soft: var(--surface-2);
   --tone-ink: var(--text-faint);
   --tone-line: var(--line);
@@ -2088,13 +2088,20 @@ progress::-moz-progress-bar {
   background-color: var(--surface-2);
 }
 
-.cue-row[data-status='active'] td:first-child {
+.cue-row[data-status='in-progress'] {
+  background-color: rgba(255, 229, 219, 0.45);
+}
+
+.cue-row[data-status='in-progress'] td:first-child {
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
-.cue-row[data-status='done'] .cue-row__title,
-.cue-row[data-status='skipped'] .cue-row__title {
+.cue-row[data-status='complete'] .cue-row__title {
   color: var(--text-muted);
+}
+
+.cue-row[data-status='complete'] .cue-row__notes {
+  color: var(--text-faint);
 }
 
 .cue-table__index,
