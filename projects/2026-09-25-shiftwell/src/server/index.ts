@@ -1,6 +1,5 @@
 import { existsSync, statSync } from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
 import { createStore, StoreError, type ShiftwellStore } from "./store.js";
@@ -267,11 +266,9 @@ function isDirectRun(): boolean {
   if (!entry) {
     return false;
   }
-  try {
-    return import.meta.url === pathToFileURL(path.resolve(entry)).href;
-  } catch {
-    return false;
-  }
+  // This package builds to CommonJS, so `import.meta.url` is unavailable and
+  // `__filename` is the equivalent of the current module's file URL.
+  return path.resolve(entry) === __filename;
 }
 
 if (isDirectRun()) {
