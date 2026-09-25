@@ -52,7 +52,10 @@ const STATUS_LABELS: Record<ShiftStatus, string> = {
 
 const STATUS_FILTERS: ReadonlyArray<{ value: StatusFilter; label: string }> = [
   { value: "all", label: "All shifts" },
-  ...SHIFT_STATUSES.map((status) => ({ value: status as StatusFilter, label: STATUS_LABELS[status] })),
+  ...SHIFT_STATUSES.map((status) => ({
+    value: status as StatusFilter,
+    label: STATUS_LABELS[status],
+  })),
 ];
 
 const NEXT_STATUS: Partial<Record<ShiftStatus, ShiftStatus>> = {
@@ -68,7 +71,20 @@ const ADVANCE_LABEL: Record<ShiftStatus, string> = {
   complete: "Completed",
 };
 
-const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTH_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 const WEEKDAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -100,7 +116,8 @@ function asString(value: unknown, fallback = ""): string {
 
 function asNumber(value: unknown, fallback = 0): number {
   if (typeof value === "number" && Number.isFinite(value)) return value;
-  if (typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value))) return Number(value);
+  if (typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value)))
+    return Number(value);
   return fallback;
 }
 
@@ -138,7 +155,12 @@ function parseDateParts(value: string): DateParts | null {
   if (!Number.isFinite(year) || !Number.isFinite(month) || !Number.isFinite(day)) return null;
   if (month < 1 || month > 12 || day < 1 || day > 31) return null;
   const probe = new Date(Date.UTC(year, month - 1, day));
-  if (probe.getUTCFullYear() !== year || probe.getUTCMonth() !== month - 1 || probe.getUTCDate() !== day) return null;
+  if (
+    probe.getUTCFullYear() !== year ||
+    probe.getUTCMonth() !== month - 1 ||
+    probe.getUTCDate() !== day
+  )
+    return null;
   return { year, month, day };
 }
 
@@ -162,7 +184,8 @@ function parseClock(value: string): { hours: number; minutes: number } | null {
   if (!match) return null;
   const hours = Number(match[1] ?? "");
   const minutes = Number(match[2] ?? "");
-  if (!Number.isFinite(hours) || !Number.isFinite(minutes) || hours > 23 || minutes > 59) return null;
+  if (!Number.isFinite(hours) || !Number.isFinite(minutes) || hours > 23 || minutes > 59)
+    return null;
   return { hours, minutes };
 }
 
@@ -198,13 +221,22 @@ function currentDateContext(): { label: string; greeting: string; iso: string } 
   const weekday = WEEKDAY_NAMES[now.getUTCDay()] ?? "";
   const month = MONTH_NAMES[now.getUTCMonth()] ?? "";
   const hour = now.getHours();
-  const greeting = hour < 12 ? "Good morning, coordinator" : hour < 18 ? "Good afternoon, coordinator" : "Good evening, coordinator";
+  const greeting =
+    hour < 12
+      ? "Good morning, coordinator"
+      : hour < 18
+        ? "Good afternoon, coordinator"
+        : "Good evening, coordinator";
   return { label: `${weekday}, ${month} ${now.getUTCDate()}`, greeting, iso };
 }
 
 function asStatus(value: unknown): ShiftStatus {
-  const raw = asString(value).trim().toLowerCase().replace(/[\s_]+/g, "-");
-  if (raw === "open" || raw === "covered" || raw === "in-progress" || raw === "complete") return raw;
+  const raw = asString(value)
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_]+/g, "-");
+  if (raw === "open" || raw === "covered" || raw === "in-progress" || raw === "complete")
+    return raw;
   if (raw === "completed" || raw === "done" || raw === "finished") return "complete";
   if (raw === "full" || raw === "filled" || raw === "assigned") return "covered";
   if (raw === "active" || raw === "running" || raw === "started") return "in-progress";
@@ -234,7 +266,10 @@ function normalizeAssignments(record: Record<string, unknown>): ShiftAssignment[
   const seen = new Set<string>();
   const assignments: ShiftAssignment[] = [];
   for (const entry of raw) {
-    const assignment = typeof entry === "string" ? normalizeAssignment({ volunteerId: entry }) : normalizeAssignment(entry);
+    const assignment =
+      typeof entry === "string"
+        ? normalizeAssignment({ volunteerId: entry })
+        : normalizeAssignment(entry);
     if (!assignment || seen.has(assignment.volunteerId)) continue;
     seen.add(assignment.volunteerId);
     assignments.push(assignment);
@@ -250,9 +285,15 @@ function normalizeShift(value: unknown): Shift {
   const endTime = asString(record.endTime ?? record.end ?? record.to).trim();
   const location = asString(record.location ?? record.place ?? record.venue).trim();
   const notes = asString(record.notes ?? record.note ?? record.description).trim();
-  const needed = Math.max(1, Math.round(asNumber(record.needed ?? record.slots ?? record.required, 1)));
+  const needed = Math.max(
+    1,
+    Math.round(asNumber(record.needed ?? record.slots ?? record.required, 1)),
+  );
   const assignments = normalizeAssignments(record);
-  const explicitCount = record.assignedCount ?? record.filled ?? (typeof record.assigned === "number" ? record.assigned : undefined);
+  const explicitCount =
+    record.assignedCount ??
+    record.filled ??
+    (typeof record.assigned === "number" ? record.assigned : undefined);
   const assignedCount = Math.max(assignments.length, clampCount(explicitCount));
   const status = asStatus(record.status ?? (assignedCount >= needed ? "covered" : "open"));
   const id =
@@ -284,16 +325,32 @@ function normalizeShiftList(value: unknown): Shift[] {
 function normalizeSummary(value: unknown, fallback: Summary | null): Summary {
   const record = asRecord(value);
   if (Object.keys(record).length === 0) {
-    return fallback ?? { upcomingShifts: 0, openShifts: 0, volunteers: 0, coveragePercent: 0, nextShift: null };
+    return (
+      fallback ?? {
+        upcomingShifts: 0,
+        openShifts: 0,
+        volunteers: 0,
+        coveragePercent: 0,
+        nextShift: null,
+      }
+    );
   }
   const hasNextShiftKey = "nextShift" in record || "next" in record;
   const nextShiftValue = record.nextShift ?? record.next;
-  const nextShift = nextShiftValue ? normalizeShift(nextShiftValue) : hasNextShiftKey ? null : fallback?.nextShift ?? null;
+  const nextShift = nextShiftValue
+    ? normalizeShift(nextShiftValue)
+    : hasNextShiftKey
+      ? null
+      : (fallback?.nextShift ?? null);
   return {
-    upcomingShifts: clampCount(record.upcomingShifts ?? record.upcoming ?? fallback?.upcomingShifts),
+    upcomingShifts: clampCount(
+      record.upcomingShifts ?? record.upcoming ?? fallback?.upcomingShifts,
+    ),
     openShifts: clampCount(record.openShifts ?? record.open ?? fallback?.openShifts),
     volunteers: clampCount(record.volunteers ?? record.volunteerCount ?? fallback?.volunteers),
-    coveragePercent: clampPercent(record.coveragePercent ?? record.coverage ?? fallback?.coveragePercent),
+    coveragePercent: clampPercent(
+      record.coveragePercent ?? record.coverage ?? fallback?.coveragePercent,
+    ),
     nextShift,
   };
 }
@@ -308,7 +365,10 @@ function normalizeVolunteers(value: unknown): Volunteer[] {
     const role = asString(record.role ?? record.title ?? record.skill).trim();
     const phone = asString(record.phone).trim();
     const notes = asString(record.notes).trim();
-    const completed = record.shiftsCompleted ?? record.completedShifts ?? (typeof record.shifts === "number" ? record.shifts : undefined);
+    const completed =
+      record.shiftsCompleted ??
+      record.completedShifts ??
+      (typeof record.shifts === "number" ? record.shifts : undefined);
     return {
       id,
       name: name || email || `Volunteer ${index + 1}`,
@@ -325,10 +385,18 @@ function activityMessage(kind: string, volunteerName: string, shiftTitle: string
   const who = volunteerName || "A volunteer";
   const shift = shiftTitle || "a shift";
   const normalized = kind.toLowerCase();
-  if (normalized.includes("assign") || normalized.includes("signup")) return `${who} joined ${shift}`;
-  if (normalized.includes("remove") || normalized.includes("cancel")) return `${who} was removed from ${shift}`;
-  if (normalized.includes("status") || normalized.includes("complete") || normalized.includes("progress")) return `${shift} moved ${kind ? kind.replace(/[-_]+/g, " ") : "forward"}`;
-  if (normalized.includes("shift") || normalized.includes("create")) return `${shift} was added to the board`;
+  if (normalized.includes("assign") || normalized.includes("signup"))
+    return `${who} joined ${shift}`;
+  if (normalized.includes("remove") || normalized.includes("cancel"))
+    return `${who} was removed from ${shift}`;
+  if (
+    normalized.includes("status") ||
+    normalized.includes("complete") ||
+    normalized.includes("progress")
+  )
+    return `${shift} moved ${kind ? kind.replace(/[-_]+/g, " ") : "forward"}`;
+  if (normalized.includes("shift") || normalized.includes("create"))
+    return `${shift} was added to the board`;
   return "The rota was updated";
 }
 
@@ -339,7 +407,9 @@ function normalizeActivity(value: unknown): ActivityEntry[] {
     const kind = asString(record.kind ?? record.type ?? record.action).trim();
     const volunteerName = asString(record.volunteerName ?? record.volunteer).trim();
     const shiftTitle = asString(record.shiftTitle ?? record.shift ?? record.title).trim();
-    const message = asString(record.message ?? record.text ?? record.description ?? record.summary).trim();
+    const message = asString(
+      record.message ?? record.text ?? record.description ?? record.summary,
+    ).trim();
     const at = asString(record.at ?? record.createdAt ?? record.timestamp ?? record.time).trim();
     const shiftId = asString(record.shiftId).trim();
     return {
@@ -387,14 +457,19 @@ async function requestJson<T>(path: string, init: RequestInit = {}): Promise<T> 
     response = await fetch(path, { ...init, headers });
   } catch (error) {
     if (isAbortError(error)) throw error;
-    throw new ApiRequestError("Could not reach the Shiftwell API. Check your connection and try again.", 0);
+    throw new ApiRequestError(
+      "Could not reach the Shiftwell API. Check your connection and try again.",
+      0,
+    );
   }
   if (!response.ok) {
     const payload = await readJsonSafe(response);
     const record = asRecord(payload);
     const detail = record.error ?? record.message ?? record.detail;
     throw new ApiRequestError(
-      typeof detail === "string" && detail.trim() ? detail : `The server responded with ${response.status}. Please try again.`,
+      typeof detail === "string" && detail.trim()
+        ? detail
+        : `The server responded with ${response.status}. Please try again.`,
       response.status,
     );
   }
@@ -405,15 +480,23 @@ async function requestJson<T>(path: string, init: RequestInit = {}): Promise<T> 
 function getFocusable(root: HTMLElement | null): HTMLElement[] {
   if (!root) return [];
   return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-    (element) => !element.hasAttribute("disabled") && element.getAttribute("aria-hidden") !== "true",
+    (element) =>
+      !element.hasAttribute("disabled") && element.getAttribute("aria-hidden") !== "true",
   );
 }
 
 function prefersReducedMotion(): boolean {
-  return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 }
 
-function assignmentName(assignment: ShiftAssignment, index: ReadonlyMap<string, Volunteer>): string {
+function assignmentName(
+  assignment: ShiftAssignment,
+  index: ReadonlyMap<string, Volunteer>,
+): string {
   const explicit = assignment.volunteerName?.trim();
   if (explicit) return explicit;
   return index.get(assignment.volunteerId)?.name ?? "Volunteer";
@@ -422,7 +505,7 @@ function assignmentName(assignment: ShiftAssignment, index: ReadonlyMap<string, 
 function initialsFor(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   const first = parts[0] ?? "";
-  const last = parts.length > 1 ? parts[parts.length - 1] ?? "" : "";
+  const last = parts.length > 1 ? (parts[parts.length - 1] ?? "") : "";
   if (!first) return "?";
   if (!last) return first.slice(0, 2).toUpperCase();
   return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
@@ -639,8 +722,16 @@ function BrandMark({ className }: { className?: string }) {
         </linearGradient>
       </defs>
       <rect x="1" y="1" width="30" height="30" rx="10" fill={`url(#${gradientId})`} />
-      <path d="M16 8.25c2 2.2 3.1 4.55 3.1 7.75S18 21.55 16 23.75c-2-2.2-3.1-4.55-3.1-7.75S14 10.45 16 8.25Z" fill="#ffffff" opacity="0.93" />
-      <path d="M8.25 16c2.2-2 4.55-3.1 7.75-3.1S21.55 14 23.75 16c-2.2 2-4.55 3.1-7.75 3.1S10.45 18 8.25 16Z" fill="#ffffff" opacity="0.6" />
+      <path
+        d="M16 8.25c2 2.2 3.1 4.55 3.1 7.75S18 21.55 16 23.75c-2-2.2-3.1-4.55-3.1-7.75S14 10.45 16 8.25Z"
+        fill="#ffffff"
+        opacity="0.93"
+      />
+      <path
+        d="M8.25 16c2.2-2 4.55-3.1 7.75-3.1S21.55 14 23.75 16c-2.2 2-4.55 3.1-7.75 3.1S10.45 18 8.25 16Z"
+        fill="#ffffff"
+        opacity="0.6"
+      />
     </svg>
   );
 }
@@ -676,16 +767,41 @@ function StatusBadge({ status }: { status: ShiftStatus }) {
   );
 }
 
-function ProgressBar({ value, label, tone = "plum" }: { value: number; label: string; tone?: "plum" | "mint" | "amber" }) {
+function ProgressBar({
+  value,
+  label,
+  tone = "plum",
+}: {
+  value: number;
+  label: string;
+  tone?: "plum" | "mint" | "amber";
+}) {
   const clamped = Math.min(100, Math.max(0, value));
   return (
-    <div className={`progress progress-${tone}`} role="progressbar" aria-label={label} aria-valuenow={clamped} aria-valuemin={0} aria-valuemax={100}>
+    <div
+      className={`progress progress-${tone}`}
+      role="progressbar"
+      aria-label={label}
+      aria-valuenow={clamped}
+      aria-valuemin={0}
+      aria-valuemax={100}
+    >
       <span className="progress-fill" style={{ width: `${clamped}%` }} />
     </div>
   );
 }
 
-function CoverageRing({ percent, label, loading = false, size = 128 }: { percent: number; label: string; loading?: boolean; size?: number }) {
+function CoverageRing({
+  percent,
+  label,
+  loading = false,
+  size = 128,
+}: {
+  percent: number;
+  label: string;
+  loading?: boolean;
+  size?: number;
+}) {
   const gradientId = useId();
   const stroke = Math.round(size / 11);
   const radius = (size - stroke) / 2;
@@ -695,14 +811,27 @@ function CoverageRing({ percent, label, loading = false, size = 128 }: { percent
   const center = size / 2;
   return (
     <div className="ring" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${label}: ${clamped} percent`}>
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        role="img"
+        aria-label={`${label}: ${clamped} percent`}
+      >
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="var(--plum-500)" />
             <stop offset="100%" stopColor="var(--navy-500)" />
           </linearGradient>
         </defs>
-        <circle cx={center} cy={center} r={radius} fill="none" stroke="var(--ring-track)" strokeWidth={stroke} />
+        <circle
+          cx={center}
+          cy={center}
+          r={radius}
+          fill="none"
+          stroke="var(--ring-track)"
+          strokeWidth={stroke}
+        />
         <circle
           cx={center}
           cy={center}
@@ -724,7 +853,21 @@ function CoverageRing({ percent, label, loading = false, size = 128 }: { percent
   );
 }
 
-function MetricCard({ icon, label, value, note, tone, loading }: { icon: ReactNode; label: string; value: string; note: string; tone: "plum" | "mint" | "amber" | "navy"; loading: boolean }) {
+function MetricCard({
+  icon,
+  label,
+  value,
+  note,
+  tone,
+  loading,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: string;
+  note: string;
+  tone: "plum" | "mint" | "amber" | "navy";
+  loading: boolean;
+}) {
   return (
     <article className={`metric metric-${tone}`}>
       <span className="metric-icon" aria-hidden="true">
@@ -732,14 +875,26 @@ function MetricCard({ icon, label, value, note, tone, loading }: { icon: ReactNo
       </span>
       <div className="metric-body">
         <p className="metric-label">{label}</p>
-        {loading ? <span className="skeleton skeleton-value" /> : <p className="metric-value">{value}</p>}
+        {loading ? (
+          <span className="skeleton skeleton-value" />
+        ) : (
+          <p className="metric-value">{value}</p>
+        )}
         <p className="metric-note">{note}</p>
       </div>
     </article>
   );
 }
 
-function ErrorNotice({ message, onRetry, compact = false }: { message: string; onRetry?: () => void; compact?: boolean }) {
+function ErrorNotice({
+  message,
+  onRetry,
+  compact = false,
+}: {
+  message: string;
+  onRetry?: () => void;
+  compact?: boolean;
+}) {
   return (
     <div className={`notice notice-error${compact ? " notice-compact" : ""}`} role="alert">
       <IconAlert className="notice-icon" />
@@ -811,7 +966,8 @@ function Modal({
   }, [initialFocus]);
 
   useEffect(() => {
-    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const panel = panelRef.current;
     const preferred = focusRef.current?.current;
     if (preferred && preferred.isConnected) preferred.focus();
@@ -848,12 +1004,16 @@ function Modal({
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousOverflow;
-      if (previouslyFocused && previouslyFocused.isConnected && previouslyFocused !== document.body) previouslyFocused.focus();
+      if (previouslyFocused && previouslyFocused.isConnected && previouslyFocused !== document.body)
+        previouslyFocused.focus();
     };
   }, []);
 
   return (
-    <div className="modal-backdrop" onMouseDown={(event) => (event.target === event.currentTarget ? onClose() : undefined)}>
+    <div
+      className="modal-backdrop"
+      onMouseDown={(event) => (event.target === event.currentTarget ? onClose() : undefined)}
+    >
       <div
         className={`modal-panel modal-${size}`}
         role="dialog"
@@ -885,16 +1045,31 @@ function Modal({
   );
 }
 
-function ToastViewport({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id: number) => void }) {
+function ToastViewport({
+  toasts,
+  onDismiss,
+}: {
+  toasts: Toast[];
+  onDismiss: (id: number) => void;
+}) {
   return (
     <div className="toast-viewport" role="region" aria-label="Notifications" aria-live="polite">
       {toasts.map((toast) => (
-        <div className={`toast toast-${toast.tone}`} key={toast.id} role={toast.tone === "error" ? "alert" : "status"}>
+        <div
+          className={`toast toast-${toast.tone}`}
+          key={toast.id}
+          role={toast.tone === "error" ? "alert" : "status"}
+        >
           <span className="toast-symbol" aria-hidden="true">
             {toast.tone === "error" ? "!" : toast.tone === "success" ? "✓" : "i"}
           </span>
           <p className="toast-message">{toast.message}</p>
-          <button type="button" className="toast-close" onClick={() => onDismiss(toast.id)} aria-label="Dismiss notification">
+          <button
+            type="button"
+            className="toast-close"
+            onClick={() => onDismiss(toast.id)}
+            aria-label="Dismiss notification"
+          >
             <IconClose className="icon" />
           </button>
         </div>
@@ -927,16 +1102,30 @@ function Sidebar({
   onReviewOpen: () => void;
 }) {
   return (
-    <aside id="primary-nav" className={`sidebar${navOpen ? " is-open" : ""}`} aria-label="Shiftwell navigation">
+    <aside
+      id="primary-nav"
+      className={`sidebar${navOpen ? " is-open" : ""}`}
+      aria-label="Shiftwell navigation"
+    >
       <div className="sidebar-top">
-        <button type="button" className="brand" onClick={() => onNavigate("dashboard")} aria-label="Shiftwell — jump to dashboard">
+        <button
+          type="button"
+          className="brand"
+          onClick={() => onNavigate("dashboard")}
+          aria-label="Shiftwell — jump to dashboard"
+        >
           <BrandMark className="brand-mark" />
           <span className="brand-copy">
             <span className="brand-name">Shiftwell</span>
             <span className="brand-tag">Volunteer rota</span>
           </span>
         </button>
-        <button type="button" className="icon-btn sidebar-close" onClick={onClose} aria-label="Close navigation">
+        <button
+          type="button"
+          className="icon-btn sidebar-close"
+          onClick={onClose}
+          aria-label="Close navigation"
+        >
           <IconClose className="icon" />
         </button>
       </div>
@@ -945,10 +1134,16 @@ function Sidebar({
         <ul className="side-nav-list">
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
-            const count = item.id === "shifts" ? shiftCount : item.id === "volunteers" ? volunteerCount : null;
+            const count =
+              item.id === "shifts" ? shiftCount : item.id === "volunteers" ? volunteerCount : null;
             return (
               <li key={item.id}>
-                <button type="button" className={`nav-item${isActive ? " is-active" : ""}`} onClick={() => onNavigate(item.id)} aria-current={isActive ? "true" : undefined}>
+                <button
+                  type="button"
+                  className={`nav-item${isActive ? " is-active" : ""}`}
+                  onClick={() => onNavigate(item.id)}
+                  aria-current={isActive ? "true" : undefined}
+                >
                   {item.icon}
                   <span className="nav-label">{item.label}</span>
                   {count !== null ? <span className="nav-count">{count}</span> : null}
@@ -964,7 +1159,9 @@ function Sidebar({
           <h2 className="side-card-title" id="side-coverage-title">
             Coverage this week
           </h2>
-          <span className="side-card-value">{summaryLoading && !summary ? "—" : `${coverage}%`}</span>
+          <span className="side-card-value">
+            {summaryLoading && !summary ? "—" : `${coverage}%`}
+          </span>
         </div>
         <ProgressBar value={coverage} label="Coverage this week" tone="mint" />
         <p className="side-card-note">
@@ -1060,7 +1257,9 @@ function ShiftBoard({
           {shifts.map((shift) => {
             const dateLabel = formatShiftDate(shift.date);
             const spotsLeft = Math.max(0, shift.needed - shift.assignedCount);
-            const names = shift.assignments.map((assignment) => assignmentName(assignment, volunteerIndex));
+            const names = shift.assignments.map((assignment) =>
+              assignmentName(assignment, volunteerIndex),
+            );
             const busy = statusBusyId === shift.id;
             const isComplete = shift.status === "complete";
             return (
@@ -1081,7 +1280,12 @@ function ShiftBoard({
                 </div>
 
                 <div className="shift-main">
-                  <button type="button" className="shift-title" onClick={() => onOpenDetail(shift)} aria-label={`Open details for ${shift.title}`}>
+                  <button
+                    type="button"
+                    className="shift-title"
+                    onClick={() => onOpenDetail(shift)}
+                    aria-label={`Open details for ${shift.title}`}
+                  >
                     {shift.title}
                   </button>
                   <p className="shift-meta">
@@ -1097,7 +1301,9 @@ function ShiftBoard({
                   <div className="shift-badges">
                     <StatusBadge status={shift.status} />
                     <span className={`shift-spots${spotsLeft === 0 ? " is-full" : ""}`}>
-                      {spotsLeft === 0 ? "Fully covered" : `${plural(spotsLeft, "spot", "spots")} open`}
+                      {spotsLeft === 0
+                        ? "Fully covered"
+                        : `${plural(spotsLeft, "spot", "spots")} open`}
                     </span>
                     <span className="shift-team">
                       <AvatarStack names={names} emptyLabel="Unstaffed" />
@@ -1114,7 +1320,11 @@ function ShiftBoard({
                     className="btn btn-sm btn-ghost"
                     onClick={() => onAssign(shift)}
                     disabled={spotsLeft === 0}
-                    title={spotsLeft === 0 ? "This shift already has all the volunteers it needs" : undefined}
+                    title={
+                      spotsLeft === 0
+                        ? "This shift already has all the volunteers it needs"
+                        : undefined
+                    }
                   >
                     {spotsLeft === 0 ? "Covered" : "Assign"}
                   </button>
@@ -1126,9 +1336,19 @@ function ShiftBoard({
                     aria-label={`${ADVANCE_LABEL[shift.status]}: ${shift.title}`}
                     title={ADVANCE_LABEL[shift.status]}
                   >
-                    {busy ? <span className="btn-spinner" aria-hidden="true" /> : isComplete ? <IconCheck className="icon" /> : <IconArrowRight className="icon" />}
+                    {busy ? (
+                      <span className="btn-spinner" aria-hidden="true" />
+                    ) : isComplete ? (
+                      <IconCheck className="icon" />
+                    ) : (
+                      <IconArrowRight className="icon" />
+                    )}
                   </button>
-                  <button type="button" className="btn btn-sm btn-quiet" onClick={() => onOpenDetail(shift)}>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-quiet"
+                    onClick={() => onOpenDetail(shift)}
+                  >
                     Details
                   </button>
                 </div>
@@ -1148,7 +1368,9 @@ function ShiftBoard({
             Shift board
           </h2>
           <p className="section-sub">
-            {loading && shifts.length === 0 ? "Loading shifts…" : `${plural(shifts.length, "shift", "shifts")} in this view`}
+            {loading && shifts.length === 0
+              ? "Loading shifts…"
+              : `${plural(shifts.length, "shift", "shifts")} in this view`}
             {hasFilters ? " · filtered" : ""}
           </p>
         </div>
@@ -1168,12 +1390,22 @@ function ShiftBoard({
               autoComplete="off"
             />
             {searchInput ? (
-              <button type="button" className="search-clear" onClick={() => onSearchChange("")} aria-label="Clear search">
+              <button
+                type="button"
+                className="search-clear"
+                onClick={() => onSearchChange("")}
+                aria-label="Clear search"
+              >
                 <IconClose className="icon" />
               </button>
             ) : null}
           </div>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={onRetry} aria-label="Refresh the shift board">
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={onRetry}
+            aria-label="Refresh the shift board"
+          >
             <IconRefresh className="icon" />
             <span className="btn-label">Refresh</span>
           </button>
@@ -1194,7 +1426,9 @@ function ShiftBoard({
         ))}
       </div>
 
-      {error && shifts.length > 0 ? <ErrorNotice message={error} onRetry={onRetry} compact /> : null}
+      {error && shifts.length > 0 ? (
+        <ErrorNotice message={error} onRetry={onRetry} compact />
+      ) : null}
       {body}
     </section>
   );
@@ -1219,8 +1453,12 @@ function NextShiftPanel({
 }) {
   const dateLabel = shift ? formatShiftDate(shift.date) : null;
   const spotsLeft = shift ? Math.max(0, shift.needed - shift.assignedCount) : 0;
-  const coverage = shift ? Math.min(100, Math.round((shift.assignedCount / Math.max(1, shift.needed)) * 100)) : 0;
-  const names = shift ? shift.assignments.map((assignment) => assignmentName(assignment, volunteerIndex)) : [];
+  const coverage = shift
+    ? Math.min(100, Math.round((shift.assignedCount / Math.max(1, shift.needed)) * 100))
+    : 0;
+  const names = shift
+    ? shift.assignments.map((assignment) => assignmentName(assignment, volunteerIndex))
+    : [];
 
   return (
     <section className="card side-panel-card" id="next-shift" aria-labelledby="next-shift-title">
@@ -1238,7 +1476,9 @@ function NextShiftPanel({
           <span className="skeleton skeleton-block" />
         </div>
       ) : !shift ? (
-        <p className="side-panel-empty">Nothing scheduled yet. The next shift you add will appear here with its coverage.</p>
+        <p className="side-panel-empty">
+          Nothing scheduled yet. The next shift you add will appear here with its coverage.
+        </p>
       ) : (
         <>
           <div className="next-shift-hero">
@@ -1267,15 +1507,26 @@ function NextShiftPanel({
                 {shift.assignedCount}/{shift.needed}
               </span>
             </div>
-            <ProgressBar value={coverage} label={`Coverage for ${shift.title}`} tone={spotsLeft === 0 ? "mint" : "amber"} />
+            <ProgressBar
+              value={coverage}
+              label={`Coverage for ${shift.title}`}
+              tone={spotsLeft === 0 ? "mint" : "amber"}
+            />
             <div className="next-shift-team">
               <AvatarStack names={names} emptyLabel="No one assigned yet" />
-              <span className="next-shift-spots">{spotsLeft === 0 ? "Fully covered" : `${plural(spotsLeft, "spot", "spots")} open`}</span>
+              <span className="next-shift-spots">
+                {spotsLeft === 0 ? "Fully covered" : `${plural(spotsLeft, "spot", "spots")} open`}
+              </span>
             </div>
           </div>
 
           <div className="next-shift-actions">
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => onAssign(shift)} disabled={spotsLeft === 0}>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => onAssign(shift)}
+              disabled={spotsLeft === 0}
+            >
               Assign volunteer
             </button>
             <button
@@ -1287,7 +1538,11 @@ function NextShiftPanel({
             >
               {statusBusyId === shift.id ? "Saving…" : ADVANCE_LABEL[shift.status]}
             </button>
-            <button type="button" className="btn btn-quiet btn-sm" onClick={() => onOpenDetail(shift)}>
+            <button
+              type="button"
+              className="btn btn-quiet btn-sm"
+              onClick={() => onOpenDetail(shift)}
+            >
               Details
             </button>
           </div>
@@ -1297,7 +1552,17 @@ function NextShiftPanel({
   );
 }
 
-function ActivityPanel({ entries, loading, error, onRetry }: { entries: ActivityEntry[] | null; loading: boolean; error: string | null; onRetry: () => void }) {
+function ActivityPanel({
+  entries,
+  loading,
+  error,
+  onRetry,
+}: {
+  entries: ActivityEntry[] | null;
+  loading: boolean;
+  error: string | null;
+  onRetry: () => void;
+}) {
   let body: ReactNode;
   if (error && (!entries || entries.length === 0)) {
     body = <ErrorNotice message={error} onRetry={onRetry} compact />;
@@ -1313,7 +1578,11 @@ function ActivityPanel({ entries, loading, error, onRetry }: { entries: Activity
       </ul>
     );
   } else if (!entries || entries.length === 0) {
-    body = <p className="side-panel-empty">No handoffs logged yet. Assignments and status changes show up here.</p>;
+    body = (
+      <p className="side-panel-empty">
+        No handoffs logged yet. Assignments and status changes show up here.
+      </p>
+    );
   } else {
     body = (
       <ul className="activity-list">
@@ -1322,12 +1591,21 @@ function ActivityPanel({ entries, loading, error, onRetry }: { entries: Activity
           const stamp = formatTimestamp(entry.at);
           return (
             <li className="activity-item" key={entry.id}>
-              <span className={`activity-dot${kind.includes("assign") ? " activity-dot-plum" : kind.includes("status") || kind.includes("complete") ? " activity-dot-mint" : ""}`} aria-hidden="true">
-                {kind.includes("assign") ? <IconUser className="activity-glyph" /> : <IconCheck className="activity-glyph" />}
+              <span
+                className={`activity-dot${kind.includes("assign") ? " activity-dot-plum" : kind.includes("status") || kind.includes("complete") ? " activity-dot-mint" : ""}`}
+                aria-hidden="true"
+              >
+                {kind.includes("assign") ? (
+                  <IconUser className="activity-glyph" />
+                ) : (
+                  <IconCheck className="activity-glyph" />
+                )}
               </span>
               <div className="activity-copy">
                 <p className="activity-message">{entry.message}</p>
-                {entry.shiftTitle && !entry.message.includes(entry.shiftTitle) ? <p className="activity-shift">{entry.shiftTitle}</p> : null}
+                {entry.shiftTitle && !entry.message.includes(entry.shiftTitle) ? (
+                  <p className="activity-shift">{entry.shiftTitle}</p>
+                ) : null}
                 {stamp ? (
                   <time className="activity-time" dateTime={entry.at}>
                     {stamp}
@@ -1342,17 +1620,29 @@ function ActivityPanel({ entries, loading, error, onRetry }: { entries: Activity
   }
 
   return (
-    <section className="card side-panel-card" id="activity" tabIndex={-1} aria-labelledby="activity-title">
+    <section
+      className="card side-panel-card"
+      id="activity"
+      tabIndex={-1}
+      aria-labelledby="activity-title"
+    >
       <header className="side-panel-head">
         <h2 className="section-title" id="activity-title">
           Activity
         </h2>
         {entries ? <span className="count-chip">{entries.length}</span> : null}
-        <button type="button" className="icon-btn icon-btn-sm side-panel-refresh" onClick={onRetry} aria-label="Refresh activity">
+        <button
+          type="button"
+          className="icon-btn icon-btn-sm side-panel-refresh"
+          onClick={onRetry}
+          aria-label="Refresh activity"
+        >
           <IconRefresh className="icon" />
         </button>
       </header>
-      {error && entries && entries.length > 0 ? <ErrorNotice message={error} onRetry={onRetry} compact /> : null}
+      {error && entries && entries.length > 0 ? (
+        <ErrorNotice message={error} onRetry={onRetry} compact />
+      ) : null}
       {body}
     </section>
   );
@@ -1387,7 +1677,12 @@ function VolunteersPanel({
       </ul>
     );
   } else if (!volunteers || volunteers.length === 0) {
-    body = <EmptyState title="No volunteers yet" body="Once volunteers join the workspace they appear here with their rota history." />;
+    body = (
+      <EmptyState
+        title="No volunteers yet"
+        body="Once volunteers join the workspace they appear here with their rota history."
+      />
+    );
   } else {
     body = (
       <ul className="volunteer-grid">
@@ -1399,12 +1694,20 @@ function VolunteersPanel({
                 <Avatar name={volunteer.name} />
                 <div className="volunteer-identity">
                   <h3 className="volunteer-name">{volunteer.name}</h3>
-                  <p className="volunteer-role">{volunteer.role || volunteer.email || "Volunteer"}</p>
+                  <p className="volunteer-role">
+                    {volunteer.role || volunteer.email || "Volunteer"}
+                  </p>
                 </div>
               </div>
               <div className="volunteer-tags">
-                {volunteer.shiftsCompleted !== undefined ? <span className="tag tag-navy">{plural(volunteer.shiftsCompleted, "shift done", "shifts done")}</span> : null}
-                {onBoard > 0 ? <span className="tag tag-mint">On {plural(onBoard, "shift", "shifts")} now</span> : null}
+                {volunteer.shiftsCompleted !== undefined ? (
+                  <span className="tag tag-navy">
+                    {plural(volunteer.shiftsCompleted, "shift done", "shifts done")}
+                  </span>
+                ) : null}
+                {onBoard > 0 ? (
+                  <span className="tag tag-mint">On {plural(onBoard, "shift", "shifts")} now</span>
+                ) : null}
                 {volunteer.phone ? <span className="tag">{volunteer.phone}</span> : null}
               </div>
               {volunteer.notes ? <p className="volunteer-notes">{volunteer.notes}</p> : null}
@@ -1416,15 +1719,26 @@ function VolunteersPanel({
   }
 
   return (
-    <section className="card section-card" id="volunteers" tabIndex={-1} aria-labelledby="volunteers-title">
+    <section
+      className="card section-card"
+      id="volunteers"
+      tabIndex={-1}
+      aria-labelledby="volunteers-title"
+    >
       <header className="section-head">
         <div>
           <h2 className="section-title" id="volunteers-title">
             Volunteers
           </h2>
-          <p className="section-sub">{volunteers ? plural(volunteers.length, "person", "people") + " in the workspace" : "Loading the roster…"}</p>
+          <p className="section-sub">
+            {volunteers
+              ? plural(volunteers.length, "person", "people") + " in the workspace"
+              : "Loading the roster…"}
+          </p>
         </div>
-        {error && volunteers && volunteers.length > 0 ? <ErrorNotice message={error} onRetry={onRetry} compact /> : null}
+        {error && volunteers && volunteers.length > 0 ? (
+          <ErrorNotice message={error} onRetry={onRetry} compact />
+        ) : null}
       </header>
       {body}
     </section>
@@ -1448,21 +1762,24 @@ function validateShiftDraft(draft: ShiftDraft): Partial<Record<keyof ShiftDraft,
   else if (title.length > 80) errors.title = "Keep the title under 80 characters.";
 
   if (!draft.date.trim()) errors.date = "Choose a date for this shift.";
-  else if (!parseDateParts(draft.date)) errors.date = "Use a real calendar date in YYYY-MM-DD format.";
+  else if (!parseDateParts(draft.date))
+    errors.date = "Use a real calendar date in YYYY-MM-DD format.";
 
   if (!draft.startTime.trim()) errors.startTime = "Add a start time.";
   else if (!isClockInput(draft.startTime)) errors.startTime = "Use a 24-hour time such as 09:30.";
 
   if (!draft.endTime.trim()) errors.endTime = "Add an end time.";
   else if (!isClockInput(draft.endTime)) errors.endTime = "Use a 24-hour time such as 13:00.";
-  else if (isClockInput(draft.startTime) && draft.endTime <= draft.startTime) errors.endTime = "The shift needs to end after it starts.";
+  else if (isClockInput(draft.startTime) && draft.endTime <= draft.startTime)
+    errors.endTime = "The shift needs to end after it starts.";
 
   const location = draft.location.trim();
   if (!location) errors.location = "Where should volunteers meet?";
   else if (location.length > 80) errors.location = "Keep the location under 80 characters.";
 
   const needed = Number(draft.needed);
-  if (draft.needed.trim() === "" || !Number.isFinite(needed) || !Number.isInteger(needed)) errors.needed = "Enter a whole number of volunteers.";
+  if (draft.needed.trim() === "" || !Number.isFinite(needed) || !Number.isInteger(needed))
+    errors.needed = "Enter a whole number of volunteers.";
   else if (needed < 1) errors.needed = "A shift needs at least one volunteer.";
   else if (needed > 99) errors.needed = "That is more volunteers than a single shift can hold.";
 
@@ -1517,7 +1834,10 @@ function AddShiftModal({
   const fieldId = (field: keyof ShiftDraft) => `${baseId}-${field}`;
   const errorId = (field: keyof ShiftDraft) => `${baseId}-${field}-error`;
   const describedBy = (field: keyof ShiftDraft, hasHint = false) => {
-    const ids = [hasHint ? `${baseId}-${field}-hint` : null, errors[field] ? errorId(field) : null].filter(Boolean);
+    const ids = [
+      hasHint ? `${baseId}-${field}-hint` : null,
+      errors[field] ? errorId(field) : null,
+    ].filter(Boolean);
     return ids.length > 0 ? ids.join(" ") : undefined;
   };
 
@@ -1556,7 +1876,12 @@ function AddShiftModal({
           <button type="button" className="btn btn-ghost" onClick={onClose} disabled={pending}>
             Cancel
           </button>
-          <button type="submit" form={`${baseId}-form`} className="btn btn-primary" disabled={pending}>
+          <button
+            type="submit"
+            form={`${baseId}-form`}
+            className="btn btn-primary"
+            disabled={pending}
+          >
             {pending ? "Adding…" : "Add shift"}
           </button>
         </>
@@ -1718,13 +2043,19 @@ function AssignVolunteerModal({
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const assignedIds = useMemo(() => new Set(shift.assignments.map((assignment) => assignment.volunteerId)), [shift.assignments]);
+  const assignedIds = useMemo(
+    () => new Set(shift.assignments.map((assignment) => assignment.volunteerId)),
+    [shift.assignments],
+  );
   const roster = useMemo(() => volunteers ?? [], [volunteers]);
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (!needle) return roster;
     return roster.filter((volunteer) =>
-      [volunteer.name, volunteer.role ?? "", volunteer.email ?? ""].join(" ").toLowerCase().includes(needle),
+      [volunteer.name, volunteer.role ?? "", volunteer.email ?? ""]
+        .join(" ")
+        .toLowerCase()
+        .includes(needle),
     );
   }, [roster, query]);
   const selected = roster.find((volunteer) => volunteer.id === selectedId) ?? null;
@@ -1741,7 +2072,12 @@ function AssignVolunteerModal({
           <button type="button" className="btn btn-ghost" onClick={onClose} disabled={pending}>
             Cancel
           </button>
-          <button type="button" className="btn btn-primary" onClick={() => (selected ? onAssign(selected) : undefined)} disabled={!selected || pending}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => (selected ? onAssign(selected) : undefined)}
+            disabled={!selected || pending}
+          >
             {pending ? "Assigning…" : selected ? `Assign ${selected.name}` : "Assign volunteer"}
           </button>
         </>
@@ -1777,7 +2113,9 @@ function AssignVolunteerModal({
         </ul>
       ) : filtered.length === 0 ? (
         <p className="picker-empty">
-          {roster.length === 0 ? "No volunteers are available yet." : `No volunteer matches “${query.trim()}”.`}
+          {roster.length === 0
+            ? "No volunteers are available yet."
+            : `No volunteer matches “${query.trim()}”.`}
         </p>
       ) : (
         <ul className="picker-list" aria-label="Volunteers">
@@ -1797,7 +2135,9 @@ function AssignVolunteerModal({
                   <span className="picker-copy">
                     <span className="picker-name">{volunteer.name}</span>
                     <span className="picker-meta">
-                      {isAssigned ? "Already on this shift" : volunteer.role || volunteer.email || "Volunteer"}
+                      {isAssigned
+                        ? "Already on this shift"
+                        : volunteer.role || volunteer.email || "Volunteer"}
                     </span>
                   </span>
                   {isSelected ? <IconCheck className="picker-check" /> : null}
@@ -1833,7 +2173,10 @@ function ShiftDetailModal({
   const statusId = useId();
   const dateLabel = formatShiftDate(shift.date);
   const spotsLeft = Math.max(0, shift.needed - shift.assignedCount);
-  const coverage = Math.min(100, Math.round((shift.assignedCount / Math.max(1, shift.needed)) * 100));
+  const coverage = Math.min(
+    100,
+    Math.round((shift.assignedCount / Math.max(1, shift.needed)) * 100),
+  );
   const isComplete = shift.status === "complete";
   const statusOptions: readonly ShiftStatus[] = isComplete ? [shift.status] : SHIFT_STATUSES;
 
@@ -1877,7 +2220,11 @@ function ShiftDetailModal({
       </dl>
 
       <div className="detail-progress">
-        <ProgressBar value={coverage} label={`Coverage for ${shift.title}`} tone={spotsLeft === 0 ? "mint" : "amber"} />
+        <ProgressBar
+          value={coverage}
+          label={`Coverage for ${shift.title}`}
+          tone={spotsLeft === 0 ? "mint" : "amber"}
+        />
       </div>
 
       {shift.notes ? (
@@ -1904,13 +2251,21 @@ function ShiftDetailModal({
             </option>
           ))}
         </select>
-        <p className="field-hint">{statusBusy ? "Saving status…" : isComplete ? "Completed shifts are final." : "Changing this saves to the rota right away."}</p>
+        <p className="field-hint">
+          {statusBusy
+            ? "Saving status…"
+            : isComplete
+              ? "Completed shifts are final."
+              : "Changing this saves to the rota right away."}
+        </p>
       </div>
 
       <div className="detail-team">
         <h3 className="detail-subtitle">Assigned volunteers</h3>
         {shift.assignments.length === 0 ? (
-          <p className="picker-empty">No one is assigned yet. Use “Assign volunteer” to add the first person.</p>
+          <p className="picker-empty">
+            No one is assigned yet. Use “Assign volunteer” to add the first person.
+          </p>
         ) : (
           <ul className="assignment-list">
             {shift.assignments.map((assignment) => {
@@ -1994,9 +2349,12 @@ export default function App() {
     toastIdRef.current += 1;
     const id = toastIdRef.current;
     setToasts((current) => [...current, { id, tone, message }].slice(-3));
-    const timer = window.setTimeout(() => {
-      setToasts((current) => current.filter((toast) => toast.id !== id));
-    }, tone === "error" ? 7000 : 4200);
+    const timer = window.setTimeout(
+      () => {
+        setToasts((current) => current.filter((toast) => toast.id !== id));
+      },
+      tone === "error" ? 7000 : 4200,
+    );
     toastTimersRef.current.push(timer);
   }, []);
 
@@ -2066,7 +2424,9 @@ export default function App() {
 
     void (async () => {
       try {
-        const payload = await requestJson<unknown>(`/api/shifts?${params.toString()}`, { signal: controller.signal });
+        const payload = await requestJson<unknown>(`/api/shifts?${params.toString()}`, {
+          signal: controller.signal,
+        });
         if (!active) return;
         setShifts(normalizeShiftList(payload));
         setShiftsError(null);
@@ -2100,13 +2460,17 @@ export default function App() {
 
   useEffect(() => {
     if (typeof IntersectionObserver !== "function") return;
-    const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter((node): node is HTMLElement => node !== null);
+    const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
+      (node): node is HTMLElement => node !== null,
+    );
     if (sections.length === 0) return;
-    const documentTop = (section: HTMLElement) => section.getBoundingClientRect().top + window.scrollY;
+    const documentTop = (section: HTMLElement) =>
+      section.getBoundingClientRect().top + window.scrollY;
     const observer = new IntersectionObserver(
       (entries) => {
         if (Date.now() < navGuardRef.current) return;
-        const reachedEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8;
+        const reachedEnd =
+          window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8;
         if (reachedEnd) {
           let last = sections[0] ?? null;
           for (const section of sections) {
@@ -2188,7 +2552,11 @@ export default function App() {
     async (shift: Shift, status: ShiftStatus) => {
       const snapshot = shift;
       setStatusBusyId(shift.id);
-      setShifts((current) => current?.map((entry) => (entry.id === shift.id ? { ...entry, status } : entry)) ?? current);
+      setShifts(
+        (current) =>
+          current?.map((entry) => (entry.id === shift.id ? { ...entry, status } : entry)) ??
+          current,
+      );
       try {
         const payload = await requestJson<unknown>(`/api/shifts/${encodeURIComponent(shift.id)}`, {
           method: "PATCH",
@@ -2200,7 +2568,10 @@ export default function App() {
         setRefreshKey((current) => current + 1);
       } catch (error) {
         if (!isAbortError(error)) {
-          setShifts((current) => current?.map((entry) => (entry.id === snapshot.id ? snapshot : entry)) ?? current);
+          setShifts(
+            (current) =>
+              current?.map((entry) => (entry.id === snapshot.id ? snapshot : entry)) ?? current,
+          );
           pushToast("error", messageFor(error));
         }
       } finally {
@@ -2213,21 +2584,29 @@ export default function App() {
   const assignVolunteer = useCallback(
     async (shift: Shift, volunteer: Volunteer, returnToDetail: boolean) => {
       const snapshot = shift;
-      const alreadyAssigned = shift.assignments.some((assignment) => assignment.volunteerId === volunteer.id);
+      const alreadyAssigned = shift.assignments.some(
+        (assignment) => assignment.volunteerId === volunteer.id,
+      );
       setAssignPending(true);
       setAssignError(null);
       if (!alreadyAssigned) {
         upsertShift({
           ...shift,
-          assignments: [...shift.assignments, { volunteerId: volunteer.id, volunteerName: volunteer.name }],
+          assignments: [
+            ...shift.assignments,
+            { volunteerId: volunteer.id, volunteerName: volunteer.name },
+          ],
           assignedCount: shift.assignments.length + 1,
         });
       }
       try {
-        const payload = await requestJson<unknown>(`/api/shifts/${encodeURIComponent(shift.id)}/assignments`, {
-          method: "POST",
-          body: JSON.stringify({ volunteerId: volunteer.id }),
-        });
+        const payload = await requestJson<unknown>(
+          `/api/shifts/${encodeURIComponent(shift.id)}/assignments`,
+          {
+            method: "POST",
+            body: JSON.stringify({ volunteerId: volunteer.id }),
+          },
+        );
         const updated = normalizeShift(asRecord(payload).shift ?? payload);
         upsertShift(updated);
         pushToast("success", `${volunteer.name} is now on ${shift.title}.`);
@@ -2257,7 +2636,9 @@ export default function App() {
             entry.id === shift.id
               ? {
                   ...entry,
-                  assignments: entry.assignments.filter((item) => item.volunteerId !== assignment.volunteerId),
+                  assignments: entry.assignments.filter(
+                    (item) => item.volunteerId !== assignment.volunteerId,
+                  ),
                   assignedCount: Math.max(0, entry.assignedCount - 1),
                 }
               : entry,
@@ -2289,7 +2670,10 @@ export default function App() {
       setCreatePending(true);
       setCreateError(null);
       try {
-        const payload = await requestJson<unknown>("/api/shifts", { method: "POST", body: JSON.stringify(input) });
+        const payload = await requestJson<unknown>("/api/shifts", {
+          method: "POST",
+          body: JSON.stringify(input),
+        });
         const created = normalizeShift(asRecord(payload).shift ?? payload);
         upsertShift(created);
         setModal(null);
@@ -2356,7 +2740,14 @@ export default function App() {
         }}
       />
 
-      {navOpen ? <button type="button" className="nav-scrim" onClick={() => setNavOpen(false)} aria-label="Close navigation" /> : null}
+      {navOpen ? (
+        <button
+          type="button"
+          className="nav-scrim"
+          onClick={() => setNavOpen(false)}
+          aria-label="Close navigation"
+        />
+      ) : null}
 
       <div className="app-main">
         <header className="topbar">
@@ -2397,15 +2788,19 @@ export default function App() {
                 Make every hour count.
               </h1>
               <p className="hero-lede">
-                Shiftwell keeps your community rota calm and legible: what is coming up, who is covering it, and exactly where the gaps are before they
-                become fires.
+                Shiftwell keeps your community rota calm and legible: what is coming up, who is
+                covering it, and exactly where the gaps are before they become fires.
               </p>
               <div className="hero-actions">
                 <button type="button" className="btn btn-primary" onClick={openAddModal}>
                   <IconPlus className="icon" />
                   Add a shift
                 </button>
-                <button type="button" className="btn btn-ghost" onClick={() => goToSection("shifts")}>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => goToSection("shifts")}
+                >
                   Review the board
                   <IconArrowRight className="icon" />
                 </button>
@@ -2413,19 +2808,33 @@ export default function App() {
               <ul className="hero-facts">
                 <li>
                   <IconBoard className="fact-icon" />
-                  <span>{summary ? `${plural(summary.upcomingShifts, "shift", "shifts")} scheduled ahead` : "Loading the week…"}</span>
+                  <span>
+                    {summary
+                      ? `${plural(summary.upcomingShifts, "shift", "shifts")} scheduled ahead`
+                      : "Loading the week…"}
+                  </span>
                 </li>
                 <li>
                   <IconUsers className="fact-icon" />
-                  <span>{summary ? `${plural(summary.openShifts, "open spot", "open spots")} to fill` : "Checking coverage…"}</span>
+                  <span>
+                    {summary
+                      ? `${plural(summary.openShifts, "open spot", "open spots")} to fill`
+                      : "Checking coverage…"}
+                  </span>
                 </li>
               </ul>
             </div>
             <div className="hero-ring">
-              <CoverageRing percent={coverage} label="Coverage this week" loading={summaryLoading && !summary} />
+              <CoverageRing
+                percent={coverage}
+                label="Coverage this week"
+                loading={summaryLoading && !summary}
+              />
               <p className="hero-ring-caption">Coverage this week</p>
               <p className="hero-ring-note">
-                {summary && summary.openShifts > 0 ? `${plural(summary.openShifts, "spot", "spots")} still need a volunteer.` : "Every spot is covered so far."}
+                {summary && summary.openShifts > 0
+                  ? `${plural(summary.openShifts, "spot", "spots")} still need a volunteer.`
+                  : "Every spot is covered so far."}
               </p>
             </div>
           </section>
@@ -2496,11 +2905,22 @@ export default function App() {
                 onAdvance={advanceShift}
                 onOpenDetail={openDetailModal}
               />
-              <ActivityPanel entries={activity} loading={activityLoading} error={activityError} onRetry={refresh} />
+              <ActivityPanel
+                entries={activity}
+                loading={activityLoading}
+                error={activityError}
+                onRetry={refresh}
+              />
             </aside>
           </div>
 
-          <VolunteersPanel volunteers={volunteers} loading={volunteersLoading} error={volunteersError} boardCounts={boardCounts} onRetry={refresh} />
+          <VolunteersPanel
+            volunteers={volunteers}
+            loading={volunteersLoading}
+            error={volunteersError}
+            boardCounts={boardCounts}
+            onRetry={refresh}
+          />
 
           <footer className="page-foot">
             <p>Shiftwell · volunteer rota workspace · {dateContext.label}</p>

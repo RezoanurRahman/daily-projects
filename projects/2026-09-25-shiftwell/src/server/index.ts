@@ -79,10 +79,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   app.post("/api/shifts/:id/assignments", (request, reply) => {
     const { id } = request.params as { id: string };
     const { volunteerId } = asRecord(request.body);
-    const shift = store.assignVolunteer(
-      id,
-      readRequiredText(volunteerId, "volunteerId"),
-    );
+    const shift = store.assignVolunteer(id, readRequiredText(volunteerId, "volunteerId"));
     return reply.code(201).send({ shift });
   });
 
@@ -151,8 +148,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     if (error instanceof StoreError) {
       return reply.code(error.statusCode).send({ error: error.message });
     }
-    const statusCode =
-      typeof error.statusCode === "number" ? error.statusCode : 500;
+    const statusCode = typeof error.statusCode === "number" ? error.statusCode : 500;
     if (statusCode >= 400 && statusCode < 500) {
       return reply.code(statusCode).send({ error: error.message });
     }
@@ -175,13 +171,9 @@ export interface StartOptions {
   distDir?: string;
 }
 
-export async function start(
-  options: StartOptions = {},
-): Promise<FastifyInstance> {
+export async function start(options: StartOptions = {}): Promise<FastifyInstance> {
   const app = buildApp(
-    options.distDir === undefined
-      ? { logger: true }
-      : { logger: true, distDir: options.distDir },
+    options.distDir === undefined ? { logger: true } : { logger: true, distDir: options.distDir },
   );
   const port = options.port ?? resolvePort();
   const host = options.host ?? "0.0.0.0";
@@ -249,9 +241,7 @@ function isClientFile(distDir: string, relative: string): boolean {
 }
 
 function asRecord(value: unknown): Record<string, unknown> {
-  return typeof value === "object" && value !== null
-    ? (value as Record<string, unknown>)
-    : {};
+  return typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
 }
 
 function readRequiredText(value: unknown, field: string): string {

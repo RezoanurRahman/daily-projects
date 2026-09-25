@@ -384,13 +384,12 @@ const SEED_ACTIVITY: Activity[] = [
  * Statuses a shift may move to next. `complete` is final; `open` and `covered`
  * are otherwise driven by how many volunteers are assigned.
  */
-const ALLOWED_STATUS_TRANSITIONS: Record<ShiftStatus, readonly ShiftStatus[]> =
-  {
-    open: ["covered", "in-progress", "complete"],
-    covered: ["open", "in-progress", "complete"],
-    "in-progress": ["covered", "complete"],
-    complete: [],
-  };
+const ALLOWED_STATUS_TRANSITIONS: Record<ShiftStatus, readonly ShiftStatus[]> = {
+  open: ["covered", "in-progress", "complete"],
+  covered: ["open", "in-progress", "complete"],
+  "in-progress": ["covered", "complete"],
+  complete: [],
+};
 
 export interface StoreOptions {
   /** Overrides the workspace "today" used for summary maths. */
@@ -450,14 +449,11 @@ export class ShiftwellStore {
     const upcoming = this.listShifts().filter(
       (shift) => shift.date >= this.today && shift.status !== "complete",
     );
-    const openShifts = this.shifts.filter(
-      (shift) => shift.status === "open",
-    ).length;
+    const openShifts = this.shifts.filter((shift) => shift.status === "open").length;
     const active = this.shifts.filter((shift) => shift.status !== "complete");
     const needed = active.reduce((total, shift) => total + shift.needed, 0);
     const filled = active.reduce(
-      (total, shift) =>
-        total + Math.min(shift.assignments.length, shift.needed),
+      (total, shift) => total + Math.min(shift.assignments.length, shift.needed),
       0,
     );
     const nextShift = upcoming.length > 0 ? upcoming[0] : undefined;
@@ -474,14 +470,9 @@ export class ShiftwellStore {
   listVolunteers(): Volunteer[] {
     return this.volunteers.map((volunteer) => {
       const assigned = this.shifts.filter((shift) =>
-        shift.assignments.some(
-          (assignment) => assignment.volunteerId === volunteer.id,
-        ),
+        shift.assignments.some((assignment) => assignment.volunteerId === volunteer.id),
       );
-      const hours = assigned.reduce(
-        (total, shift) => total + shiftHours(shift),
-        0,
-      );
+      const hours = assigned.reduce((total, shift) => total + shiftHours(shift), 0);
       return {
         ...volunteer,
         shifts: assigned.length,
@@ -537,10 +528,7 @@ export class ShiftwellStore {
   updateShiftStatus(id: string, status: unknown): Shift {
     const shift = this.findShiftOrThrow(id);
     if (!isShiftStatus(status)) {
-      throw new StoreError(
-        400,
-        `status must be one of open, covered, in-progress, complete.`,
-      );
+      throw new StoreError(400, `status must be one of open, covered, in-progress, complete.`);
     }
     if (shift.status === status) {
       return cloneShift(shift);
@@ -552,10 +540,7 @@ export class ShiftwellStore {
         allowed.length === 0
           ? `${shift.title} is complete and cannot move again.`
           : `Allowed next statuses: ${allowed.join(", ")}.`;
-      throw new StoreError(
-        400,
-        `Cannot move a shift from ${shift.status} to ${status}. ${hint}`,
-      );
+      throw new StoreError(400, `Cannot move a shift from ${shift.status} to ${status}. ${hint}`);
     }
 
     shift.status = status;
@@ -565,27 +550,15 @@ export class ShiftwellStore {
 
   assignVolunteer(shiftId: string, volunteerId: string): Shift {
     const shift = this.findShiftOrThrow(shiftId);
-    const volunteer = this.volunteers.find(
-      (candidate) => candidate.id === volunteerId,
-    );
+    const volunteer = this.volunteers.find((candidate) => candidate.id === volunteerId);
     if (!volunteer) {
       throw new StoreError(404, `Volunteer ${volunteerId} was not found.`);
     }
     if (shift.status === "complete") {
-      throw new StoreError(
-        409,
-        `${shift.title} is complete; reopen it before adding volunteers.`,
-      );
+      throw new StoreError(409, `${shift.title} is complete; reopen it before adding volunteers.`);
     }
-    if (
-      shift.assignments.some(
-        (assignment) => assignment.volunteerId === volunteerId,
-      )
-    ) {
-      throw new StoreError(
-        409,
-        `${volunteer.name} is already assigned to ${shift.title}.`,
-      );
+    if (shift.assignments.some((assignment) => assignment.volunteerId === volunteerId)) {
+      throw new StoreError(409, `${volunteer.name} is already assigned to ${shift.title}.`);
     }
     if (shift.assignments.length >= shift.needed) {
       throw new StoreError(
@@ -600,10 +573,7 @@ export class ShiftwellStore {
       checkedIn: false,
     });
     shift.status = deriveStatus(shift);
-    this.pushActivity(
-      "volunteer-assigned",
-      `${volunteer.name} joined ${shift.title}.`,
-    );
+    this.pushActivity("volunteer-assigned", `${volunteer.name} joined ${shift.title}.`);
     return cloneShift(shift);
   }
 
@@ -613,14 +583,9 @@ export class ShiftwellStore {
       (assignment) => assignment.volunteerId === volunteerId,
     );
     if (index === -1) {
-      throw new StoreError(
-        404,
-        `No assignment for ${volunteerId} on ${shift.title}.`,
-      );
+      throw new StoreError(404, `No assignment for ${volunteerId} on ${shift.title}.`);
     }
-    const volunteer = this.volunteers.find(
-      (candidate) => candidate.id === volunteerId,
-    );
+    const volunteer = this.volunteers.find((candidate) => candidate.id === volunteerId);
     shift.assignments.splice(index, 1);
     shift.status = deriveStatus(shift);
     this.pushActivity(
@@ -630,29 +595,18 @@ export class ShiftwellStore {
     return cloneShift(shift);
   }
 
-  checkInAssignment(
-    shiftId: string,
-    volunteerId: string,
-    checkedIn = true,
-  ): Shift {
+  checkInAssignment(shiftId: string, volunteerId: string, checkedIn = true): Shift {
     const shift = this.findShiftOrThrow(shiftId);
-    const assignment = shift.assignments.find(
-      (candidate) => candidate.volunteerId === volunteerId,
-    );
+    const assignment = shift.assignments.find((candidate) => candidate.volunteerId === volunteerId);
     if (!assignment) {
-      throw new StoreError(
-        404,
-        `No assignment for ${volunteerId} on ${shift.title}.`,
-      );
+      throw new StoreError(404, `No assignment for ${volunteerId} on ${shift.title}.`);
     }
     if (assignment.checkedIn === checkedIn) {
       return cloneShift(shift);
     }
 
     assignment.checkedIn = checkedIn;
-    const volunteer = this.volunteers.find(
-      (candidate) => candidate.id === volunteerId,
-    );
+    const volunteer = this.volunteers.find((candidate) => candidate.id === volunteerId);
     this.pushActivity(
       "volunteer-checked-in",
       `${volunteer ? volunteer.name : volunteerId} ${
@@ -682,9 +636,7 @@ export class ShiftwellStore {
 
   private nextTimestamp(): string {
     this.clockTick += 1;
-    return new Date(
-      MUTATION_CLOCK_START + this.clockTick * MINUTE_MS,
-    ).toISOString();
+    return new Date(MUTATION_CLOCK_START + this.clockTick * MINUTE_MS).toISOString();
   }
 
   private pushActivity(kind: ActivityKind, message: string): void {
@@ -730,9 +682,7 @@ function compareShifts(left: Shift, right: Shift): number {
 }
 
 function matchesSearch(shift: Shift, search: string): boolean {
-  const haystack = [shift.title, shift.location, shift.notes]
-    .join(" ")
-    .toLowerCase();
+  const haystack = [shift.title, shift.location, shift.notes].join(" ").toLowerCase();
   return haystack.includes(search);
 }
 
@@ -755,10 +705,7 @@ function padSequence(value: number): string {
 
 function readRequiredText(value: unknown, field: string): string {
   if (typeof value !== "string" || value.trim() === "") {
-    throw new StoreError(
-      400,
-      `${field} is required and must be a non-empty string.`,
-    );
+    throw new StoreError(400, `${field} is required and must be a non-empty string.`);
   }
   return value.trim();
 }
@@ -779,10 +726,7 @@ function readDate(value: unknown): string {
   }
   const date = value.trim();
   const parsed = new Date(`${date}T00:00:00.000Z`);
-  if (
-    Number.isNaN(parsed.getTime()) ||
-    parsed.toISOString().slice(0, 10) !== date
-  ) {
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
     throw new StoreError(400, `${date} is not a real calendar date.`);
   }
   return date;

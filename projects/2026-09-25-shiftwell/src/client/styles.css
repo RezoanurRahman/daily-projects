@@ -39,8 +39,10 @@
   --radius-sm: 11px;
   --radius-pill: 999px;
   --sidebar-width: 268px;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
 
 *,
@@ -56,7 +58,8 @@ html {
 body {
   margin: 0;
   background-color: var(--canvas);
-  background-image: radial-gradient(1100px 620px at 82% -12%, #f2e7fb 0%, rgba(242, 231, 251, 0) 62%),
+  background-image:
+    radial-gradient(1100px 620px at 82% -12%, #f2e7fb 0%, rgba(242, 231, 251, 0) 62%),
     radial-gradient(760px 520px at -8% 6%, #fdf0dc 0%, rgba(253, 240, 220, 0) 58%);
   background-repeat: no-repeat;
   color: var(--ink);
@@ -174,7 +177,10 @@ svg {
   background: transparent;
   color: var(--ink-soft);
   cursor: pointer;
-  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
 }
 
 .icon-btn:hover {
@@ -204,7 +210,12 @@ svg {
   white-space: nowrap;
   cursor: pointer;
   text-decoration: none;
-  transition: transform 140ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, color 160ms ease;
+  transition:
+    transform 140ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    color 160ms ease;
 }
 
 .btn:hover:not(:disabled) {
@@ -676,7 +687,10 @@ svg {
   font-weight: 550;
   cursor: pointer;
   text-align: left;
-  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
 }
 
 .nav-item:hover {
@@ -1005,7 +1019,9 @@ section[id] {
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .metric:hover {
@@ -1122,7 +1138,10 @@ section[id] {
   background: var(--surface-soft);
   color: var(--ink);
   font-size: 0.92rem;
-  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
 }
 
 .search-input::placeholder {
@@ -1173,7 +1192,10 @@ section[id] {
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
 }
 
 .pill:hover {
@@ -1228,7 +1250,9 @@ section[id] {
   padding: 14px;
   border-bottom: 1px solid var(--line);
   border-radius: var(--radius-md);
-  transition: background-color 160ms ease, opacity 160ms ease;
+  transition:
+    background-color 160ms ease,
+    opacity 160ms ease;
 }
 
 .shift-row:hover {
@@ -1612,7 +1636,9 @@ section[id] {
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--surface-soft);
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .volunteer-card:hover {
@@ -1795,7 +1821,10 @@ section[id] {
   color: var(--ink);
   font-family: inherit;
   font-size: 0.93rem;
-  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
 }
 
 .input:focus {
@@ -1919,7 +1948,10 @@ section[id] {
   background: var(--surface-soft);
   cursor: pointer;
   text-align: left;
-  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .picker-item:hover:not(:disabled) {
@@ -2113,7 +2145,9 @@ section[id] {
     transform: translateX(-104%);
     visibility: hidden;
     box-shadow: var(--shadow-lg);
-    transition: transform 260ms cubic-bezier(0.22, 0.8, 0.3, 1), visibility 260ms ease;
+    transition:
+      transform 260ms cubic-bezier(0.22, 0.8, 0.3, 1),
+      visibility 260ms ease;
   }
 
   .sidebar.is-open {

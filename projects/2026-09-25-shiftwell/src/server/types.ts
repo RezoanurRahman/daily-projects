@@ -5,12 +5,7 @@
  * import this module for type-only help without pulling in any server code.
  */
 
-export const SHIFT_STATUSES = [
-  "open",
-  "covered",
-  "in-progress",
-  "complete",
-] as const;
+export const SHIFT_STATUSES = ["open", "covered", "in-progress", "complete"] as const;
 
 export type ShiftStatus = (typeof SHIFT_STATUSES)[number];
 
