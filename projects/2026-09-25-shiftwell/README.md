@@ -85,7 +85,7 @@ index.html          Vite HTML entry (loads src/client/main.tsx)
 src/
   client/           React 19 dashboard: main.tsx, App.tsx, styles.css, types.ts
   server/           Fastify 5 API: index.ts, store.ts, types.ts, server.test.ts
-vite.config.ts      React plugin, /api dev proxy, Vitest configuration
+vite.config.mts     React plugin, /api dev proxy, Vitest configuration
 ```
 
 - **Frontend** — React 19 + TypeScript, built by Vite. The dashboard is a single self-contained
