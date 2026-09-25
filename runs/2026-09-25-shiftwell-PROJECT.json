@@ -6,7 +6,7 @@
   "backend": "Fastify 5",
   "storage": "in-memory",
   "language": "typescript",
-  "status": "publishing",
+  "status": "accepted",
   "verdict": "accept",
   "highlights": [
     "Responsive React dashboard with accessible modals, search, filters, coverage metrics, volunteer roster, activity feed, and mobile navigation.",
@@ -29,5 +29,6 @@
     "smoke_url": "http://127.0.0.1:3000/api/health"
   },
   "subagents": 10,
-  "cost_usd": 0.4038
+  "cost_usd": 0.4038,
+  "repository_url": "https://github.com/RezoanurRahman/shiftwell"
 }
