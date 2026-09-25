@@ -1,0 +1,9 @@
+{
+  "name": "Shiftwell",
+  "slug": "shiftwell",
+  "summary": "Shiftwell is a local-first volunteer rota workspace for planning community shifts, balancing coverage, and keeping handoffs visible. It pairs a calm React dashboard with a Fastify TypeScript API backed by deterministic in-memory data.",
+  "frontend": "React 19 + Vite",
+  "backend": "Fastify 5",
+  "storage": "in-memory",
+  "language": "typescript"
+}
