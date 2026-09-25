@@ -71,7 +71,7 @@ Open <http://localhost:5173> for hot reload. Vite proxies every `/api` request t
 | `npm run server:dev`   | Fastify API with `tsx watch`                   |
 | `npm run build`        | Production build of the frontend into `dist/`  |
 | `npm start`            | API plus the built frontend, on `PORT` or 3000 |
-| `npm run lint`         | ESLint over TypeScript, TSX, and config files  |
+| `npm run lint`         | ESLint, then the Prettier check                |
 | `npm run typecheck`    | `tsc --noEmit` in strict mode                  |
 | `npm run test`         | Vitest, single run                             |
 | `npm run test:watch`   | Vitest in watch mode                           |

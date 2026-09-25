@@ -12,7 +12,7 @@
     "server:dev": "tsx watch src/server/index.ts",
     "build": "vite build",
     "start": "tsx src/server/index.ts",
-    "lint": "eslint .",
+    "lint": "eslint . && npm run format:check",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
