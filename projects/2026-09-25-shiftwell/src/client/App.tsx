@@ -55,18 +55,17 @@ const STATUS_FILTERS: ReadonlyArray<{ value: StatusFilter; label: string }> = [
   ...SHIFT_STATUSES.map((status) => ({ value: status as StatusFilter, label: STATUS_LABELS[status] })),
 ];
 
-const NEXT_STATUS: Record<ShiftStatus, ShiftStatus> = {
+const NEXT_STATUS: Partial<Record<ShiftStatus, ShiftStatus>> = {
   open: "covered",
   covered: "in-progress",
   "in-progress": "complete",
-  complete: "open",
 };
 
 const ADVANCE_LABEL: Record<ShiftStatus, string> = {
   open: "Mark covered",
   covered: "Start shift",
   "in-progress": "Mark complete",
-  complete: "Reopen shift",
+  complete: "Completed",
 };
 
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -1063,6 +1062,7 @@ function ShiftBoard({
             const spotsLeft = Math.max(0, shift.needed - shift.assignedCount);
             const names = shift.assignments.map((assignment) => assignmentName(assignment, volunteerIndex));
             const busy = statusBusyId === shift.id;
+            const isComplete = shift.status === "complete";
             return (
               <li className={`shift-row${busy ? " is-busy" : ""}`} key={shift.id}>
                 <div className="shift-date">
@@ -1122,11 +1122,11 @@ function ShiftBoard({
                     type="button"
                     className="btn btn-sm btn-ghost btn-icon-only"
                     onClick={() => onAdvance(shift)}
-                    disabled={busy}
+                    disabled={busy || isComplete}
                     aria-label={`${ADVANCE_LABEL[shift.status]}: ${shift.title}`}
                     title={ADVANCE_LABEL[shift.status]}
                   >
-                    {busy ? <span className="btn-spinner" aria-hidden="true" /> : <IconArrowRight className="icon" />}
+                    {busy ? <span className="btn-spinner" aria-hidden="true" /> : isComplete ? <IconCheck className="icon" /> : <IconArrowRight className="icon" />}
                   </button>
                   <button type="button" className="btn btn-sm btn-quiet" onClick={() => onOpenDetail(shift)}>
                     Details
@@ -1278,7 +1278,13 @@ function NextShiftPanel({
             <button type="button" className="btn btn-primary btn-sm" onClick={() => onAssign(shift)} disabled={spotsLeft === 0}>
               Assign volunteer
             </button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => onAdvance(shift)} disabled={statusBusyId === shift.id}>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => onAdvance(shift)}
+              disabled={statusBusyId === shift.id || shift.status === "complete"}
+              title={shift.status === "complete" ? "Completed shifts are final" : undefined}
+            >
               {statusBusyId === shift.id ? "Saving…" : ADVANCE_LABEL[shift.status]}
             </button>
             <button type="button" className="btn btn-quiet btn-sm" onClick={() => onOpenDetail(shift)}>
@@ -1828,6 +1834,8 @@ function ShiftDetailModal({
   const dateLabel = formatShiftDate(shift.date);
   const spotsLeft = Math.max(0, shift.needed - shift.assignedCount);
   const coverage = Math.min(100, Math.round((shift.assignedCount / Math.max(1, shift.needed)) * 100));
+  const isComplete = shift.status === "complete";
+  const statusOptions: readonly ShiftStatus[] = isComplete ? [shift.status] : SHIFT_STATUSES;
 
   return (
     <Modal
@@ -1883,14 +1891,20 @@ function ShiftDetailModal({
         <label className="field-label" htmlFor={statusId}>
           Status
         </label>
-        <select id={statusId} className="input select" value={shift.status} onChange={(event) => onStatusChange(event.target.value as ShiftStatus)} disabled={statusBusy}>
-          {SHIFT_STATUSES.map((status) => (
+        <select
+          id={statusId}
+          className="input select"
+          value={shift.status}
+          onChange={(event) => onStatusChange(event.target.value as ShiftStatus)}
+          disabled={statusBusy || isComplete}
+        >
+          {statusOptions.map((status) => (
             <option key={status} value={status}>
               {STATUS_LABELS[status]}
             </option>
           ))}
         </select>
-        <p className="field-hint">{statusBusy ? "Saving status…" : "Changing this saves to the rota right away."}</p>
+        <p className="field-hint">{statusBusy ? "Saving status…" : isComplete ? "Completed shifts are final." : "Changing this saves to the rota right away."}</p>
       </div>
 
       <div className="detail-team">
@@ -2129,7 +2143,7 @@ export default function App() {
     return counts;
   }, [shifts]);
 
-  const shiftList = shifts ?? [];
+  const shiftList = useMemo(() => shifts ?? [], [shifts]);
   const nextShift = summary?.nextShift ?? shiftList[0] ?? null;
   const coverage = summary?.coveragePercent ?? 0;
   const anyLoading = summaryLoading || shiftsLoading || volunteersLoading || activityLoading;
@@ -2307,7 +2321,9 @@ export default function App() {
 
   const advanceShift = useCallback(
     (shift: Shift) => {
-      void patchShiftStatus(shift, NEXT_STATUS[shift.status]);
+      const nextStatus = NEXT_STATUS[shift.status];
+      if (!nextStatus) return;
+      void patchShiftStatus(shift, nextStatus);
     },
     [patchShiftStatus],
   );
