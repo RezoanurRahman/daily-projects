@@ -1,9 +1,0 @@
-{
-  "name": "Mendery",
-  "slug": "mendery",
-  "summary": "Mendery is a local-first home repair queue for turning scattered maintenance jobs into calm, trackable progress. It combines a fast dashboard, practical parts checklists, cost estimates, and a clear activity trail.",
-  "frontend": "Alpine.js 3 + Vite 7",
-  "backend": "h3 1 + Node HTTP",
-  "storage": "in-memory",
-  "language": "typescript"
-}
