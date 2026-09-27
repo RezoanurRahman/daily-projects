@@ -8,7 +8,7 @@ export const FIRING_STATUSES: FiringStatus[] = [
   'firing',
   'cooling',
   'complete',
-  'cancelled',
+  'cancelled'
 ]
 
 export const STATUS_LABELS: Record<FiringStatus, string> = {
@@ -17,7 +17,7 @@ export const STATUS_LABELS: Record<FiringStatus, string> = {
   firing: 'Firing',
   cooling: 'Cooling',
   complete: 'Complete',
-  cancelled: 'Cancelled',
+  cancelled: 'Cancelled'
 }
 
 const STATUS_FLOW: FiringStatus[] = ['planned', 'loading', 'firing', 'cooling', 'complete']
@@ -89,7 +89,10 @@ export function useKilnApi() {
     typeof runtimeConfig.public.apiBase === 'string' ? runtimeConfig.public.apiBase.trim() : ''
 
   // Production talks to the same origin; only local dev falls back to the Fastify port.
-  const base = (configuredBase || (import.meta.dev ? 'http://localhost:3001' : '')).replace(/\/+$/, '')
+  const base = (configuredBase || (import.meta.dev ? 'http://localhost:3001' : '')).replace(
+    /\/+$/,
+    ''
+  )
 
   const endpoint = (path: string) => `${base}${path}`
 
@@ -103,7 +106,7 @@ export function useKilnApi() {
     if (search) query.search = search
     return await $fetch<FiringListResult>(endpoint('/api/firings'), {
       query,
-      timeout: REQUEST_TIMEOUT_MS,
+      timeout: REQUEST_TIMEOUT_MS
     })
   }
 
@@ -111,7 +114,7 @@ export function useKilnApi() {
     const result = await $fetch<Firing | { firing: Firing }>(endpoint('/api/firings'), {
       method: 'POST',
       body: draft,
-      timeout: REQUEST_TIMEOUT_MS,
+      timeout: REQUEST_TIMEOUT_MS
     })
     return unwrapFiring(result)
   }
@@ -119,7 +122,7 @@ export function useKilnApi() {
   const updateFiring = async (id: Firing['id'], patch: Partial<Firing>): Promise<Firing> => {
     const result = await $fetch<Firing | { firing: Firing }>(
       endpoint(`/api/firings/${encodeURIComponent(String(id))}`),
-      { method: 'PATCH', body: patch, timeout: REQUEST_TIMEOUT_MS },
+      { method: 'PATCH', body: patch, timeout: REQUEST_TIMEOUT_MS }
     )
     return unwrapFiring(result)
   }
@@ -127,7 +130,7 @@ export function useKilnApi() {
   const deleteFiring = async (id: Firing['id']): Promise<void> => {
     await $fetch(endpoint(`/api/firings/${encodeURIComponent(String(id))}`), {
       method: 'DELETE',
-      timeout: REQUEST_TIMEOUT_MS,
+      timeout: REQUEST_TIMEOUT_MS
     })
   }
 

@@ -7,7 +7,7 @@ withDefaults(
     icon?: 'calendar' | 'check' | 'layers' | 'thermometer' | 'flame'
     tone?: 'ink' | 'terracotta' | 'sage' | 'sand'
   }>(),
-  { detail: '', icon: 'flame', tone: 'ink' },
+  { detail: '', icon: 'flame', tone: 'ink' }
 )
 </script>
 

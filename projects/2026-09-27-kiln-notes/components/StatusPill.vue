@@ -7,7 +7,7 @@ const props = withDefaults(
     status: FiringStatus | string
     size?: 'sm' | 'md'
   }>(),
-  { size: 'md' },
+  { size: 'md' }
 )
 
 const tone = computed(() => (isFiringStatus(props.status) ? props.status : 'unknown'))

@@ -8,7 +8,7 @@ withDefaults(
     loading?: boolean
     pendingId?: Firing['id'] | null
   }>(),
-  { loading: false, pendingId: null },
+  { loading: false, pendingId: null }
 )
 
 const emit = defineEmits<{
@@ -46,7 +46,9 @@ function formatDay(value: string | null): string {
   if (!value) return '—'
   const time = Date.parse(value)
   if (Number.isNaN(time)) return '—'
-  return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(new Date(time))
+  return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(
+    new Date(time)
+  )
 }
 
 function formatTemperature(value: number): string {
@@ -61,7 +63,9 @@ function formatPieces(value: number): string {
 <template>
   <div class="firing-table" :aria-busy="loading">
     <table class="table">
-      <caption class="sr-only">Firing log</caption>
+      <caption class="sr-only">
+        Firing log
+      </caption>
       <thead>
         <tr>
           <th scope="col">Firing</th>
@@ -81,7 +85,11 @@ function formatPieces(value: number): string {
         </tr>
       </tbody>
       <tbody v-else>
-        <tr v-for="firing in firings" :key="firing.id" :class="{ 'table__row--pending': pendingId === firing.id }">
+        <tr
+          v-for="firing in firings"
+          :key="firing.id"
+          :class="{ 'table__row--pending': pendingId === firing.id }"
+        >
           <th scope="row" class="table__name">
             <span class="table__name-main">{{ firing.name }}</span>
             <span class="table__name-meta">{{ metaLine(firing) }}</span>
@@ -139,7 +147,11 @@ function formatPieces(value: number): string {
 
     <ul class="firing-cards" role="list">
       <template v-if="loading">
-        <li v-for="row in 3" :key="'card-skeleton-' + row" class="firing-card firing-card--skeleton">
+        <li
+          v-for="row in 3"
+          :key="'card-skeleton-' + row"
+          class="firing-card firing-card--skeleton"
+        >
           <span class="skeleton skeleton--line" />
           <span class="skeleton skeleton--line skeleton--short" />
           <span class="skeleton skeleton--block" />

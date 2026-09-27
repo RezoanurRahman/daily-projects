@@ -7,7 +7,7 @@ import {
   STATUS_LABELS,
   describeApiError,
   nextFiringStatus,
-  useKilnApi,
+  useKilnApi
 } from '~/composables/useKilnApi'
 
 const { getOverview, listFirings, createFiring, updateFiring, deleteFiring } = useKilnApi()
@@ -43,8 +43,8 @@ const activeFilters = computed(() => Boolean(search.value.trim() || statusFilter
 
 const dateLabel = computed(() =>
   new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).format(
-    new Date(),
-  ),
+    new Date()
+  )
 )
 
 const seasonLabel = computed(() => {
@@ -82,9 +82,11 @@ function formatDay(value: string | null): string {
   if (!value) return 'Not scheduled'
   const time = Date.parse(value)
   if (Number.isNaN(time)) return 'Not scheduled'
-  return new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' }).format(
-    new Date(time),
-  )
+  return new Intl.DateTimeFormat(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric'
+  }).format(new Date(time))
 }
 
 function upcomingMeta(firing: Firing): string {
@@ -188,7 +190,7 @@ async function handleAdvance(firing: Firing) {
       firing.id,
       next === 'complete'
         ? { status: next, completedAt: new Date().toISOString() }
-        : { status: next },
+        : { status: next }
     )
     showToast('success', `${firing.name} moved to ${STATUS_LABELS[next].toLowerCase()}.`)
     await loadDashboard({ silent: true })
@@ -251,7 +253,12 @@ onBeforeUnmount(() => {
           <span>{{ seasonLabel }}</span>
         </p>
       </div>
-      <button type="button" class="btn btn--primary btn--lg" title="Log a firing" @click="openCreate">
+      <button
+        type="button"
+        class="btn btn--primary btn--lg"
+        title="Log a firing"
+        @click="openCreate"
+      >
         <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
           <path d="M12 5v14M5 12h14" />
         </svg>
@@ -270,7 +277,12 @@ onBeforeUnmount(() => {
         <p class="banner__title">Studio server unavailable</p>
         <p class="banner__message">{{ errorMessage }}</p>
       </div>
-      <button type="button" class="btn btn--ghost btn--sm" title="Retry loading studio data" @click="reload">
+      <button
+        type="button"
+        class="btn btn--ghost btn--sm"
+        title="Retry loading studio data"
+        @click="reload"
+      >
         Retry
       </button>
     </div>
@@ -329,7 +341,13 @@ onBeforeUnmount(() => {
           <div class="field field--grow">
             <label class="field__label" for="firing-search">Search firings</label>
             <div class="search">
-              <svg class="search__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <svg
+                class="search__icon"
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                aria-hidden="true"
+              >
                 <circle cx="11" cy="11" r="6.2" />
                 <path d="M15.6 15.6L20 20" />
               </svg>
@@ -340,7 +358,7 @@ onBeforeUnmount(() => {
                 type="search"
                 autocomplete="off"
                 placeholder="Name, kiln, clay body…"
-              >
+              />
             </div>
           </div>
           <div class="field field--filter">
@@ -405,7 +423,11 @@ onBeforeUnmount(() => {
             </div>
           </div>
           <ul v-else-if="upcoming.length" class="upcoming" role="list">
-            <li v-for="firing in upcoming" :key="'upcoming-' + String(firing.id)" class="upcoming__item">
+            <li
+              v-for="firing in upcoming"
+              :key="'upcoming-' + String(firing.id)"
+              class="upcoming__item"
+            >
               <div class="upcoming__top">
                 <StatusPill :status="firing.status" size="sm" />
                 <span class="upcoming__date">{{ formatDay(firing.startedAt) }}</span>

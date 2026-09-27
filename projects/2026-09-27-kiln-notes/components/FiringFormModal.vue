@@ -9,7 +9,7 @@ const props = withDefaults(
     firing?: Firing | null
     saving?: boolean
   }>(),
-  { firing: null, saving: false },
+  { firing: null, saving: false }
 )
 
 const emit = defineEmits<{
@@ -54,7 +54,7 @@ const form = reactive<{
   startedAt: toLocalInput(props.firing?.startedAt ?? null),
   status: (props.firing?.status ?? 'planned') as FiringStatus,
   glazes: existingGlazes.join(', '),
-  notes: props.firing?.notes ?? '',
+  notes: props.firing?.notes ?? ''
 })
 
 const errors = reactive<Record<string, string>>({
@@ -62,7 +62,7 @@ const errors = reactive<Record<string, string>>({
   kiln: '',
   peakTemperature: '',
   pieces: '',
-  startedAt: '',
+  startedAt: ''
 })
 
 const dialogRef = ref<HTMLElement | null>(null)
@@ -79,7 +79,7 @@ function validate(): boolean {
     kiln: '',
     peakTemperature: '',
     pieces: '',
-    startedAt: '',
+    startedAt: ''
   }
 
   if (!form.name.trim()) next.name = 'Give this firing a name.'
@@ -117,7 +117,7 @@ watch(
     if (rawValue(form.peakTemperature)) errors.peakTemperature = ''
     if (rawValue(form.pieces)) errors.pieces = ''
     if (form.startedAt) errors.startedAt = ''
-  },
+  }
 )
 
 function buildDraft(): FiringDraft {
@@ -135,7 +135,7 @@ function buildDraft(): FiringDraft {
     clayBody: form.clayBody.trim(),
     cone: form.cone.trim(),
     glazes,
-    notes: form.notes.trim(),
+    notes: form.notes.trim()
   }
 
   if (peakRaw) draft.peakTemperature = Number(peakRaw)
@@ -174,8 +174,8 @@ function onKeydown(event: KeyboardEvent) {
 
   const focusable = Array.from(
     root.querySelectorAll<HTMLElement>(
-      'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])',
-    ),
+      'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])'
+    )
   ).filter((element) => element.offsetParent !== null)
 
   if (focusable.length === 0) return
@@ -254,7 +254,7 @@ onBeforeUnmount(() => {
                 placeholder="Autumn glaze test"
                 :aria-invalid="Boolean(errors.name)"
                 aria-describedby="firing-name-error"
-              >
+              />
               <p v-if="errors.name" id="firing-name-error" class="field__error" role="alert">
                 {{ errors.name }}
               </p>
@@ -273,7 +273,7 @@ onBeforeUnmount(() => {
                 placeholder="Kiln 1"
                 :aria-invalid="Boolean(errors.kiln)"
                 aria-describedby="firing-kiln-error"
-              >
+              />
               <datalist id="kiln-options">
                 <option value="Kiln 1" />
                 <option value="Kiln 2" />
@@ -303,7 +303,7 @@ onBeforeUnmount(() => {
                 type="text"
                 autocomplete="off"
                 placeholder="Speckled stoneware"
-              >
+              />
             </div>
 
             <div class="field">
@@ -315,7 +315,7 @@ onBeforeUnmount(() => {
                 type="text"
                 autocomplete="off"
                 placeholder="6 or 04"
-              >
+              />
             </div>
 
             <div class="field">
@@ -333,8 +333,13 @@ onBeforeUnmount(() => {
                 placeholder="2232"
                 :aria-invalid="Boolean(errors.peakTemperature)"
                 aria-describedby="firing-peak-error"
+              />
+              <p
+                v-if="errors.peakTemperature"
+                id="firing-peak-error"
+                class="field__error"
+                role="alert"
               >
-              <p v-if="errors.peakTemperature" id="firing-peak-error" class="field__error" role="alert">
                 {{ errors.peakTemperature }}
               </p>
             </div>
@@ -354,7 +359,7 @@ onBeforeUnmount(() => {
                 placeholder="24"
                 :aria-invalid="Boolean(errors.pieces)"
                 aria-describedby="firing-pieces-error"
-              >
+              />
               <p v-if="errors.pieces" id="firing-pieces-error" class="field__error" role="alert">
                 {{ errors.pieces }}
               </p>
@@ -370,8 +375,13 @@ onBeforeUnmount(() => {
                 type="datetime-local"
                 :aria-invalid="Boolean(errors.startedAt)"
                 aria-describedby="firing-started-error"
+              />
+              <p
+                v-if="errors.startedAt"
+                id="firing-started-error"
+                class="field__error"
+                role="alert"
               >
-              <p v-if="errors.startedAt" id="firing-started-error" class="field__error" role="alert">
                 {{ errors.startedAt }}
               </p>
             </div>
@@ -385,7 +395,7 @@ onBeforeUnmount(() => {
                 type="text"
                 autocomplete="off"
                 placeholder="Tenmoku, Celadon, Clear"
-              >
+              />
               <p class="field__hint">Separate glazes with commas.</p>
             </div>
 
@@ -403,10 +413,19 @@ onBeforeUnmount(() => {
 
           <footer class="modal__footer">
             <p class="modal__footer-note">
-              {{ props.firing ? 'Changes land in the studio log right away.' : 'You can edit any of this later.' }}
+              {{
+                props.firing
+                  ? 'Changes land in the studio log right away.'
+                  : 'You can edit any of this later.'
+              }}
             </p>
             <div class="modal__actions">
-              <button type="button" class="btn btn--ghost" title="Cancel and close" @click="emit('close')">
+              <button
+                type="button"
+                class="btn btn--ghost"
+                title="Cancel and close"
+                @click="emit('close')"
+              >
                 Cancel
               </button>
               <button
