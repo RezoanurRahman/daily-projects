@@ -106,15 +106,15 @@ All routes are served by Fastify under `/api` on port `3001`. The shared contrac
 | `POST`   | `/api/firings`     | The created `Firing`, from a `CreateFiring` body                     |
 | `GET`    | `/api/firings/:id` | A single `Firing`                                                    |
 | `PATCH`  | `/api/firings/:id` | The updated `Firing`                                                 |
-| `DELETE` | `/api/firings/:id` | `204 No Content` once the firing is removed                          |
+| `DELETE` | `/api/firings/:id` | `{ ok: true, id }` once the firing is removed                        |
 | `GET`    | `/api/overview`    | `Overview` — `{ stats, upcoming, recentActivity }`                   |
-| `GET`    | `/api/activity`    | `ActivityListResponse` — `{ activity, total }`                       |
+| `GET`    | `/api/activity`    | `ActivityListResponse` — `{ activity }`                              |
 
 Example:
 
 ```bash
 curl http://localhost:3001/api/health
-# { "status": "ok", "service": "kiln-notes-api" }
+# { "status": "ok", "service": "kiln-notes" }
 ```
 
 CORS is enabled for local development, so the UI can also call the API directly if you point

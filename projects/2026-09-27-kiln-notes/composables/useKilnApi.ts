@@ -88,11 +88,9 @@ export function useKilnApi() {
   const configuredBase =
     typeof runtimeConfig.public.apiBase === 'string' ? runtimeConfig.public.apiBase.trim() : ''
 
-  // Production talks to the same origin; only local dev falls back to the Fastify port.
-  const base = (configuredBase || (import.meta.dev ? 'http://localhost:3001' : '')).replace(
-    /\/+$/,
-    ''
-  )
+  // An empty base keeps requests relative: the Nuxt dev proxy and Fastify both expose /api on
+  // the same origin. A nonempty NUXT_PUBLIC_API_BASE overrides the host.
+  const base = configuredBase.replace(/\/+$/, '')
 
   const endpoint = (path: string) => `${base}${path}`
 

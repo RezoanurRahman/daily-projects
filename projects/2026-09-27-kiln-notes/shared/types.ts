@@ -20,7 +20,7 @@ export interface Firing {
   status: FiringStatus
   /** Pyrometric cone target, for example 6 for cone 6. */
   cone: number
-  /** Peak temperature in degrees Celsius. */
+  /** Peak temperature in degrees Fahrenheit. */
   peakTemperature: number
   /** Number of pieces loaded into the kiln. */
   pieces: number
@@ -64,7 +64,7 @@ export interface FiringStats {
   /** Share of firings completed in the current month, between 0 and 100. */
   completionRate: number
   piecesFired: number
-  /** Average peak temperature in degrees Celsius. */
+  /** Average peak temperature in degrees Fahrenheit. */
   averagePeakTemperature: number
 }
 
@@ -88,7 +88,6 @@ export type FiringResponse = Firing
 
 export type ActivityListResponse = {
   activity: Activity[]
-  total: number
 }
 
 export type ApiErrorResponse = {
