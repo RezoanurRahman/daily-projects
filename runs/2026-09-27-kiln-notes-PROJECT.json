@@ -6,7 +6,7 @@
   "backend": "Fastify 5",
   "storage": "in-memory",
   "language": "typescript",
-  "status": "publishing",
+  "status": "accepted",
   "verdict": "accept",
   "highlights": [
     "Typed Fastify API with seeded firing data, filtering, search, CRUD workflows, status progression, overview metrics, activity history, and health endpoint.",
@@ -30,5 +30,6 @@
     "smoke_url": "http://127.0.0.1:3001/api/health"
   },
   "subagents": 6,
-  "cost_usd": 0.3676
+  "cost_usd": 0.3676,
+  "repository_url": "https://github.com/RezoanurRahman/kiln-notes"
 }
