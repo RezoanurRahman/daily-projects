@@ -1,0 +1,34 @@
+{
+  "name": "Kiln Notes",
+  "slug": "kiln-notes",
+  "summary": "Kiln Notes is a polished local-first ceramics studio firing log built with Nuxt 3, Vite, Fastify 5, and deterministic in-memory TypeScript storage. It provides a responsive dashboard for recording firings, tracking kiln status, reviewing activity, and running the complete production stack locally with documented commands.",
+  "frontend": "Nuxt 3 + Vite",
+  "backend": "Fastify 5",
+  "storage": "in-memory",
+  "language": "typescript",
+  "status": "publishing",
+  "verdict": "accept",
+  "highlights": [
+    "Typed Fastify API with seeded firing data, filtering, search, CRUD workflows, status progression, overview metrics, activity history, and health endpoint.",
+    "Nuxt dashboard with responsive desktop/mobile layouts, accessible modal forms, validation, status pills, loading states, empty states, toast feedback, and keyboard-friendly interactions.",
+    "Production build serves generated Nuxt assets and the API from Fastify on one origin; development uses the Nuxt API proxy.",
+    "Repository includes ESLint, Prettier, strict Nuxt type checking, 24 Fastify API tests, production build verification, MIT licensing, README documentation, and CI workflow.",
+    "Final install, lint, typecheck, test, build, start, and smoke gates all passed; live checks confirmed the health endpoint, frontend title, API filtering, and development proxy."
+  ],
+  "known_issues": [
+    "Storage is intentionally in-memory, so records reset when the server restarts.",
+    "npm install reports one high-severity transitive audit finding in the current dependency tree; all required project quality gates still pass."
+  ],
+  "gates_passed": true,
+  "gates": {
+    "install": "npm install",
+    "lint": "npm run lint",
+    "typecheck": "npm run typecheck",
+    "test": "npm test",
+    "build": "npm run build",
+    "start": "npm run start",
+    "smoke_url": "http://127.0.0.1:3001/api/health"
+  },
+  "subagents": 6,
+  "cost_usd": 0.3676
+}
