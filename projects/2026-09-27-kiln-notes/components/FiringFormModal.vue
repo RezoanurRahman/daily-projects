@@ -4,6 +4,11 @@ import type { Firing, FiringStatus } from '~/shared/types'
 import type { FiringDraft } from '~/composables/useKilnApi'
 import { FIRING_STATUSES, STATUS_LABELS } from '~/composables/useKilnApi'
 
+const PEAK_MIN = 800
+const PEAK_MAX = 2600
+const PIECES_MIN = 1
+const PIECES_MAX = 5000
+
 const props = withDefaults(
   defineProps<{
     firing?: Firing | null
@@ -32,8 +37,8 @@ const form = reactive<{
   kiln: string
   clayBody: string
   cone: string
-  peakTemperature: string | number
-  pieces: string | number
+  peakTemperature: string
+  pieces: string
   startedAt: string
   status: FiringStatus
   glazes: string
@@ -42,7 +47,10 @@ const form = reactive<{
   name: props.firing?.name ?? '',
   kiln: props.firing?.kiln ?? 'Kiln 1',
   clayBody: props.firing?.clayBody ?? '',
-  cone: props.firing?.cone ?? '',
+  cone:
+    typeof props.firing?.cone === 'number' && props.firing.cone > 0
+      ? String(props.firing.cone)
+      : '',
   peakTemperature:
     typeof props.firing?.peakTemperature === 'number' && props.firing.peakTemperature > 0
       ? String(props.firing.peakTemperature)
@@ -60,6 +68,8 @@ const form = reactive<{
 const errors = reactive<Record<string, string>>({
   name: '',
   kiln: '',
+  clayBody: '',
+  cone: '',
   peakTemperature: '',
   pieces: '',
   startedAt: ''
@@ -69,14 +79,32 @@ const dialogRef = ref<HTMLElement | null>(null)
 const nameInput = ref<HTMLInputElement | null>(null)
 let previouslyFocused: HTMLElement | null = null
 
-function rawValue(value: string | number): string {
-  return typeof value === 'number' ? (Number.isFinite(value) ? String(value) : '') : value.trim()
+/** Parses a numeric input into a finite, positive number, or null when it is not one. */
+function parsePositive(value: string): number | null {
+  const raw = value.trim()
+  if (!raw) return null
+  const parsed = Number(raw)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null
+}
+
+function parsePeak(value: string): number | null {
+  const peak = parsePositive(value)
+  return peak !== null && peak >= PEAK_MIN && peak <= PEAK_MAX ? peak : null
+}
+
+function parsePieces(value: string): number | null {
+  const pieces = parsePositive(value)
+  return pieces !== null && Number.isInteger(pieces) && pieces >= PIECES_MIN && pieces <= PIECES_MAX
+    ? pieces
+    : null
 }
 
 function validate(): boolean {
   const next: Record<string, string> = {
     name: '',
     kiln: '',
+    clayBody: '',
+    cone: '',
     peakTemperature: '',
     pieces: '',
     startedAt: ''
@@ -84,24 +112,29 @@ function validate(): boolean {
 
   if (!form.name.trim()) next.name = 'Give this firing a name.'
   if (!form.kiln.trim()) next.kiln = 'Which kiln is running this firing?'
+  if (!form.clayBody.trim()) next.clayBody = 'Add the clay body loaded in this firing.'
 
-  const peakRaw = rawValue(form.peakTemperature)
-  if (peakRaw) {
-    const peak = Number(peakRaw)
-    if (!Number.isFinite(peak) || peak < 800 || peak > 2600) {
-      next.peakTemperature = 'Use a peak between 800 and 2600 °F.'
-    }
+  if (!form.cone.trim()) {
+    next.cone = 'Add the cone you fired to.'
+  } else if (parsePositive(form.cone) === null) {
+    next.cone = 'Use a positive cone number, like 6 or 04.'
   }
 
-  const piecesRaw = rawValue(form.pieces)
-  if (piecesRaw) {
-    const pieces = Number(piecesRaw)
-    if (!Number.isInteger(pieces) || pieces < 0 || pieces > 5000) {
-      next.pieces = 'Use a whole number between 0 and 5000.'
-    }
+  if (!form.peakTemperature.trim()) {
+    next.peakTemperature = 'Add the peak temperature.'
+  } else if (parsePeak(form.peakTemperature) === null) {
+    next.peakTemperature = 'Use a peak between 800 and 2600 °F.'
   }
 
-  if (form.startedAt && Number.isNaN(Date.parse(form.startedAt))) {
+  if (!form.pieces.trim()) {
+    next.pieces = 'Add how many pieces went in.'
+  } else if (parsePieces(form.pieces) === null) {
+    next.pieces = 'Use a whole number between 1 and 5000.'
+  }
+
+  if (!form.startedAt) {
+    next.startedAt = 'Add when the kiln started.'
+  } else if (Number.isNaN(Date.parse(form.startedAt))) {
     next.startedAt = 'Pick a valid date and time.'
   }
 
@@ -110,19 +143,40 @@ function validate(): boolean {
 }
 
 watch(
-  () => [form.name, form.kiln, form.peakTemperature, form.pieces, form.startedAt],
+  () => [
+    form.name,
+    form.kiln,
+    form.clayBody,
+    form.cone,
+    form.peakTemperature,
+    form.pieces,
+    form.startedAt
+  ],
   () => {
     if (form.name.trim()) errors.name = ''
     if (form.kiln.trim()) errors.kiln = ''
-    if (rawValue(form.peakTemperature)) errors.peakTemperature = ''
-    if (rawValue(form.pieces)) errors.pieces = ''
-    if (form.startedAt) errors.startedAt = ''
+    if (form.clayBody.trim()) errors.clayBody = ''
+    if (parsePositive(form.cone) !== null) errors.cone = ''
+    if (parsePeak(form.peakTemperature) !== null) errors.peakTemperature = ''
+    if (parsePieces(form.pieces) !== null) errors.pieces = ''
+    if (form.startedAt && !Number.isNaN(Date.parse(form.startedAt))) errors.startedAt = ''
   }
 )
 
 function buildDraft(): FiringDraft {
-  const peakRaw = rawValue(form.peakTemperature)
-  const piecesRaw = rawValue(form.pieces)
+  const cone = parsePositive(form.cone)
+  const peakTemperature = parsePeak(form.peakTemperature)
+  const pieces = parsePieces(form.pieces)
+  const startedAt = new Date(form.startedAt)
+  if (
+    cone === null ||
+    peakTemperature === null ||
+    pieces === null ||
+    Number.isNaN(startedAt.getTime())
+  ) {
+    throw new Error('Cannot build a firing draft from invalid form values.')
+  }
+
   const glazes = form.glazes
     .split(',')
     .map((glaze) => glaze.trim())
@@ -133,16 +187,12 @@ function buildDraft(): FiringDraft {
     kiln: form.kiln.trim(),
     status: form.status,
     clayBody: form.clayBody.trim(),
-    cone: form.cone.trim(),
+    cone,
+    peakTemperature,
+    pieces,
+    startedAt: startedAt.toISOString(),
     glazes,
     notes: form.notes.trim()
-  }
-
-  if (peakRaw) draft.peakTemperature = Number(peakRaw)
-  if (piecesRaw) draft.pieces = Number(piecesRaw)
-  if (form.startedAt) draft.startedAt = new Date(form.startedAt).toISOString()
-  if (form.status === 'complete') {
-    draft.completedAt = props.firing?.completedAt || new Date().toISOString()
   }
 
   return draft
@@ -300,10 +350,16 @@ onBeforeUnmount(() => {
                 id="firing-clay"
                 v-model="form.clayBody"
                 class="input"
+                data-field="clayBody"
                 type="text"
                 autocomplete="off"
                 placeholder="Speckled stoneware"
+                :aria-invalid="Boolean(errors.clayBody)"
+                aria-describedby="firing-clay-error"
               />
+              <p v-if="errors.clayBody" id="firing-clay-error" class="field__error" role="alert">
+                {{ errors.clayBody }}
+              </p>
             </div>
 
             <div class="field">
@@ -312,10 +368,17 @@ onBeforeUnmount(() => {
                 id="firing-cone"
                 v-model="form.cone"
                 class="input"
+                data-field="cone"
                 type="text"
+                inputmode="decimal"
                 autocomplete="off"
                 placeholder="6 or 04"
+                :aria-invalid="Boolean(errors.cone)"
+                aria-describedby="firing-cone-error"
               />
+              <p v-if="errors.cone" id="firing-cone-error" class="field__error" role="alert">
+                {{ errors.cone }}
+              </p>
             </div>
 
             <div class="field">
@@ -353,7 +416,7 @@ onBeforeUnmount(() => {
                 data-field="pieces"
                 type="number"
                 inputmode="numeric"
-                min="0"
+                min="1"
                 max="5000"
                 step="1"
                 placeholder="24"
