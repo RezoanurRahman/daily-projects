@@ -6,7 +6,7 @@
   "backend": "Elysia 1 + Node adapter",
   "storage": "in-memory",
   "language": "typescript",
-  "status": "publishing",
+  "status": "accepted",
   "verdict": "accept",
   "highlights": [
     "Responsive Qwik dashboard with fleet, KPI, queue, activity, search, filters, drawers, modals, toasts, and accessible controls.",
@@ -27,5 +27,6 @@
     "smoke_url": "http://127.0.0.1:4173/api/health"
   },
   "subagents": 7,
-  "cost_usd": 0.4878
+  "cost_usd": 0.4878,
+  "repository_url": "https://github.com/RezoanurRahman/harborlog"
 }
