@@ -1,0 +1,31 @@
+{
+  "name": "Harborlog",
+  "slug": "harborlog",
+  "summary": "Harborlog is a polished local-first marina maintenance workspace built with Qwik, Vite, Elysia, and deterministic in-memory TypeScript storage. It supports vessel tracking, maintenance work queues, task details, parts checklists, activity history, responsive views, production serving, and documented local setup.",
+  "frontend": "Qwik 1 + Vite",
+  "backend": "Elysia 1 + Node adapter",
+  "storage": "in-memory",
+  "language": "typescript",
+  "status": "publishing",
+  "verdict": "accept",
+  "highlights": [
+    "Responsive Qwik dashboard with fleet, KPI, queue, activity, search, filters, drawers, modals, toasts, and accessible controls.",
+    "Typed Elysia API covering health, dashboard aggregation, vessel CRUD, task workflows, parts checklists, deletion, and activity logging.",
+    "Deterministic seed data demonstrates vessel statuses, task priorities, due and overdue work, completion metrics, and activity history.",
+    "35 Vitest tests cover API lifecycle behavior, validation, filters, dashboard aggregation, parts, deletion, and store isolation.",
+    "README, MIT license, ESLint/Prettier tooling, strict type checking, production build/start flow, and CI smoke testing are included."
+  ],
+  "known_issues": [],
+  "gates_passed": true,
+  "gates": {
+    "install": "npm install",
+    "lint": "npm run lint",
+    "typecheck": "npm run typecheck",
+    "test": "npm test",
+    "build": "npm run build",
+    "start": "npm start",
+    "smoke_url": "http://127.0.0.1:4173/api/health"
+  },
+  "subagents": 7,
+  "cost_usd": 0.4878
+}
