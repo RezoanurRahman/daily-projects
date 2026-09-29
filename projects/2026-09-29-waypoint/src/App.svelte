@@ -39,6 +39,7 @@
     completedStops: number;
     packingItems: number;
     packedItems: number;
+    packingReadiness: number;
     readiness: number;
   }
 
@@ -83,6 +84,7 @@
     completedStops: 0,
     packingItems: 0,
     packedItems: 0,
+    packingReadiness: 0,
     readiness: 0
   };
 
@@ -131,19 +133,24 @@
       completedStops: stops.filter((stop) => stop.completed).length,
       packingItems: packing.length,
       packedItems: packed,
+      packingReadiness: percent(packed, packing.length),
       readiness: percent(packed, packing.length)
     };
 
     const stats = payload?.stats;
     if (!stats) return local;
 
+    const packingItems = stats.totalPackingItems ?? local.packingItems;
+    const packedItems = stats.packedItems ?? local.packedItems;
+
     return {
       trips: stats.totalTrips ?? local.trips,
       activeTrips: stats.activeTrips ?? local.activeTrips,
       stops: stats.totalStops ?? local.stops,
       completedStops: stats.completedStops ?? local.completedStops,
-      packingItems: stats.totalPackingItems ?? local.packingItems,
-      packedItems: stats.packedItems ?? local.packedItems,
+      packingItems,
+      packedItems,
+      packingReadiness: percent(packedItems, packingItems),
       readiness: stats.readiness ?? local.readiness
     };
   }
@@ -404,16 +411,16 @@
         <div class="hero-aside">
           <div class="readiness">
             <p class="eyebrow">Packing readiness</p>
-            <p class="readiness-value">{totals.readiness}%</p>
+            <p class="readiness-value">{totals.packingReadiness}%</p>
             <div
               class="progress-track"
               role="progressbar"
               aria-label="Packing readiness"
               aria-valuemin="0"
               aria-valuemax="100"
-              aria-valuenow={totals.readiness}
+              aria-valuenow={totals.packingReadiness}
             >
-              <span class="progress-track-fill" style:width={`${totals.readiness}%`}></span>
+              <span class="progress-track-fill" style:width={`${totals.packingReadiness}%`}></span>
             </div>
             <p class="panel-subtitle">
               {totals.packedItems} of {totals.packingItems} items packed across all trips
