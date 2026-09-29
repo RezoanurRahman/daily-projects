@@ -6,15 +6,15 @@ your machine: no accounts, no external services, no API keys, and no database to
 
 ## Features
 
-- **Trip overview** — every trip with its dates, distance, traveller count and current status, plus a
-  dashboard rollup of what needs attention.
-- **Route stops** — ordered stops with arrival dates, nights, lodging and per-stop notes, so the drive
-  and the overnight stays stay in sync.
-- **Packing readiness** — per-trip packing lists grouped by category; readiness is derived from what is
-  already packed.
-- **Status workflow** — trips move through `planning`, `booked`, `active` and `completed` states, and
-  the workflow is reflected in the dashboard and the activity feed.
-- **Activity feed** — an append-only log of the edits that shaped a trip, newest first.
+- **Trip overview** — every trip with its origin-to-destination route, travel dates, stop count and
+  current status, plus a dashboard rollup of readiness and upcoming stops.
+- **Route stops** — stops along the route with a calendar date, kind (stay, food, scenic, fuel or
+  activity), optional note and completion flag, so the plan and the drive stay in sync.
+- **Packing readiness** — per-trip packing lists grouped by category, with readiness derived from
+  completed stops plus packed items.
+- **Status workflow** — trips move through `planning`, `ready`, `on-the-road` and `complete` states,
+  and the workflow is reflected in the dashboard and the activity feed.
+- **Activity feed** — an append-only log of the trip, stop and packing edits, newest first.
 
 ## Stack
 
@@ -64,9 +64,9 @@ All responses are JSON. The backend listens on `PORT` (default `4173`).
 | `GET`   | `/api/dashboard`                 | Rollup counts and trip readiness             |
 | `GET`   | `/api/activity`                  | Activity feed, newest first                  |
 | `POST`  | `/api/trips`                     | Create a trip                                |
-| `PATCH` | `/api/trips/:id`                 | Update trip fields, including status         |
+| `PATCH` | `/api/trips/:id`                 | Update a trip's status                       |
 | `POST`  | `/api/trips/:id/stops`           | Add a stop to a trip                         |
-| `PATCH` | `/api/trips/:id/stops/:stopId`   | Update or reorder a stop                     |
+| `PATCH` | `/api/trips/:id/stops/:stopId`   | Set a stop's completion state                |
 | `POST`  | `/api/trips/:id/packing`         | Add a packing item                           |
 | `PATCH` | `/api/trips/:id/packing/:itemId` | Update a packing item (for example `packed`) |
 
@@ -75,17 +75,16 @@ Unknown routes and invalid payloads return a JSON error body with an appropriate
 ## Deterministic in-memory behaviour
 
 - All data lives in memory in the server process; nothing is written to disk.
-- The store is seeded with the same fixture trips, stops, packing items and activity entries on every
-  boot, so ids, ordering and dashboard totals are reproducible from run to run.
-- Timestamps and derived values are computed deterministically, so repeated requests return the same
-  shape of response and tests never depend on wall-clock time or network access.
+- The store is seeded with the same fixture trips, stops, packing items and activity entries, with
+  fixed timestamps, on every boot, so ids, ordering and dashboard totals are reproducible from run to
+  run and tests never depend on wall-clock time or network access.
 
 ## Resetting
 
 Stop and restart the server (`Ctrl+C`, then `npm start`). The process rebuilds the seed data from
-scratch, so every create, update and delete made during the previous session is discarded and the
-original fixture trips return. Deleting `dist/` and re-running `npm run build` resets the frontend
-bundle as well; neither step requires any external service.
+scratch, so every create or update made during the previous session is discarded and the original
+fixture trips return. Rebuilding with `npm run build` regenerates the frontend assets in `dist/`; it
+does not touch the in-memory store, and neither step requires any external service.
 
 ## Project layout
 
