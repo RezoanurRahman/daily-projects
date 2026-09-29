@@ -126,15 +126,16 @@
     const stops = list.flatMap((trip) => trip.stops);
     const packing = list.flatMap((trip) => trip.packing);
     const packed = packing.filter((item) => item.packed).length;
+    const completedStops = stops.filter((stop) => stop.completed).length;
     const local: Totals = {
       trips: list.length,
       activeTrips: list.filter((trip) => trip.status !== 'complete').length,
       stops: stops.length,
-      completedStops: stops.filter((stop) => stop.completed).length,
+      completedStops,
       packingItems: packing.length,
       packedItems: packed,
       packingReadiness: percent(packed, packing.length),
-      readiness: percent(packed, packing.length)
+      readiness: percent(completedStops + packed, stops.length + packing.length)
     };
 
     const stats = payload?.stats;
@@ -142,16 +143,20 @@
 
     const packingItems = stats.totalPackingItems ?? local.packingItems;
     const packedItems = stats.packedItems ?? local.packedItems;
+    const resolvedStops = stats.totalStops ?? local.stops;
+    const resolvedCompletedStops = stats.completedStops ?? local.completedStops;
 
     return {
       trips: stats.totalTrips ?? local.trips,
       activeTrips: stats.activeTrips ?? local.activeTrips,
-      stops: stats.totalStops ?? local.stops,
-      completedStops: stats.completedStops ?? local.completedStops,
+      stops: resolvedStops,
+      completedStops: resolvedCompletedStops,
       packingItems,
       packedItems,
       packingReadiness: percent(packedItems, packingItems),
-      readiness: stats.readiness ?? local.readiness
+      readiness:
+        stats.readiness ??
+        percent(resolvedCompletedStops + packedItems, resolvedStops + packingItems)
     };
   }
 
