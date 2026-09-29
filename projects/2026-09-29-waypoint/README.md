@@ -10,8 +10,9 @@ your machine: no accounts, no external services, no API keys, and no database to
   current status, plus a dashboard rollup of readiness and upcoming stops.
 - **Route stops** — stops along the route with a calendar date, kind (stay, food, scenic, fuel or
   activity), optional note and completion flag, so the plan and the drive stay in sync.
-- **Packing readiness** — per-trip packing lists grouped by category, with readiness derived from
-  completed stops plus packed items.
+- **Packing checklists** — per-trip packing lists grouped by category. The dashboard and each trip
+  detail view report an overall `readiness` metric that combines completed route stops with packed
+  checklist items.
 - **Status workflow** — trips move through `planning`, `ready`, `on-the-road` and `complete` states,
   and the workflow is reflected in the dashboard and the activity feed.
 - **Activity feed** — an append-only log of the trip, stop and packing edits, newest first.
