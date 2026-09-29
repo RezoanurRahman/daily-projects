@@ -1,15 +1,15 @@
-import Router from "@koa/router";
-import type { Context } from "koa";
+import Router from '@koa/router';
+import type { Context } from 'koa';
 import type {
   CreatePackItemInput,
   CreateStopInput,
   CreateTripInput,
   PackCategory,
   StopKind,
-  TripStatus,
-} from "./types.js";
-import { PACK_CATEGORIES, STOP_KINDS, TRIP_STATUSES } from "./types.js";
-import { WaypointStore } from "./store.js";
+  TripStatus
+} from './types.js';
+import { PACK_CATEGORIES, STOP_KINDS, TRIP_STATUSES } from './types.js';
+import { WaypointStore } from './store.js';
 
 /** Error with an HTTP status that index.ts turns into a JSON response. */
 export class ApiError extends Error {
@@ -17,7 +17,7 @@ export class ApiError extends Error {
 
   constructor(status: number, message: string) {
     super(message);
-    this.name = "ApiError";
+    this.name = 'ApiError';
     this.status = status;
   }
 }
@@ -29,7 +29,7 @@ const HEX_COLOR_PATTERN = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
 function readBody(ctx: Context): Record<string, unknown> {
   const body = (ctx.request as unknown as { body?: unknown }).body;
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return {};
   }
   return body as Record<string, unknown>;
@@ -38,19 +38,15 @@ function readBody(ctx: Context): Record<string, unknown> {
 function readParam(ctx: Context, name: string): string {
   const params = (ctx as Context & { params?: Record<string, string> }).params;
   const value = params?.[name];
-  if (typeof value !== "string" || value.length === 0) {
+  if (typeof value !== 'string' || value.length === 0) {
     throw new ApiError(400, `Missing route parameter: ${name}`);
   }
   return value;
 }
 
-function requireString(
-  body: Record<string, unknown>,
-  field: string,
-  maxLength = 200,
-): string {
+function requireString(body: Record<string, unknown>, field: string, maxLength = 200): string {
   const value = body[field];
-  if (typeof value !== "string") {
+  if (typeof value !== 'string') {
     throw new ApiError(400, `${field} is required and must be a string`);
   }
   const trimmed = value.trim();
@@ -58,10 +54,7 @@ function requireString(
     throw new ApiError(400, `${field} must not be empty`);
   }
   if (trimmed.length > maxLength) {
-    throw new ApiError(
-      400,
-      `${field} must be ${maxLength} characters or fewer`,
-    );
+    throw new ApiError(400, `${field} must be ${maxLength} characters or fewer`);
   }
   return trimmed;
 }
@@ -69,13 +62,13 @@ function requireString(
 function optionalString(
   body: Record<string, unknown>,
   field: string,
-  maxLength = 200,
+  maxLength = 200
 ): string | undefined {
   const value = body[field];
   if (value === undefined || value === null) {
     return undefined;
   }
-  if (typeof value !== "string") {
+  if (typeof value !== 'string') {
     throw new ApiError(400, `${field} must be a string`);
   }
   const trimmed = value.trim();
@@ -83,18 +76,14 @@ function optionalString(
     return undefined;
   }
   if (trimmed.length > maxLength) {
-    throw new ApiError(
-      400,
-      `${field} must be ${maxLength} characters or fewer`,
-    );
+    throw new ApiError(400, `${field} must be ${maxLength} characters or fewer`);
   }
   return trimmed;
 }
 
 function requireIsoDate(body: Record<string, unknown>, field: string): string {
   const value = requireString(body, field, 40);
-  const matchesIsoShape =
-    ISO_DATE_PATTERN.test(value) || ISO_DATE_TIME_PATTERN.test(value);
+  const matchesIsoShape = ISO_DATE_PATTERN.test(value) || ISO_DATE_TIME_PATTERN.test(value);
   if (!matchesIsoShape || Number.isNaN(Date.parse(value))) {
     throw new ApiError(400, `${field} must be an ISO date such as 2026-10-10`);
   }
@@ -104,14 +93,11 @@ function requireIsoDate(body: Record<string, unknown>, field: string): string {
 function requireEnumValue<T extends string>(
   body: Record<string, unknown>,
   field: string,
-  allowed: readonly T[],
+  allowed: readonly T[]
 ): T {
   const value = body[field];
-  if (
-    typeof value !== "string" ||
-    !(allowed as readonly string[]).includes(value)
-  ) {
-    throw new ApiError(400, `${field} must be one of: ${allowed.join(", ")}`);
+  if (typeof value !== 'string' || !(allowed as readonly string[]).includes(value)) {
+    throw new ApiError(400, `${field} must be one of: ${allowed.join(', ')}`);
   }
   return value as T;
 }
@@ -119,7 +105,7 @@ function requireEnumValue<T extends string>(
 function optionalEnumValue<T extends string>(
   body: Record<string, unknown>,
   field: string,
-  allowed: readonly T[],
+  allowed: readonly T[]
 ): T | undefined {
   if (body[field] === undefined || body[field] === null) {
     return undefined;
@@ -129,36 +115,36 @@ function optionalEnumValue<T extends string>(
 
 function requireBoolean(body: Record<string, unknown>, field: string): boolean {
   const value = body[field];
-  if (typeof value !== "boolean") {
+  if (typeof value !== 'boolean') {
     throw new ApiError(400, `${field} must be a boolean`);
   }
   return value;
 }
 
 function parseCreateTrip(body: Record<string, unknown>): CreateTripInput {
-  const departureDate = requireIsoDate(body, "departureDate");
-  const returnDate = requireIsoDate(body, "returnDate");
+  const departureDate = requireIsoDate(body, 'departureDate');
+  const returnDate = requireIsoDate(body, 'returnDate');
   if (Date.parse(returnDate) < Date.parse(departureDate)) {
-    throw new ApiError(400, "returnDate must be on or after departureDate");
+    throw new ApiError(400, 'returnDate must be on or after departureDate');
   }
 
   const input: CreateTripInput = {
-    name: requireString(body, "name", 120),
-    tagline: requireString(body, "tagline", 160),
-    origin: requireString(body, "origin", 120),
-    destination: requireString(body, "destination", 120),
+    name: requireString(body, 'name', 120),
+    tagline: requireString(body, 'tagline', 160),
+    origin: requireString(body, 'origin', 120),
+    destination: requireString(body, 'destination', 120),
     departureDate,
-    returnDate,
+    returnDate
   };
 
-  const status = optionalEnumValue(body, "status", TRIP_STATUSES);
+  const status = optionalEnumValue(body, 'status', TRIP_STATUSES);
   if (status) {
     input.status = status;
   }
-  const coverColor = optionalString(body, "coverColor", 32);
+  const coverColor = optionalString(body, 'coverColor', 32);
   if (coverColor) {
     if (!HEX_COLOR_PATTERN.test(coverColor)) {
-      throw new ApiError(400, "coverColor must be a hex color such as #2e6f8e");
+      throw new ApiError(400, 'coverColor must be a hex color such as #2e6f8e');
     }
     input.coverColor = coverColor;
   }
@@ -167,24 +153,22 @@ function parseCreateTrip(body: Record<string, unknown>): CreateTripInput {
 
 function parseCreateStop(body: Record<string, unknown>): CreateStopInput {
   const input: CreateStopInput = {
-    title: requireString(body, "title", 120),
-    location: requireString(body, "location", 160),
-    date: requireIsoDate(body, "date"),
-    kind: requireEnumValue<StopKind>(body, "kind", STOP_KINDS),
+    title: requireString(body, 'title', 120),
+    location: requireString(body, 'location', 160),
+    date: requireIsoDate(body, 'date'),
+    kind: requireEnumValue<StopKind>(body, 'kind', STOP_KINDS)
   };
-  const note = optionalString(body, "note", 500);
+  const note = optionalString(body, 'note', 500);
   if (note) {
     input.note = note;
   }
   return input;
 }
 
-function parseCreatePackItem(
-  body: Record<string, unknown>,
-): CreatePackItemInput {
+function parseCreatePackItem(body: Record<string, unknown>): CreatePackItemInput {
   return {
-    label: requireString(body, "label", 120),
-    category: requireEnumValue<PackCategory>(body, "category", PACK_CATEGORIES),
+    label: requireString(body, 'label', 120),
+    category: requireEnumValue<PackCategory>(body, 'category', PACK_CATEGORIES)
   };
 }
 
@@ -193,40 +177,34 @@ function parseCreatePackItem(
  *
  * @param store Optional store instance; tests can pass their own.
  */
-export function createRouter(
-  store: WaypointStore = new WaypointStore(),
-): Router {
-  const router = new Router({ prefix: "/api" });
+export function createRouter(store: WaypointStore = new WaypointStore()): Router {
+  const router = new Router({ prefix: '/api' });
 
-  router.get("/health", (ctx) => {
-    ctx.body = { status: "ok", service: "waypoint" };
+  router.get('/health', (ctx) => {
+    ctx.body = { status: 'ok', service: 'waypoint' };
   });
 
-  router.get("/trips", (ctx) => {
+  router.get('/trips', (ctx) => {
     ctx.body = { trips: store.listTrips() };
   });
 
-  router.get("/dashboard", (ctx) => {
+  router.get('/dashboard', (ctx) => {
     ctx.body = store.getDashboard();
   });
 
-  router.get("/activity", (ctx) => {
+  router.get('/activity', (ctx) => {
     ctx.body = { activity: store.listActivity() };
   });
 
-  router.post("/trips", (ctx) => {
+  router.post('/trips', (ctx) => {
     const trip = store.createTrip(parseCreateTrip(readBody(ctx)));
     ctx.status = 201;
     ctx.body = { trip };
   });
 
-  router.patch("/trips/:id", (ctx) => {
-    const id = readParam(ctx, "id");
-    const status = requireEnumValue<TripStatus>(
-      readBody(ctx),
-      "status",
-      TRIP_STATUSES,
-    );
+  router.patch('/trips/:id', (ctx) => {
+    const id = readParam(ctx, 'id');
+    const status = requireEnumValue<TripStatus>(readBody(ctx), 'status', TRIP_STATUSES);
     const trip = store.updateTripStatus(id, status);
     if (!trip) {
       throw new ApiError(404, `Trip "${id}" was not found`);
@@ -234,8 +212,8 @@ export function createRouter(
     ctx.body = { trip };
   });
 
-  router.post("/trips/:id/stops", (ctx) => {
-    const id = readParam(ctx, "id");
+  router.post('/trips/:id/stops', (ctx) => {
+    const id = readParam(ctx, 'id');
     const input = parseCreateStop(readBody(ctx));
     const stop = store.addStop(id, input);
     if (!stop) {
@@ -245,10 +223,10 @@ export function createRouter(
     ctx.body = { stop };
   });
 
-  router.patch("/trips/:id/stops/:stopId", (ctx) => {
-    const id = readParam(ctx, "id");
-    const stopId = readParam(ctx, "stopId");
-    const completed = requireBoolean(readBody(ctx), "completed");
+  router.patch('/trips/:id/stops/:stopId', (ctx) => {
+    const id = readParam(ctx, 'id');
+    const stopId = readParam(ctx, 'stopId');
+    const completed = requireBoolean(readBody(ctx), 'completed');
     if (!store.getTrip(id)) {
       throw new ApiError(404, `Trip "${id}" was not found`);
     }
@@ -259,8 +237,8 @@ export function createRouter(
     ctx.body = { stop };
   });
 
-  router.post("/trips/:id/packing", (ctx) => {
-    const id = readParam(ctx, "id");
+  router.post('/trips/:id/packing', (ctx) => {
+    const id = readParam(ctx, 'id');
     const input = parseCreatePackItem(readBody(ctx));
     const item = store.addPackItem(id, input);
     if (!item) {
@@ -270,10 +248,10 @@ export function createRouter(
     ctx.body = { item };
   });
 
-  router.patch("/trips/:id/packing/:itemId", (ctx) => {
-    const id = readParam(ctx, "id");
-    const itemId = readParam(ctx, "itemId");
-    const packed = requireBoolean(readBody(ctx), "packed");
+  router.patch('/trips/:id/packing/:itemId', (ctx) => {
+    const id = readParam(ctx, 'id');
+    const itemId = readParam(ctx, 'itemId');
+    const packed = requireBoolean(readBody(ctx), 'packed');
     if (!store.getTrip(id)) {
       throw new ApiError(404, `Trip "${id}" was not found`);
     }

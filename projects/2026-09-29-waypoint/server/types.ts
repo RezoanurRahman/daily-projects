@@ -5,52 +5,31 @@
  * can render it without adapters.
  */
 
-export const TRIP_STATUSES = [
-  "planning",
-  "ready",
-  "on-the-road",
-  "complete",
-] as const;
+export const TRIP_STATUSES = ['planning', 'ready', 'on-the-road', 'complete'] as const;
 
 export type TripStatus = (typeof TRIP_STATUSES)[number];
 
-export const STOP_KINDS = [
-  "stay",
-  "food",
-  "scenic",
-  "fuel",
-  "activity",
-] as const;
+export const STOP_KINDS = ['stay', 'food', 'scenic', 'fuel', 'activity'] as const;
 
 export type StopKind = (typeof STOP_KINDS)[number];
 
-export const PACK_CATEGORIES = [
-  "essentials",
-  "car",
-  "comfort",
-  "activity",
-] as const;
+export const PACK_CATEGORIES = ['essentials', 'car', 'comfort', 'activity'] as const;
 
 export type PackCategory = (typeof PACK_CATEGORIES)[number];
 
 export const ACTIVITY_TYPES = [
-  "trip-created",
-  "trip-updated",
-  "stop-added",
-  "stop-updated",
-  "packing-added",
-  "packing-updated",
+  'trip-created',
+  'trip-updated',
+  'stop-added',
+  'stop-updated',
+  'packing-added',
+  'packing-updated'
 ] as const;
 
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];
 
-function includesValue<T extends string>(
-  values: readonly T[],
-  value: unknown,
-): value is T {
-  return (
-    typeof value === "string" && (values as readonly string[]).includes(value)
-  );
+function includesValue<T extends string>(values: readonly T[], value: unknown): value is T {
+  return typeof value === 'string' && (values as readonly string[]).includes(value);
 }
 
 export function isTripStatus(value: unknown): value is TripStatus {

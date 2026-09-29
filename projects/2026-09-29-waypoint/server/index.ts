@@ -1,20 +1,16 @@
-import path from "node:path";
-import { readFile } from "node:fs/promises";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import Koa from "koa";
-import type { Context } from "koa";
-import bodyParser from "koa-bodyparser";
-import serve from "koa-static";
-import { ApiError, createRouter } from "./routes.js";
-import { WaypointStore } from "./store.js";
+import path from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import Koa from 'koa';
+import type { Context } from 'koa';
+import bodyParser from 'koa-bodyparser';
+import serve from 'koa-static';
+import { ApiError, createRouter } from './routes.js';
+import { WaypointStore } from './store.js';
 
 export const DEFAULT_PORT = 4173;
 
-const DIST_DIR = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
-  "dist",
-);
+const DIST_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 
 interface ErrorWithStatus extends Error {
   status?: number;
@@ -27,15 +23,12 @@ function statusFor(error: unknown): number {
   if (error instanceof ApiError) {
     return error.status;
   }
-  if (error && typeof error === "object") {
+  if (error && typeof error === 'object') {
     const candidate = error as ErrorWithStatus;
-    if (typeof candidate.status === "number" && candidate.status >= 400) {
+    if (typeof candidate.status === 'number' && candidate.status >= 400) {
       return candidate.status;
     }
-    if (
-      typeof candidate.statusCode === "number" &&
-      candidate.statusCode >= 400
-    ) {
+    if (typeof candidate.statusCode === 'number' && candidate.statusCode >= 400) {
       return candidate.statusCode;
     }
   }
@@ -44,25 +37,25 @@ function statusFor(error: unknown): number {
 
 function messageFor(error: unknown, status: number): string {
   if (status >= 500) {
-    return "Internal Server Error";
+    return 'Internal Server Error';
   }
-  if (error && typeof error === "object") {
+  if (error && typeof error === 'object') {
     const candidate = error as ErrorWithStatus;
     if (
-      candidate.type === "entity.parse.failed" ||
+      candidate.type === 'entity.parse.failed' ||
       (status === 400 && error instanceof SyntaxError)
     ) {
-      return "Request body must be valid JSON";
+      return 'Request body must be valid JSON';
     }
-    if (typeof candidate.message === "string" && candidate.message.length > 0) {
+    if (typeof candidate.message === 'string' && candidate.message.length > 0) {
       return candidate.message;
     }
   }
-  return "Request failed";
+  return 'Request failed';
 }
 
 function headersFor(error: unknown): Record<string, string> | undefined {
-  if (error && typeof error === "object") {
+  if (error && typeof error === 'object') {
     return (error as ErrorWithStatus).headers;
   }
   return undefined;
@@ -70,15 +63,14 @@ function headersFor(error: unknown): Record<string, string> | undefined {
 
 async function sendAppShell(ctx: Context): Promise<void> {
   try {
-    const html = await readFile(path.join(DIST_DIR, "index.html"), "utf8");
-    ctx.type = "html";
+    const html = await readFile(path.join(DIST_DIR, 'index.html'), 'utf8');
+    ctx.type = 'html';
     ctx.body = html;
   } catch {
     ctx.status = 404;
     ctx.body = {
-      error: "Not found",
-      message:
-        'The frontend build is missing. Run "npm run build" to create dist/.',
+      error: 'Not found',
+      message: 'The frontend build is missing. Run "npm run build" to create dist/.'
     };
   }
 }
@@ -110,12 +102,12 @@ export function createApp(store: WaypointStore = new WaypointStore()): Koa {
         }
       }
       if (status >= 500) {
-        ctx.app.emit("error", error, ctx);
+        ctx.app.emit('error', error, ctx);
       }
     }
   });
 
-  app.use(bodyParser({ enableTypes: ["json"], jsonLimit: "1mb" }));
+  app.use(bodyParser({ enableTypes: ['json'], jsonLimit: '1mb' }));
 
   const router = createRouter(store);
   app.use(router.routes());
@@ -124,22 +116,22 @@ export function createApp(store: WaypointStore = new WaypointStore()): Koa {
   app.use(serve(DIST_DIR));
 
   app.use(async (ctx) => {
-    if (ctx.path === "/api" || ctx.path.startsWith("/api/")) {
+    if (ctx.path === '/api' || ctx.path.startsWith('/api/')) {
       ctx.status = 404;
       ctx.body = {
-        error: "Not found",
-        message: `No API route for ${ctx.method} ${ctx.path}`,
+        error: 'Not found',
+        message: `No API route for ${ctx.method} ${ctx.path}`
       };
       return;
     }
-    if (ctx.method === "GET" || ctx.method === "HEAD") {
+    if (ctx.method === 'GET' || ctx.method === 'HEAD') {
       await sendAppShell(ctx);
       return;
     }
     ctx.status = 404;
     ctx.body = {
-      error: "Not found",
-      message: `No route for ${ctx.method} ${ctx.path}`,
+      error: 'Not found',
+      message: `No route for ${ctx.method} ${ctx.path}`
     };
   });
 
@@ -159,7 +151,7 @@ function isMainModule(): boolean {
 }
 
 if (isMainModule()) {
-  const parsedPort = Number.parseInt(process.env.PORT ?? "", 10);
+  const parsedPort = Number.parseInt(process.env.PORT ?? '', 10);
   const port = Number.isNaN(parsedPort) ? DEFAULT_PORT : parsedPort;
   const app = createApp();
   app.listen(port, () => {
