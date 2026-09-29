@@ -6,7 +6,7 @@
   "backend": "Koa 3 + @koa/router",
   "storage": "in-memory",
   "language": "typescript",
-  "status": "publishing",
+  "status": "accepted",
   "verdict": "accept",
   "highlights": [
     "Typed Koa API with validated trip, stop, packing, status, dashboard, activity, and health endpoints backed by deterministic in-memory storage.",
@@ -27,5 +27,6 @@
     "smoke_url": "http://127.0.0.1:4173/api/health"
   },
   "subagents": 10,
-  "cost_usd": 0.4236
+  "cost_usd": 0.4236,
+  "repository_url": "https://github.com/RezoanurRahman/waypoint"
 }

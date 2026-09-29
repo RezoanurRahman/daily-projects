@@ -1,9 +1,0 @@
-{
-  "name": "Waypoint",
-  "slug": "waypoint",
-  "summary": "Waypoint is a local-first road-trip planner for shaping itineraries, tracking stop details, and checking trip readiness. It pairs a polished Svelte dashboard with a typed Koa API and deterministic in-memory storage.",
-  "frontend": "Svelte 5 + Vite",
-  "backend": "Koa 3 + @koa/router",
-  "storage": "in-memory",
-  "language": "typescript"
-}
