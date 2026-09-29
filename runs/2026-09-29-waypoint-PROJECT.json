@@ -1,0 +1,31 @@
+{
+  "name": "Waypoint",
+  "slug": "waypoint",
+  "summary": "Waypoint is a polished local-first road-trip planner built with Svelte 5, Vite, Koa 3, and TypeScript. It provides seeded trip planning, route stops, packing checklists, readiness metrics, status workflows, activity history, responsive views, and production serving without external services.",
+  "frontend": "Svelte 5 + Vite",
+  "backend": "Koa 3 + @koa/router",
+  "storage": "in-memory",
+  "language": "typescript",
+  "status": "publishing",
+  "verdict": "accept",
+  "highlights": [
+    "Typed Koa API with validated trip, stop, packing, status, dashboard, activity, and health endpoints backed by deterministic in-memory storage.",
+    "Responsive Svelte dashboard with search and status filters, trip detail views, inline stop and packing forms, modal trip creation, progress indicators, and accessible controls.",
+    "Production Koa server serves the compiled frontend with SPA fallback and configurable PORT support.",
+    "Automated quality setup includes ESLint, Prettier, svelte-check, TypeScript, Vitest, Vite build, npm start, README quick start, MIT license, and matching GitHub Actions CI.",
+    "All quality gates passed: install, lint, typecheck, 41 unit tests, build, and health smoke test."
+  ],
+  "known_issues": [],
+  "gates_passed": true,
+  "gates": {
+    "install": "npm ci",
+    "lint": "npm run lint",
+    "typecheck": "npm run typecheck",
+    "test": "npm test",
+    "build": "npm run build",
+    "start": "npm start",
+    "smoke_url": "http://127.0.0.1:4173/api/health"
+  },
+  "subagents": 10,
+  "cost_usd": 0.4236
+}
