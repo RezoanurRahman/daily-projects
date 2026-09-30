@@ -1,0 +1,9 @@
+{
+  "name": "Rallyboard",
+  "slug": "rallyboard",
+  "summary": "Rallyboard is a local-first tournament desk for organizing community competitions, scheduling matches, recording scores, and keeping every bracket decision visible. It pairs a no-dependency TypeScript interface with a small Node HTTP API and deterministic in-memory storage.",
+  "frontend": "Vanilla TypeScript + Vite",
+  "backend": "Node HTTP",
+  "storage": "in-memory",
+  "language": "typescript"
+}
