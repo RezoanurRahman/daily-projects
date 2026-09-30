@@ -6,7 +6,7 @@
   "backend": "Node HTTP",
   "storage": "in-memory",
   "language": "typescript",
-  "status": "publishing",
+  "status": "accepted",
   "verdict": "accept",
   "highlights": [
     "Responsive tournament dashboard with event switching, match status filters, progress metrics, roster management, dialogs, validation, and accessible interaction states.",
@@ -27,5 +27,6 @@
     "smoke_url": "http://127.0.0.1:4173/api/health"
   },
   "subagents": 6,
-  "cost_usd": 0.2859
+  "cost_usd": 0.2859,
+  "repository_url": "https://github.com/RezoanurRahman/rallyboard"
 }
