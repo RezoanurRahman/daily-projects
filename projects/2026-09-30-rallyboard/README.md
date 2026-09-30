@@ -2,7 +2,7 @@
 
 Rallyboard is a local-first tournament desk for community competitions. It keeps the whole
 event in one place: register the field, schedule matches, record scores, and watch the
-standings update from the results you enter. Everything runs on your machine, there is no
+dashboard update from the results you enter. Everything runs on your machine, there is no
 account system, no external service, and no API key to configure.
 
 The project is a portfolio-quality reference app built on a deliberately small stack: a
@@ -12,14 +12,15 @@ dependencies; the toolchain exists purely for development.
 
 ## Feature set
 
-- **Tournament desk** - create tournaments, review everything you have run, and open a
-  tournament to work on it.
+- **Event desk** - create events, review everything you have run, and open an event to
+  work on it.
 - **Participant roster** - register players or teams and keep the field up to date.
 - **Match scheduling** - add fixtures and keep the order of play visible.
-- **Result entry** - record scores for scheduled matches through the API rather than editing
-  state by hand.
-- **Live standings** - standings are computed from recorded results, so every table is
-  traceable back to the matches that produced it.
+- **Result entry** - patch a match's status, scores, and winner through the API rather than
+  editing state by hand.
+- **Live dashboard** - dashboard metrics, the match board, and the activity feed are
+  computed from recorded results, so every number is traceable back to the matches that
+  produced it.
 - **Deterministic seed data** - each start loads the same seed fixture, which keeps demos
   reproducible and tests stable.
 - **Local-first workflow** - the UI talks to a JSON API on the same origin in production and
@@ -97,30 +98,34 @@ tests/                Vitest suites (Node environment)
 ## API overview
 
 All endpoints live under `/api`, accept and return JSON, and use standard HTTP status codes
-(`400` for invalid input, `404` for unknown resources).
+(`400` for invalid input, `404` for unknown resources, and `405` for unsupported methods).
+Successful creates return `201`; other successful requests return `200`.
 
-| Method   | Path                                               | Purpose                                            |
-| -------- | -------------------------------------------------- | -------------------------------------------------- |
-| `GET`    | `/api/health`                                      | Liveness probe for scripts and smoke tests.        |
-| `GET`    | `/api/tournaments`                                 | List tournaments with summary counts.              |
-| `POST`   | `/api/tournaments`                                 | Create a tournament.                               |
-| `GET`    | `/api/tournaments/:id`                             | Read one tournament with participants and matches. |
-| `PATCH`  | `/api/tournaments/:id`                             | Update tournament details or status.               |
-| `DELETE` | `/api/tournaments/:id`                             | Delete a tournament.                               |
-| `POST`   | `/api/tournaments/:id/participants`                | Register a participant.                            |
-| `DELETE` | `/api/tournaments/:id/participants/:participantId` | Withdraw a participant.                            |
-| `POST`   | `/api/tournaments/:id/matches`                     | Schedule a match.                                  |
-| `POST`   | `/api/tournaments/:id/matches/:matchId/result`     | Record a result and trigger a standings recompute. |
-| `GET`    | `/api/tournaments/:id/standings`                   | Read the standings computed from recorded results. |
+The API supports creating events, adding participants to an event's roster, scheduling
+matches, and patching a match's status, scores, and winner. Events cannot be updated or
+deleted after creation, and there are no delete routes. Because storage is in-memory, any
+events, participants, or results you add are reset when the server restarts.
+
+| Method  | Path                           | Purpose                                                      |
+| ------- | ------------------------------ | ------------------------------------------------------------ |
+| `GET`   | `/api/health`                  | Liveness probe for scripts and smoke tests.                  |
+| `GET`   | `/api/dashboard`               | Dashboard metrics, events, match board, and recent activity. |
+| `GET`   | `/api/activity`                | Recent activity feed.                                        |
+| `GET`   | `/api/events`                  | List events with participant and match counts.               |
+| `POST`  | `/api/events`                  | Create an event.                                             |
+| `GET`   | `/api/events/:id`              | Read one event with its participants, matches, and activity. |
+| `POST`  | `/api/events/:id/participants` | Add a participant to the event roster.                       |
+| `POST`  | `/api/events/:id/matches`      | Schedule a match.                                            |
+| `PATCH` | `/api/matches/:id`             | Update a match's status, scores, and winner.                 |
 
 ## Deterministic in-memory persistence
 
 Rallyboard stores everything in memory. The store is seeded from a deterministic fixture when
-the server boots, so a fresh start always shows the same tournaments, participants, and
-matches. Two consequences are worth knowing:
+the server boots, so a fresh start always shows the same events, participants, and matches.
+Two consequences are worth knowing:
 
-- **Restarting the server resets the data.** Any tournaments, participants, or results you
-  added since the last start are replaced by the seed data. There is no file to delete and no
+- **Restarting the server resets the data.** Any events, participants, or results you added
+  since the last start are replaced by the seed data. There is no file to delete and no
   database to migrate.
 - **The same request sequence produces the same state.** Nothing depends on time, randomness,
   or network access at runtime, which is what makes the test suite reliable and the server
