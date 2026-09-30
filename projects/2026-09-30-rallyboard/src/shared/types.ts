@@ -8,20 +8,20 @@
  * nullable.
  */
 
-export type EventStatus = "draft" | "active" | "complete";
+export type EventStatus = 'draft' | 'active' | 'complete';
 
-export type MatchStatus = "scheduled" | "live" | "complete";
+export type MatchStatus = 'scheduled' | 'live' | 'complete';
 
-export type ActivityKind = "event" | "participant" | "match";
+export type ActivityKind = 'event' | 'participant' | 'match';
 
 /** Palette token shared by event/participant accents and activity tones. */
-export type Tone = "blue" | "green" | "orange" | "purple";
+export type Tone = 'blue' | 'green' | 'orange' | 'purple';
 
 /** Filter value for event and match lists: a concrete status, or no filter. */
-export type EventStatusFilter = EventStatus | "all";
+export type EventStatusFilter = EventStatus | 'all';
 
 /** Filter value for event and match lists: a concrete status, or no filter. */
-export type MatchStatusFilter = MatchStatus | "all";
+export type MatchStatusFilter = MatchStatus | 'all';
 
 export interface TournamentEvent {
   id: string;
@@ -117,7 +117,7 @@ export interface EventListResponse {
 }
 
 export interface HealthResponse {
-  status: "ok";
+  status: 'ok';
   service?: string;
   /** Seconds since the server process started. */
   uptimeSeconds?: number;
