@@ -6,7 +6,7 @@
   "backend": "Express 5",
   "storage": "in-memory",
   "language": "typescript",
-  "status": "publishing",
+  "status": "accepted",
   "verdict": "accept",
   "highlights": [
     "Responsive Hyperapp dashboard with market selection, overview, vendors, setup, creation forms, filtering, check-in controls, progress tracking, and accessible states.",
@@ -27,5 +27,6 @@
     "smoke_url": "http://127.0.0.1:3000/api/health"
   },
   "subagents": 9,
-  "cost_usd": 0.4855
+  "cost_usd": 0.4855,
+  "repository_url": "https://github.com/RezoanurRahman/stallmate"
 }
