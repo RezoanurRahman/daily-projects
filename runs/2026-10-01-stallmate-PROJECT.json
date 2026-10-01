@@ -1,0 +1,31 @@
+{
+  "name": "Stallmate",
+  "slug": "stallmate",
+  "summary": "Built Stallmate, a polished local-first weekend market operations desk using Hyperapp 2, Vite, Express 5, and deterministic in-memory TypeScript storage. It supports market planning, vendor rosters, stall assignments, setup checklists, readiness metrics, status workflows, activity history, and production serving with documented setup.",
+  "frontend": "Hyperapp 2 + Vite",
+  "backend": "Express 5",
+  "storage": "in-memory",
+  "language": "typescript",
+  "status": "publishing",
+  "verdict": "accept",
+  "highlights": [
+    "Responsive Hyperapp dashboard with market selection, overview, vendors, setup, creation forms, filtering, check-in controls, progress tracking, and accessible states.",
+    "Express API with deterministic seed data, health endpoint, validation, mutation activity logging, SPA fallback, and security-minded headers.",
+    "Vitest and Supertest coverage for store relationships, metrics, mutations, validation, filtering, and API responses.",
+    "ESLint, Prettier, strict TypeScript, Vite build, npm start smoke testing, MIT license, README, and GitHub Actions CI workflow.",
+    "Verified development proxy flow and production serving; all quality gates passed successfully."
+  ],
+  "known_issues": [],
+  "gates_passed": true,
+  "gates": {
+    "install": "npm install",
+    "lint": "npm run lint",
+    "typecheck": "npm run typecheck",
+    "test": "npm test",
+    "build": "npm run build",
+    "start": "npm start",
+    "smoke_url": "http://127.0.0.1:3000/api/health"
+  },
+  "subagents": 9,
+  "cost_usd": 0.4855
+}
