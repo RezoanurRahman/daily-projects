@@ -1,9 +1,0 @@
-{
-  "name": "Batchday",
-  "slug": "batchday",
-  "summary": "Batchday is a local-first meal prep planner for turning a busy week into a calm prep list. It combines a warm, practical dashboard with batch planning, pantry-aware shopping, progress tracking, and a transparent activity trail.",
-  "frontend": "React 19 + Vite",
-  "backend": "Polka 1 + Node HTTP",
-  "storage": "in-memory",
-  "language": "typescript"
-}
