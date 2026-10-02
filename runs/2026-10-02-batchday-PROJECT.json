@@ -1,0 +1,31 @@
+{
+  "name": "Batchday",
+  "slug": "batchday",
+  "summary": "Batchday is a polished local-first weekly meal-prep planner built with React 19, Vite, Polka, Node HTTP, and deterministic in-memory TypeScript storage. It provides weekly meal planning, prep status workflows, shopping management, progress metrics, activity history, responsive views, production serving, and documented setup.",
+  "frontend": "React 19 + Vite",
+  "backend": "Polka 1 + Node HTTP",
+  "storage": "in-memory",
+  "language": "typescript",
+  "status": "publishing",
+  "verdict": "accept",
+  "highlights": [
+    "Responsive editorial UI with accessible meal cards, weekly board, progress dashboard, shopping list, activity feed, and keyboard-friendly planning dialog.",
+    "Polka API with health, overview, meal, status, deletion, shopping, validation, CORS, bounded JSON parsing, and structured errors.",
+    "Deterministic seeded MealStore with derived metrics, safe copies, activity logging, validation, and 24 passing unit/API tests.",
+    "Production build serves the Vite client through the Node server and passes the documented health smoke test.",
+    "README, MIT license, Conventional Commit-oriented builder work, and CI workflow cover install, lint, typecheck, test, build, start, and smoke verification."
+  ],
+  "known_issues": [],
+  "gates_passed": true,
+  "gates": {
+    "install": "npm install",
+    "lint": "npm run lint",
+    "typecheck": "npm run typecheck",
+    "test": "npm test",
+    "build": "npm run build",
+    "start": "npm start",
+    "smoke_url": "http://127.0.0.1:4173/api/health"
+  },
+  "subagents": 6,
+  "cost_usd": 0.332
+}
