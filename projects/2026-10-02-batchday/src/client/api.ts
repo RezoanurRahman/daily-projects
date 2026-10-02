@@ -152,7 +152,15 @@ function asDayKey(value: unknown, fallback: DayKey = 'monday'): DayKey {
   const raw = asString(value).toLowerCase();
   const direct = DAYS.find((day) => day.key === raw || day.short.toLowerCase() === raw);
   if (direct) return direct.key;
-  const mondayFirst = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+  const mondayFirst = [
+    'monday',
+    'tuesday',
+    'wednesday',
+    'thursday',
+    'friday',
+    'saturday',
+    'sunday',
+  ];
   const index = Number.parseInt(raw, 10);
   if (Number.isInteger(index) && index >= 0 && index < mondayFirst.length) {
     return mondayFirst[index] as DayKey;
@@ -200,7 +208,10 @@ function normaliseMeal(input: unknown, index: number): Meal | null {
   const title = asString(input.title ?? input.name).trim();
   if (!title) return null;
   const servings = Math.max(1, Math.round(asNumber(input.servings ?? input.serves, 2)));
-  const prepMinutes = Math.max(0, Math.round(asNumber(input.prepMinutes ?? input.prep ?? input.minutes, 0)));
+  const prepMinutes = Math.max(
+    0,
+    Math.round(asNumber(input.prepMinutes ?? input.prep ?? input.minutes, 0)),
+  );
   return {
     id: asString(input.id ?? input.mealId, localId(`meal-${index}`)),
     title,
@@ -341,7 +352,8 @@ export async function fetchOverview(signal?: AbortSignal): Promise<Overview> {
   if (isRecord(source)) {
     const week = source.week;
     if (typeof week === 'string') weekLabel = week;
-    else if (isRecord(week)) weekLabel = asString(week.label ?? week.name ?? week.title).trim() || null;
+    else if (isRecord(week))
+      weekLabel = asString(week.label ?? week.name ?? week.title).trim() || null;
     if (!weekLabel) weekLabel = asString(source.weekLabel ?? source.weekOf).trim() || null;
   }
 
@@ -366,7 +378,10 @@ export function nextStatus(status: MealStatus): MealStatus | null {
 
 export async function updateMealStatus(id: string, status: MealStatus): Promise<Meal | null> {
   const payload = await requestChain<unknown>([
-    { path: `/api/meals/${encodeURIComponent(id)}`, init: { method: 'PATCH', body: JSON.stringify({ status }) } },
+    {
+      path: `/api/meals/${encodeURIComponent(id)}`,
+      init: { method: 'PATCH', body: JSON.stringify({ status }) },
+    },
     { path: `/api/meals/${encodeURIComponent(id)}/status`, init: json({ status }) },
     { path: `/api/meals/${encodeURIComponent(id)}/advance`, init: json({ status }) },
   ]);
@@ -389,11 +404,20 @@ export async function addShoppingItem(draft: ShoppingDraft): Promise<ShoppingIte
   return item;
 }
 
-export async function setShoppingItemChecked(id: string, checked: boolean): Promise<ShoppingItem | null> {
+export async function setShoppingItemChecked(
+  id: string,
+  checked: boolean,
+): Promise<ShoppingItem | null> {
   const payload = await requestChain<unknown>([
-    { path: `/api/shopping/${encodeURIComponent(id)}`, init: { method: 'PATCH', body: JSON.stringify({ checked }) } },
+    {
+      path: `/api/shopping/${encodeURIComponent(id)}`,
+      init: { method: 'PATCH', body: JSON.stringify({ checked }) },
+    },
     { path: `/api/shopping/${encodeURIComponent(id)}/checked`, init: json({ checked }) },
-    { path: `/api/shopping-items/${encodeURIComponent(id)}`, init: { method: 'PATCH', body: JSON.stringify({ checked }) } },
+    {
+      path: `/api/shopping-items/${encodeURIComponent(id)}`,
+      init: { method: 'PATCH', body: JSON.stringify({ checked }) },
+    },
   ]);
   return normaliseShoppingItem(unwrap(payload, ['item', 'shoppingItem', 'data']), 0);
 }

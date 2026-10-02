@@ -169,7 +169,9 @@ describe('MealStore meals', () => {
 
   it('throws clear errors for unknown meals and statuses', () => {
     expect(() => store.updateMealStatus('meal-999', 'ready')).toThrow('Meal not found: meal-999');
-    expect(() => store.updateMealStatus('meal-5', 'cold' as PrepStatus)).toThrow(/unknown meal status/i);
+    expect(() => store.updateMealStatus('meal-5', 'cold' as PrepStatus)).toThrow(
+      /unknown meal status/i,
+    );
     expect(() => store.deleteMeal('meal-999')).toThrow('Meal not found: meal-999');
   });
 
@@ -249,9 +251,15 @@ describe('MealStore shopping', () => {
   });
 
   it('rejects invalid shopping input and unknown ids', () => {
-    expect(() => store.createShoppingItem({ name: '   ', quantity: 1, unit: 'g', category: 'pantry' })).toThrow(/name/i);
-    expect(() => store.createShoppingItem({ name: 'Rice', quantity: 0, unit: 'g', category: 'pantry' })).toThrow(/quantity/i);
-    expect(() => store.updateShoppingChecked('shop-999', true)).toThrow('Shopping item not found: shop-999');
+    expect(() =>
+      store.createShoppingItem({ name: '   ', quantity: 1, unit: 'g', category: 'pantry' }),
+    ).toThrow(/name/i);
+    expect(() =>
+      store.createShoppingItem({ name: 'Rice', quantity: 0, unit: 'g', category: 'pantry' }),
+    ).toThrow(/quantity/i);
+    expect(() => store.updateShoppingChecked('shop-999', true)).toThrow(
+      'Shopping item not found: shop-999',
+    );
     expect(() => store.deleteShoppingItem('shop-999')).toThrow('Shopping item not found: shop-999');
     expect(store.listShopping()).toHaveLength(7);
   });

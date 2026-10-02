@@ -32,8 +32,11 @@
   --shadow-md: 0 2px 3px rgba(43, 38, 32, 0.06), 0 22px 44px -28px rgba(43, 38, 32, 0.4);
   --shadow-lg: 0 30px 70px -30px rgba(43, 38, 32, 0.5);
 
-  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
-  --font-ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman',
+    serif;
+  --font-ui:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
   --focus: 0 0 0 3px rgba(221, 90, 63, 0.35);
 }
@@ -262,8 +265,13 @@ button {
 }
 
 @keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -280,13 +288,12 @@ button {
   border: 1px solid var(--border);
   border-radius: 28px;
   background:
-    linear-gradient(160deg, rgba(255, 253, 248, 0.98), rgba(250, 241, 227, 0.94)),
-    var(--surface);
+    linear-gradient(160deg, rgba(255, 253, 248, 0.98), rgba(250, 241, 227, 0.94)), var(--surface);
   box-shadow: var(--shadow-md);
 }
 
 .hero::after {
-  content: "";
+  content: '';
   position: absolute;
   right: -110px;
   top: -130px;
@@ -588,7 +595,10 @@ button {
   color: var(--muted);
   font-size: 0.82rem;
   font-weight: 600;
-  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease;
 }
 
 .day-add:hover {
@@ -608,7 +618,10 @@ button {
   border-radius: var(--radius-md);
   background: var(--surface-strong);
   box-shadow: var(--shadow-xs);
-  transition: box-shadow 160ms ease, transform 160ms ease, border-color 160ms ease;
+  transition:
+    box-shadow 160ms ease,
+    transform 160ms ease,
+    border-color 160ms ease;
 }
 
 .meal-card:hover {
@@ -704,7 +717,7 @@ button {
 }
 
 .status-pill::before {
-  content: "";
+  content: '';
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -748,7 +761,12 @@ button {
   font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
-  transition: background 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease, transform 120ms ease;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease,
+    transform 120ms ease;
 }
 
 .btn:active {
@@ -819,7 +837,10 @@ button {
   border: 1px solid transparent;
   background: transparent;
   color: var(--muted);
-  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease;
 }
 
 .icon-btn:hover:not(:disabled) {
@@ -945,7 +966,7 @@ button {
 }
 
 .shop-cat::after {
-  content: "";
+  content: '';
   flex: 1;
   height: 1px;
   background: var(--border);
@@ -1005,7 +1026,9 @@ button {
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: background 130ms ease, border-color 130ms ease;
+  transition:
+    background 130ms ease,
+    border-color 130ms ease;
 }
 
 .checkbox:hover {
@@ -1018,7 +1041,7 @@ button {
 }
 
 .checkbox:checked::after {
-  content: "";
+  content: '';
   width: 5px;
   height: 9px;
   margin-top: -2px;
@@ -1051,7 +1074,7 @@ button {
 }
 
 .feed li:not(:last-child)::before {
-  content: "";
+  content: '';
   position: absolute;
   left: 6px;
   top: 18px;
@@ -1071,11 +1094,11 @@ button {
   box-shadow: 0 0 0 1px var(--border-strong);
 }
 
-.feed li[data-kind="shopping"] .feed-dot {
+.feed li[data-kind='shopping'] .feed-dot {
   background: var(--leaf);
 }
 
-.feed li[data-kind="status"] .feed-dot {
+.feed li[data-kind='status'] .feed-dot {
   background: var(--amber);
 }
 
@@ -1146,8 +1169,12 @@ button {
 }
 
 @keyframes shimmer {
-  0% { background-position: 100% 0; }
-  100% { background-position: -100% 0; }
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
 }
 
 .status-banner {
@@ -1212,8 +1239,14 @@ button {
 }
 
 @keyframes toast-in {
-  from { opacity: 0; transform: translate(-50%, 10px); }
-  to { opacity: 1; transform: translate(-50%, 0); }
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -1245,13 +1278,23 @@ button {
 }
 
 @keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes dialog-in {
-  from { opacity: 0; transform: translateY(14px) scale(0.985); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .dialog-head {
@@ -1316,7 +1359,9 @@ button {
   border: 1px solid var(--border-strong);
   background: var(--surface-strong);
   font-size: 0.92rem;
-  transition: border-color 130ms ease, box-shadow 130ms ease;
+  transition:
+    border-color 130ms ease,
+    box-shadow 130ms ease;
 }
 
 .field input:focus-visible,
@@ -1332,8 +1377,8 @@ button {
   min-height: 74px;
 }
 
-.field input[aria-invalid="true"],
-.field textarea[aria-invalid="true"] {
+.field input[aria-invalid='true'],
+.field textarea[aria-invalid='true'] {
   border-color: var(--tomato);
   background: #fff7f4;
 }
@@ -1532,7 +1577,10 @@ button {
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface-strong);
-  transition: border-color 130ms ease, transform 130ms ease, background 130ms ease;
+  transition:
+    border-color 130ms ease,
+    transform 130ms ease,
+    background 130ms ease;
 }
 
 .emoji-pick:hover {
@@ -1540,7 +1588,7 @@ button {
   transform: translateY(-1px);
 }
 
-.emoji-pick[aria-pressed="true"] {
+.emoji-pick[aria-pressed='true'] {
   border-color: var(--tomato);
   background: var(--tomato-soft);
 }

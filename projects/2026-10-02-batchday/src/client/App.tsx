@@ -17,14 +17,7 @@ import {
   setShoppingItemChecked,
   updateMealStatus,
 } from './api';
-import type {
-  ActivityEntry,
-  DayKey,
-  Meal,
-  MealDraft,
-  Overview,
-  ShoppingItem,
-} from './api';
+import type { ActivityEntry, DayKey, Meal, MealDraft, Overview, ShoppingItem } from './api';
 
 /* -------------------------------------------------------------------------- */
 /* Icons — inline SVG keeps Batchday dependency-free                          */
@@ -262,7 +255,9 @@ function Hero({
   const totals = useMemo(() => {
     const servings = meals.reduce((sum, meal) => sum + meal.servings, 0);
     const prepMinutes = meals.reduce((sum, meal) => sum + meal.prepMinutes, 0);
-    const readyish = meals.filter((meal) => meal.status === 'ready' || meal.status === 'served').length;
+    const readyish = meals.filter(
+      (meal) => meal.status === 'ready' || meal.status === 'served',
+    ).length;
     const started = meals.filter((meal) => meal.status !== 'planned').length;
     const remaining = shopping.filter((item) => !item.checked).length;
     const progress =
@@ -276,7 +271,8 @@ function Hero({
 
   const headline = useMemo(() => {
     if (meals.length === 0) return 'A blank week, ready for a gentle plan.';
-    if (totals.readyish === meals.length) return `All ${plural(meals.length, 'meal')} are ready to serve.`;
+    if (totals.readyish === meals.length)
+      return `All ${plural(meals.length, 'meal')} are ready to serve.`;
     if (totals.started === 0)
       return `${plural(meals.length, 'meal')} planned — prep starts whenever you are.`;
     return `${totals.readyish} of ${plural(meals.length, 'meal')} prepped for the week.`;
@@ -456,7 +452,9 @@ function MealCard({
       )}
 
       <div className="meal-foot">
-        <span className={`status-pill status-pill--${meal.status}`}>{STATUS_LABELS[meal.status]}</span>
+        <span className={`status-pill status-pill--${meal.status}`}>
+          {STATUS_LABELS[meal.status]}
+        </span>
         <ConfirmButton
           busy={busy}
           label={`Remove ${meal.title} from the plan`}
@@ -726,10 +724,7 @@ function ShoppingPanel({
             <div className="shop-group" key={groupName}>
               <h3 className="shop-cat">
                 {groupName}
-                <span className="sr-only">
-                  {' '}
-                  — {plural(groupItems.length, 'item')}
-                </span>
+                <span className="sr-only"> — {plural(groupItems.length, 'item')}</span>
               </h3>
               <ul>
                 {groupItems.map((item) => {
@@ -836,7 +831,8 @@ function initialForm(day: DayKey): FormState {
 
 function validate(form: FormState): FormErrors {
   const errors: FormErrors = {};
-  if (form.title.trim().length < 2) errors.title = 'Give the meal a name of at least two characters.';
+  if (form.title.trim().length < 2)
+    errors.title = 'Give the meal a name of at least two characters.';
   const servings = Number.parseInt(form.servings, 10);
   if (!Number.isFinite(servings) || servings < 1 || servings > 24) {
     errors.servings = 'Servings should be between 1 and 24.';
@@ -952,7 +948,9 @@ function PlanMealDialog({
         <header className="dialog-head">
           <div>
             <h2 id="plan-meal-title">Plan a meal</h2>
-            <p id="plan-meal-subtitle">Add a batch to the week board. Everything can be edited later.</p>
+            <p id="plan-meal-subtitle">
+              Add a batch to the week board. Everything can be edited later.
+            </p>
           </div>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Close dialog">
             <IconClose />
@@ -1021,7 +1019,11 @@ function PlanMealDialog({
 
           <div className="field">
             <label htmlFor="meal-slot">Slot</label>
-            <select id="meal-slot" value={form.slot} onChange={(event) => update('slot', event.target.value)}>
+            <select
+              id="meal-slot"
+              value={form.slot}
+              onChange={(event) => update('slot', event.target.value)}
+            >
               {SLOT_OPTIONS.map((slot) => (
                 <option key={slot} value={slot}>
                   {slot}
@@ -1114,7 +1116,12 @@ function PlanMealDialog({
           )}
 
           <footer className="dialog-foot field--wide">
-            <button type="button" className="btn btn--quiet" onClick={onClose} disabled={submitting}>
+            <button
+              type="button"
+              className="btn btn--quiet"
+              onClick={onClose}
+              disabled={submitting}
+            >
               Cancel
             </button>
             <button type="submit" className="btn btn--primary" disabled={submitting}>
@@ -1146,7 +1153,12 @@ function Toast({
         {tone === 'error' ? <IconClose /> : <IconCheck />}
       </span>
       <span>{message}</span>
-      <button type="button" className="btn btn--quiet" onClick={onDismiss} aria-label="Dismiss message">
+      <button
+        type="button"
+        className="btn btn--quiet"
+        onClick={onDismiss}
+        aria-label="Dismiss message"
+      >
         Dismiss
       </button>
     </div>
@@ -1203,7 +1215,10 @@ export default function App() {
   const [banner, setBanner] = useState<string | null>(null);
   const [busyIds, setBusyIds] = useState<Set<string>>(() => new Set());
   const [toast, setToast] = useState<{ tone: 'success' | 'error'; message: string } | null>(null);
-  const [dialog, setDialog] = useState<{ open: boolean; day: DayKey }>({ open: false, day: 'monday' });
+  const [dialog, setDialog] = useState<{ open: boolean; day: DayKey }>({
+    open: false,
+    day: 'monday',
+  });
 
   const toastTimer = useRef<number | null>(null);
   const requestId = useRef(0);
@@ -1340,7 +1355,11 @@ export default function App() {
 
   const handleDeleteMeal = useCallback(
     async (meal: Meal) => {
-      await runAction(`meal-${meal.id}`, () => deleteMeal(meal.id), `${meal.title} removed from the plan.`);
+      await runAction(
+        `meal-${meal.id}`,
+        () => deleteMeal(meal.id),
+        `${meal.title} removed from the plan.`,
+      );
     },
     [runAction],
   );
@@ -1482,9 +1501,9 @@ export default function App() {
         />
       )}
 
-      {toast && <Toast tone={toast.tone} message={toast.message} onDismiss={() => setToast(null)} />}
+      {toast && (
+        <Toast tone={toast.tone} message={toast.message} onDismiss={() => setToast(null)} />
+      )}
     </div>
   );
 }
-
-

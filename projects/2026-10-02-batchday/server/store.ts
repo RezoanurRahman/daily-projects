@@ -17,10 +17,25 @@ export interface MealStoreOptions {
   now?: () => Date;
 }
 
-const STATUS_ACTIVITY: Record<PrepStatus, { action: string; tone: ActivityTone; describe: (title: string) => string }> = {
-  planned: { action: 'Status updated', tone: 'neutral', describe: (title) => `${title} moved back to planned` },
-  prepping: { action: 'Prep started', tone: 'neutral', describe: (title) => `${title} is now prepping` },
-  ready: { action: 'Meal ready', tone: 'positive', describe: (title) => `${title} is ready to eat` },
+const STATUS_ACTIVITY: Record<
+  PrepStatus,
+  { action: string; tone: ActivityTone; describe: (title: string) => string }
+> = {
+  planned: {
+    action: 'Status updated',
+    tone: 'neutral',
+    describe: (title) => `${title} moved back to planned`,
+  },
+  prepping: {
+    action: 'Prep started',
+    tone: 'neutral',
+    describe: (title) => `${title} is now prepping`,
+  },
+  ready: {
+    action: 'Meal ready',
+    tone: 'positive',
+    describe: (title) => `${title} is ready to eat`,
+  },
   served: { action: 'Meal served', tone: 'positive', describe: (title) => `${title} was served` },
 };
 
@@ -31,21 +46,26 @@ function normalizeText(value: unknown): string {
 function normalizeList(value: unknown, label: string): string[] {
   if (value === undefined || value === null) return [];
   if (!Array.isArray(value)) throw new Error(`${label} must be an array of strings`);
-  const normalized = value.map((entry) => normalizeText(entry as unknown)).filter((entry) => entry.length > 0);
+  const normalized = value
+    .map((entry) => normalizeText(entry as unknown))
+    .filter((entry) => entry.length > 0);
   return normalized.filter((entry, index) => normalized.indexOf(entry) === index);
 }
 
 function normalizeCount(value: unknown, label: string, minimum: number): number {
   const parsed = Number(value);
   if (!Number.isFinite(parsed) || parsed < minimum) {
-    throw new Error(minimum > 0 ? `${label} must be a positive number` : `${label} cannot be negative`);
+    throw new Error(
+      minimum > 0 ? `${label} must be a positive number` : `${label} cannot be negative`,
+    );
   }
   return Math.round(parsed);
 }
 
 function normalizeQuantity(value: unknown): number {
   const parsed = Number(value);
-  if (!Number.isFinite(parsed) || parsed <= 0) throw new Error('Quantity must be a positive number');
+  if (!Number.isFinite(parsed) || parsed <= 0)
+    throw new Error('Quantity must be a positive number');
   return Math.round(parsed * 100) / 100;
 }
 
@@ -102,7 +122,8 @@ export class MealStore {
     const title = normalizeText(input.title);
     if (!title) throw new Error('Meal title is required');
     if (!MEAL_DAYS.includes(input.day)) throw new Error(`Unknown meal day: ${String(input.day)}`);
-    if (!MEAL_SLOTS.includes(input.slot)) throw new Error(`Unknown meal slot: ${String(input.slot)}`);
+    if (!MEAL_SLOTS.includes(input.slot))
+      throw new Error(`Unknown meal slot: ${String(input.slot)}`);
     const servings = normalizeCount(input.servings, 'Servings', 1);
     const prepMinutes = normalizeCount(input.prepMinutes, 'Prep minutes', 0);
     const timestamp = this.timestamp();
@@ -122,7 +143,11 @@ export class MealStore {
       updatedAt: timestamp,
     };
     this.meals.push(meal);
-    this.recordActivity('Meal planned', `${meal.title} added to ${meal.day} ${meal.slot}`, 'neutral');
+    this.recordActivity(
+      'Meal planned',
+      `${meal.title} added to ${meal.day} ${meal.slot}`,
+      'neutral',
+    );
     return cloneMeal(meal);
   }
 
@@ -144,7 +169,11 @@ export class MealStore {
     const removed = this.meals[index];
     if (!removed) throw new Error(`Meal not found: ${id}`);
     this.meals.splice(index, 1);
-    this.recordActivity('Meal removed', `${removed.title} removed from ${removed.day} ${removed.slot}`, 'warning');
+    this.recordActivity(
+      'Meal removed',
+      `${removed.title} removed from ${removed.day} ${removed.slot}`,
+      'warning',
+    );
     return cloneMeal(removed);
   }
 
@@ -188,7 +217,11 @@ export class MealStore {
     const removed = this.shoppingItems[index];
     if (!removed) throw new Error(`Shopping item not found: ${id}`);
     this.shoppingItems.splice(index, 1);
-    this.recordActivity('Shopping removed', `${removed.name} removed from the shopping list`, 'warning');
+    this.recordActivity(
+      'Shopping removed',
+      `${removed.name} removed from the shopping list`,
+      'warning',
+    );
     return cloneShoppingItem(removed);
   }
 
@@ -356,21 +389,113 @@ export class MealStore {
       },
     ];
     this.shoppingItems = [
-      { id: 'shop-1', name: 'Chicken thighs', quantity: 1.5, unit: 'kg', category: 'protein', checked: true, createdAt: '2026-09-27T18:05:00.000Z' },
-      { id: 'shop-2', name: 'Rolled oats', quantity: 500, unit: 'g', category: 'pantry', checked: true, createdAt: '2026-09-27T18:06:00.000Z' },
-      { id: 'shop-3', name: 'Black beans', quantity: 3, unit: 'cans', category: 'pantry', checked: false, createdAt: '2026-09-27T18:07:00.000Z' },
-      { id: 'shop-4', name: 'Greek yogurt', quantity: 2, unit: 'tubs', category: 'dairy', checked: false, createdAt: '2026-09-27T18:08:00.000Z' },
-      { id: 'shop-5', name: 'Baby spinach', quantity: 200, unit: 'g', category: 'produce', checked: false, createdAt: '2026-09-28T08:15:00.000Z' },
-      { id: 'shop-6', name: 'Sweet potatoes', quantity: 4, unit: 'count', category: 'produce', checked: false, createdAt: '2026-09-28T08:18:00.000Z' },
-      { id: 'shop-7', name: 'Tortillas', quantity: 12, unit: 'count', category: 'bakery', checked: false, createdAt: '2026-09-28T08:20:00.000Z' },
+      {
+        id: 'shop-1',
+        name: 'Chicken thighs',
+        quantity: 1.5,
+        unit: 'kg',
+        category: 'protein',
+        checked: true,
+        createdAt: '2026-09-27T18:05:00.000Z',
+      },
+      {
+        id: 'shop-2',
+        name: 'Rolled oats',
+        quantity: 500,
+        unit: 'g',
+        category: 'pantry',
+        checked: true,
+        createdAt: '2026-09-27T18:06:00.000Z',
+      },
+      {
+        id: 'shop-3',
+        name: 'Black beans',
+        quantity: 3,
+        unit: 'cans',
+        category: 'pantry',
+        checked: false,
+        createdAt: '2026-09-27T18:07:00.000Z',
+      },
+      {
+        id: 'shop-4',
+        name: 'Greek yogurt',
+        quantity: 2,
+        unit: 'tubs',
+        category: 'dairy',
+        checked: false,
+        createdAt: '2026-09-27T18:08:00.000Z',
+      },
+      {
+        id: 'shop-5',
+        name: 'Baby spinach',
+        quantity: 200,
+        unit: 'g',
+        category: 'produce',
+        checked: false,
+        createdAt: '2026-09-28T08:15:00.000Z',
+      },
+      {
+        id: 'shop-6',
+        name: 'Sweet potatoes',
+        quantity: 4,
+        unit: 'count',
+        category: 'produce',
+        checked: false,
+        createdAt: '2026-09-28T08:18:00.000Z',
+      },
+      {
+        id: 'shop-7',
+        name: 'Tortillas',
+        quantity: 12,
+        unit: 'count',
+        category: 'bakery',
+        checked: false,
+        createdAt: '2026-09-28T08:20:00.000Z',
+      },
     ];
     this.activities = [
-      { id: 'act-1', action: 'Prep started', detail: 'Miso Salmon Traybake is now prepping', createdAt: '2026-10-01T17:20:00.000Z', tone: 'neutral' },
-      { id: 'act-2', action: 'Meal planned', detail: 'Sunday Batch Chili added to sun dinner', createdAt: '2026-10-01T08:00:00.000Z', tone: 'neutral' },
-      { id: 'act-3', action: 'Shopping checked', detail: 'Chicken thighs picked up', createdAt: '2026-09-30T17:00:00.000Z', tone: 'positive' },
-      { id: 'act-4', action: 'Meal ready', detail: 'Roasted Veg Couscous is ready to eat', createdAt: '2026-09-30T12:10:00.000Z', tone: 'positive' },
-      { id: 'act-5', action: 'Meal served', detail: 'Lemon Herb Chicken Bowls was served', createdAt: '2026-09-29T18:40:00.000Z', tone: 'positive' },
-      { id: 'act-6', action: 'Shopping added', detail: 'Tortillas added to the shopping list', createdAt: '2026-09-28T08:20:00.000Z', tone: 'neutral' },
+      {
+        id: 'act-1',
+        action: 'Prep started',
+        detail: 'Miso Salmon Traybake is now prepping',
+        createdAt: '2026-10-01T17:20:00.000Z',
+        tone: 'neutral',
+      },
+      {
+        id: 'act-2',
+        action: 'Meal planned',
+        detail: 'Sunday Batch Chili added to sun dinner',
+        createdAt: '2026-10-01T08:00:00.000Z',
+        tone: 'neutral',
+      },
+      {
+        id: 'act-3',
+        action: 'Shopping checked',
+        detail: 'Chicken thighs picked up',
+        createdAt: '2026-09-30T17:00:00.000Z',
+        tone: 'positive',
+      },
+      {
+        id: 'act-4',
+        action: 'Meal ready',
+        detail: 'Roasted Veg Couscous is ready to eat',
+        createdAt: '2026-09-30T12:10:00.000Z',
+        tone: 'positive',
+      },
+      {
+        id: 'act-5',
+        action: 'Meal served',
+        detail: 'Lemon Herb Chicken Bowls was served',
+        createdAt: '2026-09-29T18:40:00.000Z',
+        tone: 'positive',
+      },
+      {
+        id: 'act-6',
+        action: 'Shopping added',
+        detail: 'Tortillas added to the shopping list',
+        createdAt: '2026-09-28T08:20:00.000Z',
+        tone: 'neutral',
+      },
     ];
     this.mealSequence = this.meals.length;
     this.shoppingSequence = this.shoppingItems.length;
