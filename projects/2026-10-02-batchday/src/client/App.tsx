@@ -140,7 +140,7 @@ function BrandMark() {
 /* Small utilities                                                            */
 /* -------------------------------------------------------------------------- */
 
-const SLOT_OPTIONS = ['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Prep batch'];
+const SLOT_OPTIONS = ['Breakfast', 'Lunch', 'Dinner'];
 const EMOJI_PICKS = ['🍲', '🥗', '🍝', '🍛', '🌮', '🍜'];
 
 function slotRank(slot: string): number {
@@ -693,13 +693,13 @@ function ShoppingPanel({
             ))}
           </select>
           <label className="sr-only" htmlFor="shopping-quantity">
-            Quantity (optional)
+            Quantity, a number (optional)
           </label>
           <input
             id="shopping-quantity"
             value={quantity}
             onChange={(event) => setQuantity(event.target.value)}
-            placeholder="Qty (optional)"
+            placeholder="Qty (number, optional)"
             autoComplete="off"
           />
         </div>

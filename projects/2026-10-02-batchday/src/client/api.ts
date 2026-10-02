@@ -31,6 +31,23 @@ export const DAYS = [
 
 export type DayKey = (typeof DAYS)[number]['key'];
 
+/** Server-side day keys (`mon`…`sun`). */
+export type MealDay = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+
+export const MEAL_SLOTS = ['breakfast', 'lunch', 'dinner'] as const;
+
+export type MealSlot = (typeof MEAL_SLOTS)[number];
+
+const MEAL_DAY_BY_DAY_KEY: Record<DayKey, MealDay> = {
+  monday: 'mon',
+  tuesday: 'tue',
+  wednesday: 'wed',
+  thursday: 'thu',
+  friday: 'fri',
+  saturday: 'sat',
+  sunday: 'sun',
+};
+
 export interface Meal {
   id: string;
   title: string;
@@ -174,6 +191,48 @@ function asStatus(value: unknown, fallback: MealStatus = 'planned'): MealStatus 
   return match ?? fallback;
 }
 
+/** Translates the UI's full day key to the server's three-letter `MealDay`. */
+function toMealDay(day: DayKey): MealDay {
+  return MEAL_DAY_BY_DAY_KEY[day];
+}
+
+/** Lower-cases the UI's selected slot, rejecting anything the server does not accept. */
+function toMealSlot(slot: string): MealSlot {
+  const normalized = slot.trim().toLowerCase();
+  const match = MEAL_SLOTS.find((option) => option === normalized);
+  if (!match) {
+    throw new ApiError(
+      `"${slot.trim() || slot}" is not a supported meal slot. Choose Breakfast, Lunch, or Dinner.`,
+    );
+  }
+  return match;
+}
+
+/** Blank optional input defaults to 1; anything else must be a finite positive number. */
+function toShoppingQuantity(value: string): number {
+  const trimmed = value.trim();
+  if (!trimmed) return 1;
+  const parsed = Number(trimmed);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    throw new ApiError('Quantity must be a positive number, for example 2 or 1.5.');
+  }
+  return parsed;
+}
+
+/** Joins a quantity string and unit for display without duplicating an existing unit. */
+function withUnit(quantity: string, unit: string): string {
+  const trimmedQuantity = quantity.trim();
+  const trimmedUnit = unit.trim();
+  if (!trimmedUnit) return trimmedQuantity;
+  if (!trimmedQuantity) return trimmedUnit;
+  const lowerQuantity = trimmedQuantity.toLowerCase();
+  const lowerUnit = trimmedUnit.toLowerCase();
+  if (lowerQuantity === lowerUnit || lowerQuantity.endsWith(` ${lowerUnit}`)) {
+    return trimmedQuantity;
+  }
+  return `${trimmedQuantity} ${trimmedUnit}`;
+}
+
 function unwrap(payload: unknown, keys: string[]): unknown {
   if (!isRecord(payload)) return payload;
   for (const key of keys) {
@@ -235,20 +294,30 @@ function normaliseShoppingItem(input: unknown, index: number): ShoppingItem | nu
     id: asString(input.id ?? input.itemId, localId(`item-${index}`)),
     name,
     category: asString(input.category ?? input.aisle, 'Other').trim() || 'Other',
-    quantity: asString(input.quantity ?? input.amount ?? input.qty).trim(),
+    quantity: withUnit(
+      asString(input.quantity ?? input.amount ?? input.qty),
+      asString(input.unit ?? input.units ?? input.measure),
+    ),
     checked: asBoolean(input.checked ?? input.done ?? input.purchased),
   };
 }
 
 function normaliseActivity(input: unknown, index: number): ActivityEntry | null {
   if (!isRecord(input)) return null;
-  const message = asString(input.message ?? input.text ?? input.label ?? input.summary).trim();
+  const action = asString(input.action ?? input.title).trim();
+  const detail = asString(
+    input.detail ?? input.message ?? input.text ?? input.label ?? input.summary,
+  ).trim();
+  const message = detail || action;
   if (!message) return null;
   return {
-    id: asString(input.id, localId(`activity-${index}`)),
+    id: asString(input.id ?? input.activityId, localId(`activity-${index}`)),
     message,
-    kind: asString(input.kind ?? input.type, 'activity').toLowerCase() || 'activity',
-    at: asString(input.at ?? input.createdAt ?? input.timestamp ?? input.time),
+    kind:
+      asString(input.kind ?? input.type ?? input.tone, 'activity')
+        .trim()
+        .toLowerCase() || 'activity',
+    at: asString(input.createdAt ?? input.at ?? input.timestamp ?? input.time),
   };
 }
 
@@ -361,9 +430,14 @@ export async function fetchOverview(signal?: AbortSignal): Promise<Overview> {
 }
 
 export async function createMeal(draft: MealDraft): Promise<Meal> {
+  const body = {
+    ...draft,
+    day: toMealDay(draft.day),
+    slot: toMealSlot(draft.slot),
+  };
   const payload = await requestChain<unknown>([
-    { path: '/api/meals', init: json(draft) },
-    { path: '/api/meals', init: { method: 'PUT', body: JSON.stringify(draft) } },
+    { path: '/api/meals', init: json(body) },
+    { path: '/api/meals', init: { method: 'PUT', body: JSON.stringify(body) } },
   ]);
   const meal = normaliseMeal(unwrap(payload, ['meal', 'data']), 0);
   if (!meal) throw new ApiError('The meal was created but the server response was unreadable.');
@@ -395,9 +469,15 @@ export async function deleteMeal(id: string): Promise<void> {
 }
 
 export async function addShoppingItem(draft: ShoppingDraft): Promise<ShoppingItem> {
+  const body = {
+    name: draft.name,
+    category: draft.category,
+    quantity: toShoppingQuantity(draft.quantity),
+    unit: 'item',
+  };
   const payload = await requestChain<unknown>([
-    { path: '/api/shopping', init: json(draft) },
-    { path: '/api/shopping-items', init: json(draft) },
+    { path: '/api/shopping', init: json(body) },
+    { path: '/api/shopping-items', init: json(body) },
   ]);
   const item = normaliseShoppingItem(unwrap(payload, ['item', 'shoppingItem', 'data']), 0);
   if (!item) throw new ApiError('The item was added but the server response was unreadable.');
