@@ -1,0 +1,33 @@
+{
+  "name": "Grantlane",
+  "slug": "grantlane",
+  "summary": "Grantlane is a polished local-first grant funding pipeline for tracking applications, stages, deadlines, owners, checklists, and activity. It combines a responsive Preact/Vite workspace with a typed Hono API, deterministic in-memory seed data, production serving, and documented local setup.",
+  "frontend": "Preact 10 + Vite 7",
+  "backend": "Hono 4 + Node adapter",
+  "storage": "in-memory",
+  "language": "typescript",
+  "status": "publishing",
+  "verdict": "accept",
+  "highlights": [
+    "Responsive funding dashboard with KPI cards, search, stage filters, application detail views, checklist workflows, activity feeds, creation, and deletion.",
+    "Typed Hono API with validation, deterministic IDs and timestamps, seeded grant records, summary metrics, and comprehensive task/application routes.",
+    "Production server serves the Vite SPA and API from one origin, with a documented /api/health smoke endpoint.",
+    "ESLint, Prettier, strict TypeScript, Vitest API coverage, Vite build, npm start, and matching GitHub Actions CI workflow all pass.",
+    "README includes the exact three-command quick start, API overview, development workflow, MIT license, and explicit in-memory storage behavior."
+  ],
+  "known_issues": [
+    "Storage is intentionally in-memory, so application changes reset when the server restarts."
+  ],
+  "gates_passed": true,
+  "gates": {
+    "install": "npm install",
+    "lint": "npm run lint",
+    "typecheck": "npm run typecheck",
+    "test": "npm test -- --run",
+    "build": "npm run build",
+    "start": "npm start",
+    "smoke_url": "http://127.0.0.1:8787/api/health"
+  },
+  "subagents": 5,
+  "cost_usd": 0.3445
+}
