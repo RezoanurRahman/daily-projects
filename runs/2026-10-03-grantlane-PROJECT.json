@@ -6,7 +6,7 @@
   "backend": "Hono 4 + Node adapter",
   "storage": "in-memory",
   "language": "typescript",
-  "status": "publishing",
+  "status": "accepted",
   "verdict": "accept",
   "highlights": [
     "Responsive funding dashboard with KPI cards, search, stage filters, application detail views, checklist workflows, activity feeds, creation, and deletion.",
@@ -29,5 +29,6 @@
     "smoke_url": "http://127.0.0.1:8787/api/health"
   },
   "subagents": 5,
-  "cost_usd": 0.3445
+  "cost_usd": 0.3445,
+  "repository_url": "https://github.com/RezoanurRahman/grantlane"
 }
