@@ -6,7 +6,7 @@
   "backend": "Fastify 5",
   "storage": "in-memory",
   "language": "typescript",
-  "status": "publishing",
+  "status": "accepted",
   "verdict": "accept",
   "highlights": [
     "Typed Fastify API with seeded studies, participants, sessions, activity, validation, status workflows, and health endpoint.",
@@ -27,5 +27,6 @@
     "smoke_url": "http://127.0.0.1:4173/api/health"
   },
   "subagents": 8,
-  "cost_usd": 0.5137
+  "cost_usd": 0.5137,
+  "repository_url": "https://github.com/RezoanurRahman/probehouse"
 }
