@@ -1,0 +1,31 @@
+{
+  "name": "Probehouse",
+  "slug": "probehouse",
+  "summary": "Probehouse is a polished local-first research operations desk built with Vue 3, Vite, Fastify 5, and deterministic in-memory TypeScript storage. It supports study planning, participant recruitment, session workflows, activity history, responsive views, production serving, and a documented three-command setup.",
+  "frontend": "Vue 3 + Vite",
+  "backend": "Fastify 5",
+  "storage": "in-memory",
+  "language": "typescript",
+  "status": "publishing",
+  "verdict": "accept",
+  "highlights": [
+    "Typed Fastify API with seeded studies, participants, sessions, activity, validation, status workflows, and health endpoint.",
+    "Responsive Vue workspace with searchable/filterable studies, metrics, detail views, participant/session actions, and accessible study creation modal.",
+    "Stable participant and session identifiers keep frontend mutations aligned with backend PATCH routes.",
+    "Production build serves the Vite client and Fastify API from one origin, with SPA fallback and documented local development commands.",
+    "ESLint, Prettier, strict type checks, 19 Vitest API tests, build, smoke test, MIT license, and matching GitHub Actions CI all pass."
+  ],
+  "known_issues": [],
+  "gates_passed": true,
+  "gates": {
+    "install": "npm ci",
+    "lint": "npm run lint",
+    "typecheck": "npm run typecheck",
+    "test": "npm test",
+    "build": "npm run build",
+    "start": "npm start",
+    "smoke_url": "http://127.0.0.1:4173/api/health"
+  },
+  "subagents": 8,
+  "cost_usd": 0.5137
+}
