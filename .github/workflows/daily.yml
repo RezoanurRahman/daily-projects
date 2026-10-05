@@ -2,7 +2,9 @@ name: daily-project
 
 on:
   schedule:
-    - cron: "17 3 * * *"   # 03:17 UTC. Not on the hour: cron queues are congested on the hour.
+    # Daily calendar check; the build runs every two days at 03:17 UTC.
+    # A day-of-month */2 cron would reset at month boundaries.
+    - cron: "17 3 * * *"
   workflow_dispatch:
     inputs:
       max_usd:
@@ -21,7 +23,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  cadence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      should_build: ${{ steps.calendar.outputs.should_build }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check two-day build calendar
+        id: calendar
+        run: python3 -m orchestrator.schedule
+
   build:
+    needs: cadence
+    if: needs.cadence.outputs.should_build == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 350   # runner hard limit is 360
     steps:

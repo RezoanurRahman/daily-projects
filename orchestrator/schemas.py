@@ -5,7 +5,11 @@ The orchestrator never parses prose. Every boundary is one of these models.
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from typing import Annotated
+
+from pydantic import BaseModel, Field, StringConstraints
+
+RequiredCommand = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
 class ProjectMeta(BaseModel):
@@ -44,15 +48,17 @@ class BuilderReport(BaseModel):
 
 
 class Gates(BaseModel):
-    """Commands run from the project folder. Empty string means 'skip this gate'."""
+    """Mandatory checks run from the project folder; none may be omitted or blank."""
 
-    install: str = Field(default="", description="e.g. 'npm ci'")
-    lint: str = Field(default="", description="e.g. 'npm run lint'")
-    typecheck: str = Field(default="", description="e.g. 'npm run typecheck'")
-    test: str = Field(default="", description="e.g. 'npm test'")
-    build: str = Field(default="", description="e.g. 'npm run build'")
-    start: str = Field(default="", description="Long-running command that starts the server, e.g. 'npm start'.")
-    smoke_url: str = Field(default="", description="URL that must answer 2xx while start runs, e.g. 'http://127.0.0.1:3000/api/health'.")
+    install: RequiredCommand = Field(description="Reproducible install, e.g. 'npm ci'; include browser test setup.")
+    lint: RequiredCommand = Field(description="Lint AND formatting check, e.g. 'npm run lint && npm run format:check'.")
+    typecheck: RequiredCommand = Field(description="e.g. 'npm run typecheck'")
+    test: RequiredCommand = Field(description="Unit tests for domain rules, e.g. 'npm test'.")
+    integration: RequiredCommand = Field(description="API and storage integration tests, e.g. 'npm run test:integration'.")
+    build: RequiredCommand = Field(description="e.g. 'npm run build'")
+    e2e: RequiredCommand = Field(description="Browser workflow tests, e.g. 'npm run test:e2e'; command manages its own server.")
+    start: RequiredCommand = Field(description="Long-running command that starts the production server, e.g. 'npm start'.")
+    smoke_url: RequiredCommand = Field(description="URL that must answer 2xx while start runs, e.g. 'http://127.0.0.1:3000/api/health'.")
 
 
 class GateResult(BaseModel):

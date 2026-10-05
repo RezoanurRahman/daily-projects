@@ -1,6 +1,7 @@
 """Quality gates executed by the orchestrator, not judged by a model.
 
-install -> lint -> typecheck -> test -> build -> smoke. The first failure stops the chain.
+install -> lint -> typecheck -> test -> integration -> build -> e2e -> smoke.
+Every gate is mandatory. The first failure stops the chain.
 The smoke gate starts the server, polls smoke_url until it answers 2xx, then kills the server.
 """
 
@@ -74,18 +75,15 @@ async def _smoke(start: str, url: str, cwd: Path, wait_s: int) -> GateResult:
 
 async def run_gates(gates: Gates, cwd: Path, *, step_timeout_s: int = 900, smoke_wait_s: int = 90) -> GateReport:
     results: list[GateResult] = []
-    for name in ("install", "lint", "typecheck", "test", "build"):
+    for name in ("install", "lint", "typecheck", "test", "integration", "build", "e2e"):
         cmd = getattr(gates, name)
-        if not cmd:
-            continue
         code, out = await _run(cmd, cwd, step_timeout_s)
         r = GateResult(name=name, command=cmd, passed=code == 0, exit_code=code, output_tail=_tail(out))
         results.append(r)
         if not r.passed:
             return GateReport(all_passed=False, results=results)
-    if gates.start and gates.smoke_url:
-        r = await _smoke(gates.start, gates.smoke_url, cwd, smoke_wait_s)
-        results.append(r)
-        if not r.passed:
-            return GateReport(all_passed=False, results=results)
+    r = await _smoke(gates.start, gates.smoke_url, cwd, smoke_wait_s)
+    results.append(r)
+    if not r.passed:
+        return GateReport(all_passed=False, results=results)
     return GateReport(all_passed=True, results=results)

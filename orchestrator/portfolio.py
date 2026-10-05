@@ -21,8 +21,9 @@ PROJECT_FILE_RE = re.compile(r"^(?P<key>\d{4}-\d{2}-\d{2}-.+)-PROJECT\.json$")
 
 HEADER = """# Daily Projects
 
-One full-stack web app per day, built unattended by a GPT-5.6 Luna overseer and DeepSeek builder
-agents, verified by executed lint, type check, tests, build, and smoke test before it is committed.
+One substantial full-stack web app every two days, built unattended by a GPT-5.6 Luna overseer
+and DeepSeek builder agents. Acceptance requires executed lint/format checks, type checks,
+unit tests, API/storage integration tests, production build, browser end-to-end tests, and smoke.
 
 """
 

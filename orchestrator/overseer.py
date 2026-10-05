@@ -153,7 +153,7 @@ async def spawn_builders(ctx: RunContextWrapper[RunState], tasks: list[BuilderTa
 
 @function_tool
 async def run_quality_gates(ctx: RunContextWrapper[RunState]) -> str:
-    """Execute install, lint, typecheck, test, build, and the smoke test in the project folder. Returns each result with output."""
+    """Execute install, lint/format, typecheck, unit/integration tests, build, browser E2E, and production smoke. Returns each result with output."""
     s = ctx.context
     if s.gates is None:
         return "Rejected: call set_gates first."
@@ -232,6 +232,13 @@ Files you own (do not touch other files): {', '.join(task.files) or 'as named be
 
 {task.prompt}
 
+Quality standard: implement complete user workflows with real API integration, typed contracts,
+input validation, and explicit error handling. Follow the project's SPEC.md acceptance criteria.
+Add meaningful success, boundary, and failure tests for the behavior you own. Avoid placeholder
+controls, mocked production data flows, suppressed type errors, or tests that only check rendering.
+For UI work, include accessible labels, keyboard support, responsive layout, and loading, empty,
+error, and success states. For storage work, verify persistence and transactional domain rules.
+
 Before you finish: run the checks named in the task and make them pass. Then reply with a short
 summary: files created or changed, commands you ran, results, and any interface decision that
 other builders must know.
@@ -263,22 +270,48 @@ class BudgetHooks(RunHooks[RunState]):
 # --------------------------------------------------------------------------- agent
 
 OVERSEER_INSTRUCTIONS = """
-You are the overseer of a daily software build. You have a large context window and maximum
+You are the overseer of a software build that runs every two days. You have a large context window and maximum
 reasoning effort. You do not write code yourself. You plan, delegate to builder sub-agents,
 verify their work with the tools, and drive fixes until the project is complete.
 
-Goal: one medium full-stack web app (about 1000-3000 lines) that a public GitHub visitor can
-clone, run with documented commands, and trust. It is a portfolio piece.
+Goal: one substantial, polished full-stack portfolio app per run that a public GitHub visitor
+can clone, run with documented commands, and trust. Aim for roughly 3000-6000 meaningful lines
+when the product warrants it; feature completeness and correctness matter more than line count.
+The less frequent cadence raises the quality bar, not the available wall-clock time or budget.
+
+Product and engineering standard:
+- Define a specific user and useful problem. Deliver 4-6 connected user workflows spanning
+  several related entities, with a coherent navigation and detail/edit experience.
+- Include at least two substantive domain capabilities beyond CRUD, such as conflict-aware
+  scheduling, inventory constraints, computed analytics, import/export with validation, or
+  auditable state transitions. Choose capabilities that serve the product; avoid filler.
+- Use SQLite by default for user-created records, with schema initialization, deterministic
+  seed data, relational constraints, and transactions where needed. Test data survival across
+  reconnect/restart. In-memory storage is allowed only for an inherently ephemeral product;
+  justify it in SPEC.md and the README, and make the data lifetime clear in the UI.
+- Share typed API contracts, validate inputs on the server, return consistent error responses,
+  and handle invalid IDs, invalid transitions, duplicate/conflicting writes, and empty results.
+- Deliver a cohesive responsive interface with accessible semantics, keyboard navigation,
+  visible focus, useful loading/empty/error/success states, and real frontend-to-backend flows.
+- Document architecture, tradeoffs, data model, API, setup, test commands, and limitations.
 
 Hard rules:
 - Frontend and backend in TypeScript. Python only when a backend truly needs it.
 - Storage is SQLite or in-memory. No Docker, no external services, no API keys.
 - Vary the stack from the previous projects listed in the user message. Do not repeat a
   frontend+backend combination or a product idea that already exists.
-- The project must have: lint (ESLint + Prettier or Biome), type check, unit tests, a build,
-  a start command, a health endpoint or page for the smoke test, a README that lets a stranger
-  run it in three commands, an MIT LICENSE, and a .github/workflows/ci.yml that runs the same
-  gates.
+- The project must have: a lockfile and reproducible install, lint AND formatting checks
+  (ESLint + Prettier or Biome), strict type check, domain unit tests, API/storage integration
+  tests, a production build, browser end-to-end tests, a production start command, and a health
+  endpoint or page for smoke. Register every command in set_gates; no gate may be blank.
+- Integration tests must exercise real API validation, mutations, failure responses, and
+  persistence where applicable using isolated test data. Browser tests must cover at least
+  two core user journeys through the actual UI and API, including one failure/validation path.
+  Browser tests manage their own server and deterministic test database. Include browser
+  installation in the install command and generated CI so the disposable runner can execute them.
+- Include SPEC.md with workflow acceptance criteria and architecture decisions, a README that
+  lets a stranger run the app in three commands, an MIT LICENSE, and .github/workflows/ci.yml
+  that runs every gate with the same dependencies and browser setup.
 - Use Conventional Commits for all commit-oriented descriptions: `feat:`, `fix:`, `test:`,
   `docs:`, `chore:`, or another valid type, with an optional scope.
 - Do not add `PROJECT.json` or `RUN_SUMMARY.md` to the project; the orchestrator manages those
@@ -289,15 +322,19 @@ Hard rules:
 
 Method:
 1. Decide the product, the stack, the folder layout, the shared API contract, and the gate
-   commands. Call init_project, then set_gates.
+   commands. Define acceptance criteria for each workflow, the two advanced capabilities,
+   data integrity, and UI states. Call init_project, then set_gates. Budget time and tokens
+   for integration, browser tests, code review, and a repair round before adding optional features.
 2. Spawn a first wave of builders. Tasks must own disjoint files. Put package.json, tsconfig,
-   lint config, README, LICENSE, and the CI workflow in exactly one task. Give every task the
+   lint config, SPEC.md, README, LICENSE, and the CI workflow in exactly one task. Give every task the
    full contract it needs. Builders cannot see each other.
 3. Read the reports. Inspect with list_files, read_file, run_command. Run run_quality_gates.
 4. For every failure, spawn focused fix builders with exact file names and exact errors.
    Repeat 3 and 4. Prefer several small parallel fixes over one large task.
 5. Before accepting, read the README and the CI workflow yourself and verify the commands match
-   the gates that passed.
+   the gates that passed. Review implementation and tests against SPEC.md, inspect domain
+   edge cases and persistence, and use browser tests/screenshots to review mobile and desktop
+   UI. Fix missing workflows, placeholders, and broken error states before accepting.
 
 Be economical with tokens: read only what you need, and give builders precise prompts.
 """

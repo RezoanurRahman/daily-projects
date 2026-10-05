@@ -1,7 +1,18 @@
 # Daily Projects
 
-One full-stack web app per day, built unattended by a GPT-5.6 Luna overseer and DeepSeek builder
-agents, verified by executed lint, type check, tests, build, and smoke test before it is committed.
+One substantial full-stack web app every two days, built unattended by a GPT-5.6 Luna overseer
+and DeepSeek builder agents. Acceptance requires executed lint/format checks, type checks,
+unit tests, API/storage integration tests, production build, browser end-to-end tests, and smoke.
+
+Scheduled builds run at 03:17 UTC on a continuous two-day calendar anchored to October 5, 2026;
+the next build after that date is October 7. A lightweight daily calendar check skips the build
+job on rest days, including dependency installs and model calls. Manual runs remain available.
+
+Each project targets 4-6 connected user workflows and at least two substantive capabilities
+beyond CRUD, with SQLite persistence by default, typed and validated APIs, and a responsive,
+accessible interface. The overseer reviews the implementation against a written `SPEC.md`
+before accepting it. The existing $10 per-run cap and five-hour build limit still apply;
+unfinished projects remain drafts.
 
 <!-- projects:begin -->
 | Date | Project | Stack | Storage | Status | Summary |

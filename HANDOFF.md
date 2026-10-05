@@ -1,5 +1,25 @@
 # Handoff: Daily Cloud Multi-Agent Project Generator
 
+## Current policy (2026-10-05; supersedes the historical daily scope below)
+
+- Build every two days at the existing 03:17 UTC time. The daily Actions trigger runs a cheap
+  calendar job; `orchestrator.schedule` gates the build using elapsed days from 2026-10-05.
+  The next build is October 7, then October 9. This preserves the interval across months and
+  leap years. Manual `workflow_dispatch` bypasses the calendar.
+- Raise scope to a substantial portfolio product: 4-6 connected workflows, several related
+  entities, at least two useful domain capabilities beyond CRUD, and a polished accessible UI.
+  Roughly 3000-6000 meaningful lines is guidance, never a quota.
+- Prefer SQLite with initialization/seed data, relational integrity, transactional rules,
+  and persistence tests. In-memory storage requires a product-specific justification.
+- Require SPEC.md acceptance criteria and architecture decisions; review code, tests, docs,
+  and desktop/mobile UI before accepting. Reserve capacity for integration and repair.
+- All quality commands are mandatory and nonblank: install, lint/format, typecheck, unit
+  tests, API/storage integration tests, production build, browser E2E, production start/smoke.
+  Generated CI must execute the same checks, including browser setup.
+- Retain the $10 per-run cost cap, model settings, agent caps, and five-hour build limit.
+  Fewer scheduled builds reduce total usage; unfinished work is still preserved as a draft.
+- Calendar and acceptance-gate regressions are covered by the orchestrator test suite.
+
 Date: 2026-09-18
 Status: Orchestrator built; accepted projects are published to standalone public repositories.
 

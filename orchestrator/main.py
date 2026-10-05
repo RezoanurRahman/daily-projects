@@ -1,4 +1,4 @@
-"""Entry point. One run = one day = one project.
+"""Entry point. One run = one substantial project, scheduled every two days.
 
 Flow: load memory -> run the overseer under the budget and a wall-clock guard -> publish an
 accepted project or preserve a draft -> write root metadata and README -> commit. The workflow pushes.
@@ -39,7 +39,9 @@ log = logging.getLogger("main")
 
 def _initial_prompt(state: RunState) -> str:
     theme = os.environ.get("THEME", "").strip()
-    return f"""Today is {state.date}. Build today's project.
+    return f"""Today is {state.date}. Build this run's substantial portfolio project.
+The automation runs every two days. Prioritize complete workflows, domain depth, durable
+storage, polished accessible UI, and executed integration/browser tests within the caps below.
 
 Budget: {state.budget.max_usd:.2f} USD total for this run, including your own tokens.
 Sub-agents: at most {MAX_SUBAGENTS}, at most {MAX_PARALLEL} in parallel.
