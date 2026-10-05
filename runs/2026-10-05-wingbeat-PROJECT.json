@@ -6,7 +6,7 @@
   "backend": "Elysia 1 + Node adapter",
   "storage": "in-memory",
   "language": "typescript",
-  "status": "publishing",
+  "status": "accepted",
   "verdict": "accept",
   "highlights": [
     "Typed Elysia API with deterministic seeded data, validation, filtering, CRUD workflows, and JSON error responses.",
@@ -30,5 +30,6 @@
     "smoke_url": "http://127.0.0.1:4173/api/health"
   },
   "subagents": 4,
-  "cost_usd": 0.439
+  "cost_usd": 0.439,
+  "repository_url": "https://github.com/RezoanurRahman/wingbeat"
 }
