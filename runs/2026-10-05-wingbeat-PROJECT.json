@@ -1,0 +1,34 @@
+{
+  "name": "Wingbeat",
+  "slug": "wingbeat",
+  "summary": "Wingbeat is a polished local-first birding field log built with Preact 10, Vite 7, and an Elysia TypeScript API. It supports outing planning, status workflows, species sightings, dashboard metrics, activity history, responsive detail views, and a production-ready in-memory server.",
+  "frontend": "Preact 10 + Vite 7",
+  "backend": "Elysia 1 + Node adapter",
+  "storage": "in-memory",
+  "language": "typescript",
+  "status": "publishing",
+  "verdict": "accept",
+  "highlights": [
+    "Typed Elysia API with deterministic seeded data, validation, filtering, CRUD workflows, and JSON error responses.",
+    "Responsive Preact workspace with accessible forms, modal outing creation, status controls, sighting management, search, filters, and retry states.",
+    "Production serving through the Elysia Node adapter with SPA fallback and a working /api/health endpoint.",
+    "Complete tooling: ESLint, Prettier, strict TypeScript checks, 20 passing Vitest integration tests, Vite/server builds, and CI smoke testing.",
+    "README, MIT license, package lockfile, and GitHub Actions workflow document and automate the same quality gates."
+  ],
+  "known_issues": [
+    "Storage is intentionally in-memory, so changes reset when the server restarts.",
+    "Vite development mode expects the API server to be built and running separately; the documented production three-command setup works directly."
+  ],
+  "gates_passed": true,
+  "gates": {
+    "install": "npm ci",
+    "lint": "npm run lint",
+    "typecheck": "npm run typecheck",
+    "test": "npm test",
+    "build": "npm run build",
+    "start": "npm start",
+    "smoke_url": "http://127.0.0.1:4173/api/health"
+  },
+  "subagents": 4,
+  "cost_usd": 0.439
+}
