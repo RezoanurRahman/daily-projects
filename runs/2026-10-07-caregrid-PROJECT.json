@@ -1,0 +1,36 @@
+{
+  "name": "Caregrid",
+  "slug": "caregrid",
+  "summary": "Caregrid is a polished local-first coordination desk for pop-up community health clinics, built with Lit 3, Vite, Fastify 5, and durable SQLite storage. It connects client intake, conflict-aware appointment booking, auditable lifecycle workflows, follow-up management, analytics, CSV export, and JSON import through a responsive accessible interface.",
+  "frontend": "Lit 3 + Vite",
+  "backend": "Fastify 5",
+  "storage": "sqlite",
+  "language": "typescript",
+  "status": "publishing",
+  "verdict": "accept",
+  "highlights": [
+    "Transactional scheduling enforces clinic-session windows, provider/client overlap rules, and capacity constraints with structured 400/404/409 error responses.",
+    "SQLite schema initialization, deterministic seed data, activity history, and integration coverage verify mutations survive close/reopen cycles.",
+    "Shared Zod schemas and TypeScript contracts now drive the Fastify request boundary, with validated status transitions and consistent error envelopes.",
+    "Responsive Lit views provide loading, empty, error, success, keyboard-dialog, inline conflict, and detail-history states across four connected workflows.",
+    "All quality gates pass: 118 unit tests, 19 API/storage integration tests, production build, 8 desktop/mobile Playwright journeys, and production health smoke; desktop and 390px mobile screenshot checks showed no horizontal overflow."
+  ],
+  "known_issues": [
+    "npm ci reports five dependency audit findings (one moderate and four critical) in the installed dependency tree; all build and test gates still pass.",
+    "Authentication, actor identity, and provider/session editing are intentionally out of scope for this trusted local single-process clinic desk."
+  ],
+  "gates_passed": true,
+  "gates": {
+    "install": "npm ci && npx playwright install chromium",
+    "lint": "npm run lint && npm run format:check",
+    "typecheck": "npm run typecheck",
+    "test": "npm test -- --run",
+    "integration": "npm run test:integration",
+    "build": "npm run build",
+    "e2e": "npm run test:e2e",
+    "start": "npm start",
+    "smoke_url": "http://127.0.0.1:4173/api/health"
+  },
+  "subagents": 23,
+  "cost_usd": 1.3517
+}
