@@ -6,7 +6,7 @@
   "backend": "Fastify 5",
   "storage": "sqlite",
   "language": "typescript",
-  "status": "publishing",
+  "status": "accepted",
   "verdict": "accept",
   "highlights": [
     "Transactional scheduling enforces clinic-session windows, provider/client overlap rules, and capacity constraints with structured 400/404/409 error responses.",
@@ -32,5 +32,6 @@
     "smoke_url": "http://127.0.0.1:4173/api/health"
   },
   "subagents": 23,
-  "cost_usd": 1.3517
+  "cost_usd": 1.3517,
+  "repository_url": "https://github.com/RezoanurRahman/caregrid"
 }
