@@ -1,14 +1,14 @@
-import { Show, createSignal, type JSX } from "solid-js";
-import { deleteAssignment, updateAssignment } from "../api";
-import { failureFrom, type FormFailure } from "../errors";
+import { Show, createSignal, type JSX } from 'solid-js';
+import { deleteAssignment, updateAssignment } from '../api';
+import { failureFrom, type FormFailure } from '../errors';
 import {
   assignmentStatusLabel,
   priorityLabelOf,
   type AssignmentItem,
   type AssignmentStatusValue,
-} from "../entities";
-import { formatDuration, formatWindow } from "../format";
-import { StatusBadge } from "./Bits";
+} from '../entities';
+import { formatDuration, formatWindow } from '../format';
+import { StatusBadge } from './Bits';
 
 export interface AssignmentCardProps {
   assignment: AssignmentItem;
@@ -21,7 +21,7 @@ export interface AssignmentCardProps {
 export function AssignmentCard(props: AssignmentCardProps): JSX.Element {
   const [notes, setNotes] = createSignal(props.assignment.notes);
   const [rating, setRating] = createSignal(
-    props.assignment.rating === null ? "" : String(props.assignment.rating),
+    props.assignment.rating === null ? '' : String(props.assignment.rating),
   );
   const [confirming, setConfirming] = createSignal(false);
   const [busy, setBusy] = createSignal(false);
@@ -29,7 +29,7 @@ export function AssignmentCard(props: AssignmentCardProps): JSX.Element {
 
   const observer = () => {
     const name = props.assignment.memberName;
-    if (!name) return "Unassigned observer";
+    if (!name) return 'Unassigned observer';
     const callsign = props.assignment.memberCallsign;
     return callsign ? `${name} (${callsign})` : name;
   };
@@ -40,7 +40,7 @@ export function AssignmentCard(props: AssignmentCardProps): JSX.Element {
     setFailure(null);
     try {
       await updateAssignment(props.assignment.id, { status });
-      if (status === "observed") props.onNotesOpenChange(true);
+      if (status === 'observed') props.onNotesOpenChange(true);
       props.onChanged(message);
     } catch (error) {
       const failureValue = failureFrom(error);
@@ -56,15 +56,15 @@ export function AssignmentCard(props: AssignmentCardProps): JSX.Element {
     if (busy()) return;
     setBusy(true);
     setFailure(null);
-    const ratingValue = rating() === "" ? null : Number(rating());
+    const ratingValue = rating() === '' ? null : Number(rating());
     try {
       await updateAssignment(props.assignment.id, {
-        status: "observed",
-        notes: notes().trim(),
-        rating: ratingValue,
+        status: 'observed',
+        observationNotes: notes().trim(),
+        seeingRating: ratingValue,
       });
       props.onNotesOpenChange(false);
-      props.onChanged("Observation saved.");
+      props.onChanged('Observation saved.');
     } catch (error) {
       const failureValue = failureFrom(error);
       setFailure(failureValue);
@@ -80,7 +80,7 @@ export function AssignmentCard(props: AssignmentCardProps): JSX.Element {
     setFailure(null);
     try {
       await deleteAssignment(props.assignment.id);
-      props.onChanged("Assignment removed from the schedule.");
+      props.onChanged('Assignment removed from the schedule.');
     } catch (error) {
       const failureValue = failureFrom(error);
       setFailure(failureValue);
@@ -95,17 +95,17 @@ export function AssignmentCard(props: AssignmentCardProps): JSX.Element {
     <article
       class="assignment"
       data-testid="assignment-card"
-      classList={{ "assignment--done": props.assignment.status !== "queued" }}
+      classList={{ 'assignment--done': props.assignment.status !== 'queued' }}
     >
       <header class="assignment__header">
         <div>
           <h4 class="assignment__title">
-            {props.assignment.targetName || `Target #${props.assignment.targetId ?? "?"}`}
+            {props.assignment.targetName || `Target #${props.assignment.targetId ?? '?'}`}
           </h4>
           <p class="assignment__subtitle">
             <Show
               when={props.assignment.targetKind}
-            >{`${props.assignment.targetKind.replace(/-/g, " ")} · `}</Show>
+            >{`${props.assignment.targetKind.replace(/-/g, ' ')} · `}</Show>
             {observer()}
           </p>
         </div>
@@ -123,7 +123,9 @@ export function AssignmentCard(props: AssignmentCardProps): JSX.Element {
         </div>
         <div>
           <dt>Length</dt>
-          <dd>{formatDuration(props.assignment.plannedStart, props.assignment.plannedEnd) || "—"}</dd>
+          <dd>
+            {formatDuration(props.assignment.plannedStart, props.assignment.plannedEnd) || '—'}
+          </dd>
         </div>
         <div>
           <dt>Priority</dt>
@@ -131,11 +133,13 @@ export function AssignmentCard(props: AssignmentCardProps): JSX.Element {
         </div>
         <div>
           <dt>Rating</dt>
-          <dd>{props.assignment.rating === null ? "Not rated" : `${props.assignment.rating}/5`}</dd>
+          <dd>{props.assignment.rating === null ? 'Not rated' : `${props.assignment.rating}/5`}</dd>
         </div>
       </dl>
 
-      <Show when={props.assignment.notes}>{(text) => <p class="assignment__notes">{text()}</p>}</Show>
+      <Show when={props.assignment.notes}>
+        {(text) => <p class="assignment__notes">{text()}</p>}
+      </Show>
 
       <Show when={failure()}>
         {(value) => (
@@ -146,13 +150,13 @@ export function AssignmentCard(props: AssignmentCardProps): JSX.Element {
       </Show>
 
       <div class="assignment__actions">
-        <Show when={props.assignment.status === "queued"}>
+        <Show when={props.assignment.status === 'queued'}>
           <button
             type="button"
             class="button button--primary button--small"
             data-testid="assignment-observed"
             disabled={busy()}
-            onClick={() => void changeStatus("observed", "Marked as observed.")}
+            onClick={() => void changeStatus('observed', 'Marked as observed.')}
           >
             Mark observed
           </button>
@@ -161,22 +165,22 @@ export function AssignmentCard(props: AssignmentCardProps): JSX.Element {
             class="button button--ghost button--small"
             data-testid="assignment-skip"
             disabled={busy()}
-            onClick={() => void changeStatus("skipped", "Assignment skipped.")}
+            onClick={() => void changeStatus('skipped', 'Assignment skipped.')}
           >
             Skip
           </button>
         </Show>
-        <Show when={props.assignment.status === "observed"}>
+        <Show when={props.assignment.status === 'observed'}>
           <button
             type="button"
             class="button button--ghost button--small"
             data-testid="assignment-notes-toggle"
             onClick={() => props.onNotesOpenChange(!props.notesOpen)}
           >
-            {props.notesOpen ? "Close notes" : "Add observation notes"}
+            {props.notesOpen ? 'Close notes' : 'Add observation notes'}
           </button>
         </Show>
-        <Show when={props.assignment.status === "queued" && !confirming()}>
+        <Show when={props.assignment.status === 'queued' && !confirming()}>
           <button
             type="button"
             class="button button--ghost button--small button--danger"
@@ -267,7 +271,7 @@ export function AssignmentCard(props: AssignmentCardProps): JSX.Element {
               data-testid="observation-save"
               disabled={busy()}
             >
-              {busy() ? "Saving…" : "Save observation"}
+              {busy() ? 'Saving…' : 'Save observation'}
             </button>
           </div>
         </form>

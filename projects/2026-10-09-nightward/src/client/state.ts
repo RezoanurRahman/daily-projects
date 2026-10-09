@@ -1,6 +1,6 @@
-import { createSignal } from "solid-js";
+import { createSignal } from 'solid-js';
 
-export type ToastTone = "success" | "error" | "info";
+export type ToastTone = 'success' | 'error' | 'info';
 
 export interface ToastMessage {
   id: number;
@@ -16,10 +16,10 @@ let nextToastId = 1;
 
 export { toasts, globalError, refreshTick };
 
-export function pushToast(message: string, tone: ToastTone = "success", ttlMs = 7000): number {
+export function pushToast(message: string, tone: ToastTone = 'success', ttlMs = 7000): number {
   const id = nextToastId++;
   setToasts((current) => [...current, { id, tone, message }].slice(-4));
-  if (ttlMs > 0 && typeof window !== "undefined") {
+  if (ttlMs > 0 && typeof window !== 'undefined') {
     window.setTimeout(() => dismissToast(id), ttlMs);
   }
   return id;

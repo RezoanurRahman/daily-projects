@@ -7,11 +7,11 @@ import {
   createSignal,
   onCleanup,
   type JSX,
-} from "solid-js";
-import type { Session, SessionStatus } from "../../shared/contracts";
-import { getSession, listMembers, listTargets, updateSessionStatus } from "../api";
-import { describeError, failureFrom, type FormFailure } from "../errors";
-import { errorOf, failed, isPending, valueOf } from "../resources";
+} from 'solid-js';
+import type { Session, SessionStatus } from '../../shared/contracts';
+import { getSession, listMembers, listTargets, updateSessionStatus } from '../api';
+import { describeError, failureFrom, type FormFailure } from '../errors';
+import { errorOf, failed, isPending, valueOf } from '../resources';
 import {
   assignmentCounts,
   entityIdOf,
@@ -28,36 +28,36 @@ import {
   sessionTitleOf,
   sessionWindowLabel,
   type SessionStatusValue,
-} from "../entities";
-import { formatDateTime, formatDuration, formatPercent, relativeDayLabel } from "../format";
-import { pushToast, refreshTick, reportGlobalError } from "../state";
-import { AssignmentCard } from "../components/AssignmentCard";
-import { AssignmentForm } from "../components/AssignmentForm";
-import { EmptyState, ErrorState, LoadingState, ProgressBar, StatusBadge } from "../components/Bits";
-import { ActivityFeed } from "../components/ActivityFeed";
-import { SessionForm } from "../components/SessionForm";
+} from '../entities';
+import { formatDateTime, formatDuration, formatPercent, relativeDayLabel } from '../format';
+import { pushToast, refreshTick, reportGlobalError } from '../state';
+import { AssignmentCard } from '../components/AssignmentCard';
+import { AssignmentForm } from '../components/AssignmentForm';
+import { EmptyState, ErrorState, LoadingState, ProgressBar, StatusBadge } from '../components/Bits';
+import { ActivityFeed } from '../components/ActivityFeed';
+import { SessionForm } from '../components/SessionForm';
 
 export interface SessionDetailProps {
   id: number;
 }
 
 interface StatusAction {
-  key: "start" | "complete" | "cancel";
+  key: 'start' | 'complete' | 'cancel';
   label: string;
   status: SessionStatus;
   testId: string;
 }
 
 const STATUS_ACTIONS: readonly StatusAction[] = [
-  { key: "start", label: "Start session", status: "active", testId: "start-session" },
-  { key: "complete", label: "Complete session", status: "completed", testId: "complete-session" },
-  { key: "cancel", label: "Cancel session", status: "cancelled", testId: "cancel-session" },
+  { key: 'start', label: 'Start session', status: 'in_progress', testId: 'start-session' },
+  { key: 'complete', label: 'Complete session', status: 'completed', testId: 'complete-session' },
+  { key: 'cancel', label: 'Cancel session', status: 'cancelled', testId: 'cancel-session' },
 ];
 
-type StatusActionKey = StatusAction["key"];
+type StatusActionKey = StatusAction['key'];
 
 function disabledReason(key: StatusActionKey, status: SessionStatusValue): string {
-  const verb = key === "start" ? "started" : key === "complete" ? "completed" : "cancelled";
+  const verb = key === 'start' ? 'started' : key === 'complete' ? 'completed' : 'cancelled';
   return `${sessionStatusLabel(status)} sessions cannot be ${verb}.`;
 }
 
@@ -126,7 +126,7 @@ export default function SessionDetail(props: SessionDetailProps): JSX.Element {
     } catch (error) {
       const failure = failureFrom(error);
       setActionFailure(failure);
-      pushToast(failure.message, "error");
+      pushToast(failure.message, 'error');
     } finally {
       setBusyAction(null);
     }
@@ -134,7 +134,7 @@ export default function SessionDetail(props: SessionDetailProps): JSX.Element {
 
   function handleSaved(): void {
     setEditOpen(false);
-    pushToast("Session details updated.");
+    pushToast('Session details updated.');
     reload();
   }
 
@@ -203,7 +203,9 @@ export default function SessionDetail(props: SessionDetailProps): JSX.Element {
                   </div>
                   <div>
                     <dt>Length</dt>
-                    <dd>{formatDuration(sessionStartOf(current()), sessionEndOf(current())) || "—"}</dd>
+                    <dd>
+                      {formatDuration(sessionStartOf(current()), sessionEndOf(current())) || '—'}
+                    </dd>
                   </div>
                   <div>
                     <dt>Starts</dt>
@@ -216,7 +218,11 @@ export default function SessionDetail(props: SessionDetailProps): JSX.Element {
                     </dd>
                   </div>
                 </dl>
-                <ProgressBar value={progress() ?? 0} label="Session progress" testId="session-progress" />
+                <ProgressBar
+                  value={progress() ?? 0}
+                  label="Session progress"
+                  testId="session-progress"
+                />
               </div>
               <Show when={sessionNotesOf(current())}>
                 {(notes) => <p class="session-facts__notes">{notes()}</p>}
@@ -241,7 +247,7 @@ export default function SessionDetail(props: SessionDetailProps): JSX.Element {
                         <For each={failure().details}>
                           {(value) => (
                             <li>
-                              {value.field ? `${value.field}: ` : ""}
+                              {value.field ? `${value.field}: ` : ''}
                               {value.message}
                             </li>
                           )}
@@ -258,8 +264,8 @@ export default function SessionDetail(props: SessionDetailProps): JSX.Element {
                       type="button"
                       class="button"
                       classList={{
-                        "button--primary": action.key === "start",
-                        "button--danger": action.key === "cancel",
+                        'button--primary': action.key === 'start',
+                        'button--danger': action.key === 'cancel',
                       }}
                       data-testid={action.testId}
                       disabled={!availability()[action.key] || busyAction() !== null}
@@ -270,17 +276,17 @@ export default function SessionDetail(props: SessionDetailProps): JSX.Element {
                       }
                       onClick={() => void applyStatus(action)}
                     >
-                      {busyAction() === action.key ? "Working…" : action.label}
+                      {busyAction() === action.key ? 'Working…' : action.label}
                     </button>
                   )}
                 </For>
               </div>
               <p class="panel__hint">
                 {availability().start
-                  ? "This session is planned. Start it when the club sets up, or cancel it if the weather wins."
+                  ? 'This session is planned. Start it when the club sets up, or cancel it if the weather wins.'
                   : availability().complete
-                    ? "This session is in progress. Mark it complete once the club packs up."
-                    : "This session is closed; status changes are disabled."}
+                    ? 'This session is in progress. Mark it complete once the club packs up.'
+                    : 'This session is closed; status changes are disabled.'}
               </p>
             </section>
 
@@ -291,8 +297,8 @@ export default function SessionDetail(props: SessionDetailProps): JSX.Element {
                     Schedule
                   </h3>
                   <p class="panel__hint">
-                    {counts().queued} queued · {counts().observed} observed · {counts().skipped} skipped ·{" "}
-                    {formatPercent(progress())} complete
+                    {counts().queued} queued · {counts().observed} observed · {counts().skipped}{' '}
+                    skipped · {formatPercent(progress())} complete
                   </p>
                 </div>
               </div>
@@ -318,7 +324,7 @@ export default function SessionDetail(props: SessionDetailProps): JSX.Element {
                           pushToast(message);
                           reload();
                         }}
-                        onError={(message) => pushToast(message, "error")}
+                        onError={(message) => pushToast(message, 'error')}
                       />
                     )}
                   </For>
@@ -334,22 +340,26 @@ export default function SessionDetail(props: SessionDetailProps): JSX.Element {
               <Show
                 when={targetsReady() && membersReady()}
                 fallback={
-                  <div class="alert alert--info" role="status" data-testid="assignment-prerequisites">
+                  <div
+                    class="alert alert--info"
+                    role="status"
+                    data-testid="assignment-prerequisites"
+                  >
                     <p class="alert__message">
                       Add at least one target and one member before building the schedule.
                     </p>
                     <p class="alert__details">
                       <a class="link" href="#/targets">
                         Open target library
-                      </a>{" "}
-                      ·{" "}
+                      </a>{' '}
+                      ·{' '}
                       <a class="link" href="#/members">
                         Open members
                       </a>
                       {prerequisitesFailed() ? (
                         <>
-                          {" "}
-                          ·{" "}
+                          {' '}
+                          ·{' '}
                           <button type="button" class="link-button" onClick={() => reloadAll()}>
                             Retry loading targets and members
                           </button>
@@ -395,7 +405,11 @@ export default function SessionDetail(props: SessionDetailProps): JSX.Element {
 
       <Show when={editOpen() && session()}>
         {(current) => (
-          <SessionForm session={current()} onCancel={() => setEditOpen(false)} onSaved={handleSaved} />
+          <SessionForm
+            session={current()}
+            onCancel={() => setEditOpen(false)}
+            onSaved={handleSaved}
+          />
         )}
       </Show>
     </section>

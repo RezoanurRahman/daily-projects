@@ -1,7 +1,7 @@
-import { createSignal, type JSX } from "solid-js";
-import type { Session } from "../../shared/contracts";
-import { createSession, updateSession, type SessionInput } from "../api";
-import { failureForField, failureFrom, type FormFailure } from "../errors";
+import { createSignal, type JSX } from 'solid-js';
+import type { Session } from '../../shared/contracts';
+import { createSession, updateSession, type SessionInput } from '../api';
+import { failureForField, failureFrom, type FormFailure } from '../errors';
 import {
   entityIdOf,
   sessionEndOf,
@@ -9,28 +9,34 @@ import {
   sessionSiteOf,
   sessionStartOf,
   sessionTitleOf,
-} from "../entities";
-import { fromDateTimeLocal, toDateTimeLocal } from "../format";
-import { Dialog } from "./Dialog";
-import { Field, FormErrorAlert } from "./Bits";
+} from '../entities';
+import { fromDateTimeLocal, toDateTimeLocal } from '../format';
+import { Dialog } from './Dialog';
+import { Field, FormErrorAlert } from './Bits';
 
 export interface SessionFormProps {
   session: Session | null;
   onCancel: () => void;
-  onSaved: (session: Session, mode: "created" | "updated") => void;
+  onSaved: (session: Session, mode: 'created' | 'updated') => void;
 }
 
 export function SessionForm(props: SessionFormProps): JSX.Element {
   const editing = props.session !== null;
-  const [title, setTitle] = createSignal(editing && props.session ? sessionTitleOf(props.session) : "");
-  const [site, setSite] = createSignal(editing && props.session ? sessionSiteOf(props.session) : "");
+  const [title, setTitle] = createSignal(
+    editing && props.session ? sessionTitleOf(props.session) : '',
+  );
+  const [site, setSite] = createSignal(
+    editing && props.session ? sessionSiteOf(props.session) : '',
+  );
   const [startsAt, setStartsAt] = createSignal(
-    editing && props.session ? toDateTimeLocal(sessionStartOf(props.session)) : "",
+    editing && props.session ? toDateTimeLocal(sessionStartOf(props.session)) : '',
   );
   const [endsAt, setEndsAt] = createSignal(
-    editing && props.session ? toDateTimeLocal(sessionEndOf(props.session)) : "",
+    editing && props.session ? toDateTimeLocal(sessionEndOf(props.session)) : '',
   );
-  const [notes, setNotes] = createSignal(editing && props.session ? sessionNotesOf(props.session) : "");
+  const [notes, setNotes] = createSignal(
+    editing && props.session ? sessionNotesOf(props.session) : '',
+  );
   const [saving, setSaving] = createSignal(false);
   const [failure, setFailure] = createSignal<FormFailure | null>(null);
 
@@ -44,15 +50,21 @@ export function SessionForm(props: SessionFormProps): JSX.Element {
     const startIso = fromDateTimeLocal(startsAt());
     const endIso = fromDateTimeLocal(endsAt());
     const details = [];
-    if (titleValue.length < 3) details.push({ field: "title", message: "Use at least 3 characters." });
-    if (siteValue.length === 0) details.push({ field: "site", message: "Add the observing site." });
-    if (startIso === null) details.push({ field: "startsAt", message: "Choose a start date and time." });
-    if (endIso === null) details.push({ field: "endsAt", message: "Choose an end date and time." });
-    if (startIso !== null && endIso !== null && new Date(endIso).getTime() <= new Date(startIso).getTime()) {
-      details.push({ field: "endsAt", message: "The session has to end after it starts." });
+    if (titleValue.length < 3)
+      details.push({ field: 'title', message: 'Use at least 3 characters.' });
+    if (siteValue.length === 0) details.push({ field: 'site', message: 'Add the observing site.' });
+    if (startIso === null)
+      details.push({ field: 'startsAt', message: 'Choose a start date and time.' });
+    if (endIso === null) details.push({ field: 'endsAt', message: 'Choose an end date and time.' });
+    if (
+      startIso !== null &&
+      endIso !== null &&
+      new Date(endIso).getTime() <= new Date(startIso).getTime()
+    ) {
+      details.push({ field: 'endsAt', message: 'The session has to end after it starts.' });
     }
     if (details.length > 0 || startIso === null || endIso === null) {
-      setFailure({ message: "Some details still need attention.", details });
+      setFailure({ message: 'Some details still need attention.', details });
       return;
     }
 
@@ -69,7 +81,7 @@ export function SessionForm(props: SessionFormProps): JSX.Element {
         editing && props.session
           ? await updateSession(entityIdOf(props.session), input)
           : await createSession(input);
-      props.onSaved(saved, editing ? "updated" : "created");
+      props.onSaved(saved, editing ? 'updated' : 'created');
     } catch (error) {
       setFailure(failureFrom(error));
     } finally {
@@ -79,7 +91,7 @@ export function SessionForm(props: SessionFormProps): JSX.Element {
 
   return (
     <Dialog
-      title={editing ? "Edit observing session" : "New observing session"}
+      title={editing ? 'Edit observing session' : 'New observing session'}
       description="Plan the window, the site, and anything the club should bring."
       onClose={props.onCancel}
     >
@@ -94,7 +106,7 @@ export function SessionForm(props: SessionFormProps): JSX.Element {
           <Field
             id="session-title"
             label="Title"
-            error={failureForField(failure(), "title")}
+            error={failureForField(failure(), 'title')}
             hint="For example: Perseid watch at the ridge."
           >
             <input
@@ -113,7 +125,7 @@ export function SessionForm(props: SessionFormProps): JSX.Element {
           <Field
             id="session-site"
             label="Site"
-            error={failureForField(failure(), "site")}
+            error={failureForField(failure(), 'site')}
             hint="Where the club will set up."
           >
             <input
@@ -131,7 +143,7 @@ export function SessionForm(props: SessionFormProps): JSX.Element {
           <Field
             id="session-start"
             label="Starts at"
-            error={failureForField(failure(), "startsAt")}
+            error={failureForField(failure(), 'startsAt')}
             hint="Local time of the first setup."
           >
             <input
@@ -149,7 +161,7 @@ export function SessionForm(props: SessionFormProps): JSX.Element {
           <Field
             id="session-end"
             label="Ends at"
-            error={failureForField(failure(), "endsAt")}
+            error={failureForField(failure(), 'endsAt')}
             hint="Usually a little before dawn."
           >
             <input
@@ -158,7 +170,7 @@ export function SessionForm(props: SessionFormProps): JSX.Element {
               name="endsAt"
               type="datetime-local"
               required
-              min={startsAt() || "2000-01-01T00:00"}
+              min={startsAt() || '2000-01-01T00:00'}
               max="2100-01-01T00:00"
               value={endsAt()}
               onInput={(event) => setEndsAt(event.currentTarget.value)}
@@ -168,7 +180,7 @@ export function SessionForm(props: SessionFormProps): JSX.Element {
         <Field
           id="session-notes"
           label="Notes"
-          error={failureForField(failure(), "notes")}
+          error={failureForField(failure(), 'notes')}
           hint="Optional: gear, weather backups, meeting point."
         >
           <textarea
@@ -190,8 +202,13 @@ export function SessionForm(props: SessionFormProps): JSX.Element {
           >
             Cancel
           </button>
-          <button type="submit" class="button button--primary" data-testid="session-save" disabled={saving()}>
-            {saving() ? "Saving…" : editing ? "Save session" : "Create session"}
+          <button
+            type="submit"
+            class="button button--primary"
+            data-testid="session-save"
+            disabled={saving()}
+          >
+            {saving() ? 'Saving…' : editing ? 'Save session' : 'Create session'}
           </button>
         </div>
       </form>

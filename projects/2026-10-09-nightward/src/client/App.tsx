@@ -9,17 +9,25 @@ import {
   onCleanup,
   onMount,
   type JSX,
-} from "solid-js";
-import { EXPORT_CSV_URL } from "./api";
-import { NAV_ITEMS, currentHash, navIdOf, parseRoute, routeTitle, sessionIdOf, type Route } from "./routes";
-import { clearGlobalError, globalError, pushToast, requestRefresh } from "./state";
-import { ToastHost } from "./components/Bits";
-import Overview from "./views/Overview";
-import Sessions from "./views/Sessions";
-import SessionDetail from "./views/SessionDetail";
-import Targets from "./views/Targets";
-import Members from "./views/Members";
-import Activity from "./views/Activity";
+} from 'solid-js';
+import { EXPORT_CSV_URL } from './api';
+import {
+  NAV_ITEMS,
+  currentHash,
+  navIdOf,
+  parseRoute,
+  routeTitle,
+  sessionIdOf,
+  type Route,
+} from './routes';
+import { clearGlobalError, globalError, pushToast, requestRefresh } from './state';
+import { ToastHost } from './components/Bits';
+import Overview from './views/Overview';
+import Sessions from './views/Sessions';
+import SessionDetail from './views/SessionDetail';
+import Targets from './views/Targets';
+import Members from './views/Members';
+import Activity from './views/Activity';
 
 export default function App(): JSX.Element {
   const [route, setRoute] = createSignal<Route>(parseRoute(currentHash()));
@@ -28,8 +36,8 @@ export default function App(): JSX.Element {
 
   onMount(() => {
     const handleHashChange = () => setRoute(parseRoute(currentHash()));
-    window.addEventListener("hashchange", handleHashChange);
-    onCleanup(() => window.removeEventListener("hashchange", handleHashChange));
+    window.addEventListener('hashchange', handleHashChange);
+    onCleanup(() => window.removeEventListener('hashchange', handleHashChange));
   });
 
   createEffect(() => {
@@ -59,7 +67,7 @@ export default function App(): JSX.Element {
             data-testid="refresh"
             onClick={() => {
               requestRefresh();
-              pushToast("Refreshed from the server.", "info", 2500);
+              pushToast('Refreshed from the server.', 'info', 2500);
             }}
           >
             Refresh
@@ -85,7 +93,7 @@ export default function App(): JSX.Element {
                     class="app-nav__link"
                     href={item.hash}
                     data-testid={item.testId}
-                    aria-current={activeNav() === item.id ? "page" : undefined}
+                    aria-current={activeNav() === item.id ? 'page' : undefined}
                   >
                     {item.label}
                   </a>
@@ -121,28 +129,31 @@ export default function App(): JSX.Element {
           </Show>
 
           <Switch>
-            <Match when={route().kind === "overview"}>
+            <Match when={route().kind === 'overview'}>
               <Overview />
             </Match>
-            <Match when={route().kind === "sessions"}>
+            <Match when={route().kind === 'sessions'}>
               <Sessions />
             </Match>
             <Match when={sessionId()} keyed>
               {(id) => <SessionDetail id={id} />}
             </Match>
-            <Match when={route().kind === "targets"}>
+            <Match when={route().kind === 'targets'}>
               <Targets />
             </Match>
-            <Match when={route().kind === "members"}>
+            <Match when={route().kind === 'members'}>
               <Members />
             </Match>
-            <Match when={route().kind === "activity"}>
+            <Match when={route().kind === 'activity'}>
               <Activity />
             </Match>
           </Switch>
 
           <footer class="app-footer">
-            <p>Nightward keeps the club’s dark-sky plans, target queues, and observation log in one place.</p>
+            <p>
+              Nightward keeps the club’s dark-sky plans, target queues, and observation log in one
+              place.
+            </p>
           </footer>
         </main>
       </div>

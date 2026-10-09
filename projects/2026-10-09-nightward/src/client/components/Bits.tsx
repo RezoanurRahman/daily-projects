@@ -1,6 +1,6 @@
-import { For, Show, type JSX } from "solid-js";
-import type { FormFailure } from "../errors";
-import { toasts, dismissToast } from "../state";
+import { For, Show, type JSX } from 'solid-js';
+import type { FormFailure } from '../errors';
+import { toasts, dismissToast } from '../state';
 
 export interface FieldProps {
   id: string;
@@ -12,7 +12,7 @@ export interface FieldProps {
 
 export function Field(props: FieldProps): JSX.Element {
   return (
-    <div class="field" classList={{ "field--invalid": Boolean(props.error) }}>
+    <div class="field" classList={{ 'field--invalid': Boolean(props.error) }}>
       <label class="field__label" for={props.id}>
         {props.label}
       </label>
@@ -30,18 +30,26 @@ export function Field(props: FieldProps): JSX.Element {
 }
 
 export type BadgeTone =
-  "neutral" | "planned" | "active" | "completed" | "cancelled" | "observed" | "skipped" | "queued";
+  'neutral' | 'planned' | 'active' | 'completed' | 'cancelled' | 'observed' | 'skipped' | 'queued';
 
 export function badgeTone(value: string): BadgeTone {
   const normalized = value.trim().toLowerCase();
-  if (normalized === "active" || normalized === "in-progress" || normalized === "inprogress") return "active";
-  if (normalized === "completed" || normalized === "complete" || normalized === "done") return "completed";
-  if (normalized === "cancelled" || normalized === "canceled") return "cancelled";
-  if (normalized === "planned" || normalized === "scheduled") return "planned";
-  if (normalized === "observed") return "observed";
-  if (normalized === "skipped") return "skipped";
-  if (normalized === "queued") return "queued";
-  return "neutral";
+  if (
+    normalized === 'active' ||
+    normalized === 'in-progress' ||
+    normalized === 'inprogress' ||
+    normalized === 'in_progress'
+  ) {
+    return 'active';
+  }
+  if (normalized === 'completed' || normalized === 'complete' || normalized === 'done')
+    return 'completed';
+  if (normalized === 'cancelled' || normalized === 'canceled') return 'cancelled';
+  if (normalized === 'planned' || normalized === 'scheduled') return 'planned';
+  if (normalized === 'observed') return 'observed';
+  if (normalized === 'skipped') return 'skipped';
+  if (normalized === 'queued') return 'queued';
+  return 'neutral';
 }
 
 export interface StatusBadgeProps {
@@ -101,7 +109,11 @@ export function MetricCard(props: MetricCardProps): JSX.Element {
       <p class="metric__label">{props.label}</p>
       <p class="metric__value">{props.value}</p>
       <Show when={props.progress !== undefined}>
-        <ProgressBar value={props.progress ?? 0} label={`${props.label} progress`} showValue={false} />
+        <ProgressBar
+          value={props.progress ?? 0}
+          label={`${props.label} progress`}
+          showValue={false}
+        />
       </Show>
       <Show when={props.hint}>{(hint) => <p class="metric__hint">{hint()}</p>}</Show>
     </article>
@@ -154,7 +166,7 @@ export interface ErrorStateProps {
 export function ErrorState(props: ErrorStateProps): JSX.Element {
   return (
     <div class="state state--error" role="alert" data-testid={props.testId}>
-      <h3 class="state__title">{props.title ?? "We could not load this view"}</h3>
+      <h3 class="state__title">{props.title ?? 'We could not load this view'}</h3>
       <p class="state__message">{props.message}</p>
       <Show when={(props.details ?? []).length > 0}>
         <ul class="state__details">
@@ -179,7 +191,7 @@ export function FormErrorAlert(props: FormErrorAlertProps): JSX.Element {
   return (
     <Show when={props.failure}>
       {(failure) => (
-        <div class="alert alert--error" role="alert" data-testid={props.testId ?? "form-error"}>
+        <div class="alert alert--error" role="alert" data-testid={props.testId ?? 'form-error'}>
           <p class="alert__message">{failure().message}</p>
           <Show when={failure().details.length > 0}>
             <ul class="alert__details">

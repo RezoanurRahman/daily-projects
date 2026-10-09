@@ -1,5 +1,5 @@
-import { Show, type JSX } from "solid-js";
-import type { Session } from "../../shared/contracts";
+import { Show, type JSX } from 'solid-js';
+import type { Session } from '../../shared/contracts';
 import {
   entityIdOf,
   sessionEndOf,
@@ -11,9 +11,9 @@ import {
   sessionStatusOf,
   sessionTitleOf,
   sessionWindowLabel,
-} from "../entities";
-import { formatDuration, relativeDayLabel, truncate } from "../format";
-import { ProgressBar, StatusBadge } from "./Bits";
+} from '../entities';
+import { formatDuration, relativeDayLabel, truncate } from '../format';
+import { ProgressBar, StatusBadge } from './Bits';
 
 export interface SessionCardProps {
   session: Session;
@@ -51,13 +51,17 @@ export function SessionCard(props: SessionCardProps): JSX.Element {
         </div>
         <div>
           <dt>Length</dt>
-          <dd>{formatDuration(sessionStartOf(props.session), sessionEndOf(props.session)) || "—"}</dd>
+          <dd>
+            {formatDuration(sessionStartOf(props.session), sessionEndOf(props.session)) || '—'}
+          </dd>
         </div>
       </dl>
       <Show when={progress() !== null}>
         <ProgressBar value={progress() ?? 0} label={`${sessionTitleOf(props.session)} progress`} />
       </Show>
-      <Show when={notes()}>{(text) => <p class="session-card__notes">{truncate(text(), 180)}</p>}</Show>
+      <Show when={notes()}>
+        {(text) => <p class="session-card__notes">{truncate(text(), 180)}</p>}
+      </Show>
       <div class="card__actions">
         <a class="button button--ghost" href={`#/sessions/${entityIdOf(props.session)}`}>
           Open schedule

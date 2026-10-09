@@ -1,10 +1,10 @@
-import { For, createSignal, type JSX } from "solid-js";
-import type { Target } from "../../shared/contracts";
-import { createTarget, type TargetInput } from "../api";
-import { failureForField, failureFrom, type FormFailure } from "../errors";
-import { labelFromSlug } from "../guards";
-import { Dialog } from "./Dialog";
-import { Field, FormErrorAlert } from "./Bits";
+import { For, createSignal, type JSX } from 'solid-js';
+import type { Target } from '../../shared/contracts';
+import { createTarget, type TargetInput } from '../api';
+import { failureForField, failureFrom, type FormFailure } from '../errors';
+import { labelFromSlug } from '../guards';
+import { Dialog } from './Dialog';
+import { Field, FormErrorAlert } from './Bits';
 
 export interface TargetFormProps {
   kindOptions: readonly string[];
@@ -12,14 +12,14 @@ export interface TargetFormProps {
   onSaved: (target: Target) => void;
 }
 
-const SEASON_SUGGESTIONS = ["winter", "spring", "summer", "autumn", "year-round"];
+const SEASON_SUGGESTIONS = ['winter', 'spring', 'summer', 'autumn', 'year-round'];
 
 export function TargetForm(props: TargetFormProps): JSX.Element {
-  const [name, setName] = createSignal("");
-  const [kind, setKind] = createSignal(props.kindOptions[0] ?? "galaxy");
-  const [magnitude, setMagnitude] = createSignal("");
-  const [bestSeason, setBestSeason] = createSignal("");
-  const [notes, setNotes] = createSignal("");
+  const [name, setName] = createSignal('');
+  const [kind, setKind] = createSignal(props.kindOptions[0] ?? 'galaxy');
+  const [magnitude, setMagnitude] = createSignal('');
+  const [bestSeason, setBestSeason] = createSignal('');
+  const [notes, setNotes] = createSignal('');
   const [saving, setSaving] = createSignal(false);
   const [failure, setFailure] = createSignal<FormFailure | null>(null);
 
@@ -30,20 +30,21 @@ export function TargetForm(props: TargetFormProps): JSX.Element {
 
     const nameValue = name().trim();
     const details = [];
-    if (nameValue.length < 2) details.push({ field: "name", message: "Use at least 2 characters." });
-    if (kind().trim() === "") details.push({ field: "kind", message: "Choose a target kind." });
+    if (nameValue.length < 2)
+      details.push({ field: 'name', message: 'Use at least 2 characters.' });
+    if (kind().trim() === '') details.push({ field: 'kind', message: 'Choose a target kind.' });
     const magnitudeText = magnitude().trim();
     let magnitudeValue: number | null = null;
-    if (magnitudeText !== "") {
+    if (magnitudeText !== '') {
       const parsed = Number(magnitudeText);
       if (!Number.isFinite(parsed) || parsed < -30 || parsed > 30) {
-        details.push({ field: "magnitude", message: "Magnitude has to be between -30 and 30." });
+        details.push({ field: 'magnitude', message: 'Magnitude has to be between -30 and 30.' });
       } else {
         magnitudeValue = parsed;
       }
     }
     if (details.length > 0) {
-      setFailure({ message: "Some details still need attention.", details });
+      setFailure({ message: 'Some details still need attention.', details });
       return;
     }
 
@@ -82,7 +83,7 @@ export function TargetForm(props: TargetFormProps): JSX.Element {
           <Field
             id="target-name"
             label="Name"
-            error={failureForField(failure(), "name")}
+            error={failureForField(failure(), 'name')}
             hint="For example: M31 · Andromeda Galaxy."
           >
             <input
@@ -98,7 +99,7 @@ export function TargetForm(props: TargetFormProps): JSX.Element {
               onInput={(event) => setName(event.currentTarget.value)}
             />
           </Field>
-          <Field id="target-kind" label="Kind" error={failureForField(failure(), "kind")}>
+          <Field id="target-kind" label="Kind" error={failureForField(failure(), 'kind')}>
             <select
               id="target-kind"
               data-testid="target-kind"
@@ -115,7 +116,7 @@ export function TargetForm(props: TargetFormProps): JSX.Element {
           <Field
             id="target-magnitude"
             label="Magnitude"
-            error={failureForField(failure(), "magnitude")}
+            error={failureForField(failure(), 'magnitude')}
             hint="Optional apparent magnitude; dimmer objects have larger numbers."
           >
             <input
@@ -130,7 +131,11 @@ export function TargetForm(props: TargetFormProps): JSX.Element {
               onInput={(event) => setMagnitude(event.currentTarget.value)}
             />
           </Field>
-          <Field id="target-season" label="Best season" error={failureForField(failure(), "bestSeason")}>
+          <Field
+            id="target-season"
+            label="Best season"
+            error={failureForField(failure(), 'bestSeason')}
+          >
             <input
               id="target-season"
               data-testid="target-season"
@@ -150,7 +155,7 @@ export function TargetForm(props: TargetFormProps): JSX.Element {
         <Field
           id="target-notes"
           label="Notes"
-          error={failureForField(failure(), "notes")}
+          error={failureForField(failure(), 'notes')}
           hint="Optional: filters, eyepiece, or framing notes."
         >
           <textarea
@@ -172,8 +177,13 @@ export function TargetForm(props: TargetFormProps): JSX.Element {
           >
             Cancel
           </button>
-          <button type="submit" class="button button--primary" data-testid="target-save" disabled={saving()}>
-            {saving() ? "Saving…" : "Add target"}
+          <button
+            type="submit"
+            class="button button--primary"
+            data-testid="target-save"
+            disabled={saving()}
+          >
+            {saving() ? 'Saving…' : 'Add target'}
           </button>
         </div>
       </form>

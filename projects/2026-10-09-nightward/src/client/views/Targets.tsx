@@ -7,11 +7,11 @@ import {
   createSignal,
   onCleanup,
   type JSX,
-} from "solid-js";
-import type { Target } from "../../shared/contracts";
-import { listTargets } from "../api";
-import { describeError } from "../errors";
-import { errorOf, isPending, valueOf } from "../resources";
+} from 'solid-js';
+import type { Target } from '../../shared/contracts';
+import { listTargets } from '../api';
+import { describeError } from '../errors';
+import { errorOf, isPending, valueOf } from '../resources';
 import {
   filterTargets,
   targetKindsOf,
@@ -20,20 +20,20 @@ import {
   targetNotesOf,
   targetSeasonOf,
   targetKindOf,
-} from "../entities";
-import { formatMagnitude, truncate } from "../format";
-import { pushToast, refreshTick, reportGlobalError } from "../state";
-import { labelFromSlug } from "../guards";
-import { EmptyState, ErrorState, LoadingState } from "../components/Bits";
-import { TargetForm } from "../components/TargetForm";
+} from '../entities';
+import { formatMagnitude, truncate } from '../format';
+import { pushToast, refreshTick, reportGlobalError } from '../state';
+import { labelFromSlug } from '../guards';
+import { EmptyState, ErrorState, LoadingState } from '../components/Bits';
+import { TargetForm } from '../components/TargetForm';
 
 export default function Targets(): JSX.Element {
   const [targets, targetsActions] = createResource(
     () => refreshTick(),
     () => listTargets(),
   );
-  const [search, setSearch] = createSignal("");
-  const [kindFilter, setKindFilter] = createSignal("all");
+  const [search, setSearch] = createSignal('');
+  const [kindFilter, setKindFilter] = createSignal('all');
   const [formOpen, setFormOpen] = createSignal(false);
 
   const fatal = createMemo(() => {
@@ -102,7 +102,9 @@ export default function Targets(): JSX.Element {
             onChange={(event) => setKindFilter(event.currentTarget.value)}
           >
             <option value="all">All kinds</option>
-            <For each={kinds()}>{(kind) => <option value={kind}>{labelFromSlug(kind)}</option>}</For>
+            <For each={kinds()}>
+              {(kind) => <option value={kind}>{labelFromSlug(kind)}</option>}
+            </For>
           </select>
         </div>
       </form>
@@ -130,16 +132,20 @@ export default function Targets(): JSX.Element {
           when={filtered().length > 0}
           fallback={
             <EmptyState
-              title={all().length === 0 ? "The library is empty" : "No targets match those filters"}
+              title={all().length === 0 ? 'The library is empty' : 'No targets match those filters'}
               hint={
                 all().length === 0
-                  ? "Add galaxies, nebulae, doubles, or planets your club likes to observe."
-                  : "Try another search term or clear the kind filter."
+                  ? 'Add galaxies, nebulae, doubles, or planets your club likes to observe.'
+                  : 'Try another search term or clear the kind filter.'
               }
               testId="targets-empty"
             >
               <Show when={all().length === 0}>
-                <button type="button" class="button button--primary" onClick={() => setFormOpen(true)}>
+                <button
+                  type="button"
+                  class="button button--primary"
+                  onClick={() => setFormOpen(true)}
+                >
                   Add target
                 </button>
               </Show>
@@ -169,9 +175,9 @@ export default function Targets(): JSX.Element {
                         <span class="chip">{labelFromSlug(targetKindOf(target))}</span>
                       </td>
                       <td data-label="Magnitude">{formatMagnitude(targetMagnitudeOf(target))}</td>
-                      <td data-label="Best season">{targetSeasonOf(target) || "—"}</td>
+                      <td data-label="Best season">{targetSeasonOf(target) || '—'}</td>
                       <td data-label="Notes">
-                        {targetNotesOf(target) ? truncate(targetNotesOf(target), 90) : "—"}
+                        {targetNotesOf(target) ? truncate(targetNotesOf(target), 90) : '—'}
                       </td>
                     </tr>
                   )}
@@ -183,7 +189,11 @@ export default function Targets(): JSX.Element {
       </Show>
 
       <Show when={formOpen()}>
-        <TargetForm kindOptions={kinds()} onCancel={() => setFormOpen(false)} onSaved={handleSaved} />
+        <TargetForm
+          kindOptions={kinds()}
+          onCancel={() => setFormOpen(false)}
+          onSaved={handleSaved}
+        />
       </Show>
     </section>
   );

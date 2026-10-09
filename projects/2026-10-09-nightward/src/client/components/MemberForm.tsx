@@ -1,9 +1,9 @@
-import { createSignal, type JSX } from "solid-js";
-import type { Member } from "../../shared/contracts";
-import { createMember, type MemberInput } from "../api";
-import { failureForField, failureFrom, type FormFailure } from "../errors";
-import { Dialog } from "./Dialog";
-import { Field, FormErrorAlert } from "./Bits";
+import { createSignal, type JSX } from 'solid-js';
+import type { Member } from '../../shared/contracts';
+import { createMember, type MemberInput } from '../api';
+import { failureForField, failureFrom, type FormFailure } from '../errors';
+import { Dialog } from './Dialog';
+import { Field, FormErrorAlert } from './Bits';
 
 export interface MemberFormProps {
   onCancel: () => void;
@@ -11,9 +11,9 @@ export interface MemberFormProps {
 }
 
 export function MemberForm(props: MemberFormProps): JSX.Element {
-  const [name, setName] = createSignal("");
-  const [callsign, setCallsign] = createSignal("");
-  const [role, setRole] = createSignal("observer");
+  const [name, setName] = createSignal('');
+  const [callsign, setCallsign] = createSignal('');
+  const [role, setRole] = createSignal('observer');
   const [saving, setSaving] = createSignal(false);
   const [failure, setFailure] = createSignal<FormFailure | null>(null);
 
@@ -26,11 +26,13 @@ export function MemberForm(props: MemberFormProps): JSX.Element {
     const callsignValue = callsign().trim();
     const roleValue = role().trim();
     const details = [];
-    if (nameValue.length < 2) details.push({ field: "name", message: "Use at least 2 characters." });
-    if (callsignValue.length < 2) details.push({ field: "callsign", message: "Use at least 2 characters." });
-    if (roleValue.length === 0) details.push({ field: "role", message: "Add a club role." });
+    if (nameValue.length < 2)
+      details.push({ field: 'name', message: 'Use at least 2 characters.' });
+    if (callsignValue.length < 2)
+      details.push({ field: 'callsign', message: 'Use at least 2 characters.' });
+    if (roleValue.length === 0) details.push({ field: 'role', message: 'Add a club role.' });
     if (details.length > 0) {
-      setFailure({ message: "Some details still need attention.", details });
+      setFailure({ message: 'Some details still need attention.', details });
       return;
     }
 
@@ -60,7 +62,7 @@ export function MemberForm(props: MemberFormProps): JSX.Element {
       >
         <FormErrorAlert failure={failure()} />
         <div class="form__grid">
-          <Field id="member-name" label="Name" error={failureForField(failure(), "name")}>
+          <Field id="member-name" label="Name" error={failureForField(failure(), 'name')}>
             <input
               id="member-name"
               data-testid="member-name"
@@ -77,7 +79,7 @@ export function MemberForm(props: MemberFormProps): JSX.Element {
           <Field
             id="member-callsign"
             label="Callsign"
-            error={failureForField(failure(), "callsign")}
+            error={failureForField(failure(), 'callsign')}
             hint="Short handle used on the schedule."
           >
             <input
@@ -95,7 +97,7 @@ export function MemberForm(props: MemberFormProps): JSX.Element {
           <Field
             id="member-role"
             label="Role"
-            error={failureForField(failure(), "role")}
+            error={failureForField(failure(), 'role')}
             hint="For example: observer, lead, guest."
           >
             <input
@@ -119,8 +121,13 @@ export function MemberForm(props: MemberFormProps): JSX.Element {
           >
             Cancel
           </button>
-          <button type="submit" class="button button--primary" data-testid="member-save" disabled={saving()}>
-            {saving() ? "Saving…" : "Add member"}
+          <button
+            type="submit"
+            class="button button--primary"
+            data-testid="member-save"
+            disabled={saving()}
+          >
+            {saving() ? 'Saving…' : 'Add member'}
           </button>
         </div>
       </form>

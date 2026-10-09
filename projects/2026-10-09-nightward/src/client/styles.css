@@ -25,7 +25,7 @@
   --radius: 14px;
   --radius-lg: 20px;
   --shadow: 0 18px 40px rgba(3, 6, 14, 0.45);
-  --font: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  --font: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
   color-scheme: dark;
 }
 
@@ -265,7 +265,7 @@ textarea {
   text-decoration: none;
 }
 
-.app-nav__link[aria-current="page"] {
+.app-nav__link[aria-current='page'] {
   background: var(--accent-soft);
   border-color: var(--border-strong);
   color: var(--text);
@@ -561,10 +561,10 @@ textarea {
   font-weight: 550;
 }
 
-input[type="text"],
-input[type="search"],
-input[type="number"],
-input[type="datetime-local"],
+input[type='text'],
+input[type='search'],
+input[type='number'],
+input[type='datetime-local'],
 select,
 textarea {
   width: 100%;
@@ -792,7 +792,7 @@ textarea:hover {
   color: var(--text-muted);
 }
 
-.chip--button[aria-pressed="true"] {
+.chip--button[aria-pressed='true'] {
   background: var(--accent-soft);
   border-color: var(--border-strong);
   color: var(--text);
@@ -841,7 +841,8 @@ textarea:hover {
   border-radius: var(--radius);
   border: 1px solid var(--border-strong);
   background:
-    radial-gradient(600px 200px at 0% 0%, rgba(142, 201, 255, 0.12), transparent 70%), var(--surface-2);
+    radial-gradient(600px 200px at 0% 0%, rgba(142, 201, 255, 0.12), transparent 70%),
+    var(--surface-2);
 }
 
 .next-session__body {
@@ -1203,7 +1204,7 @@ textarea:hover {
 }
 
 .alert__details li::before {
-  content: "• ";
+  content: '• ';
   opacity: 0.7;
 }
 
@@ -1501,10 +1502,10 @@ textarea:hover {
   }
 
   .button,
-  input[type="text"],
-  input[type="search"],
-  input[type="number"],
-  input[type="datetime-local"],
+  input[type='text'],
+  input[type='search'],
+  input[type='number'],
+  input[type='datetime-local'],
   select,
   textarea {
     min-height: 46px;

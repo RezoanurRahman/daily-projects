@@ -1,4 +1,4 @@
-import type { Resource } from "solid-js";
+import type { Resource } from 'solid-js';
 
 /**
  * Solid types `Resource.error` as `any`; funnel it through `unknown` so callers keep
@@ -19,7 +19,7 @@ export function failed<T>(resource: Resource<T>): boolean {
  * data on screen, and an errored resource is never read (reading it would rethrow).
  */
 export function isPending<T>(resource: Resource<T>): boolean {
-  return resource.state === "pending";
+  return resource.state === 'pending';
 }
 
 /**

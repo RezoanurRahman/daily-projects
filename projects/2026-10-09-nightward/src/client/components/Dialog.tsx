@@ -1,4 +1,4 @@
-import { Show, onCleanup, onMount, type JSX } from "solid-js";
+import { Show, onCleanup, onMount, type JSX } from 'solid-js';
 
 export interface DialogProps {
   title: string;
@@ -17,7 +17,7 @@ export function Dialog(props: DialogProps): JSX.Element {
 
   const close = (): void => {
     const element = dialogRef;
-    if (element && element.open && typeof element.close === "function") {
+    if (element && element.open && typeof element.close === 'function') {
       element.close();
       return;
     }
@@ -27,14 +27,15 @@ export function Dialog(props: DialogProps): JSX.Element {
   onMount(() => {
     const element = dialogRef;
     if (element) {
-      if (typeof element.showModal === "function" && !element.open) element.showModal();
-      else element.setAttribute("open", "");
+      if (typeof element.showModal === 'function' && !element.open) element.showModal();
+      else element.setAttribute('open', '');
     }
     queueMicrotask(() => {
       const panel = panelRef;
       if (!panel) return;
-      const preferred = panel.querySelector<HTMLElement>("[autofocus]");
-      const first = preferred ?? panel.querySelector<HTMLElement>("input, select, textarea, button");
+      const preferred = panel.querySelector<HTMLElement>('[autofocus]');
+      const first =
+        preferred ?? panel.querySelector<HTMLElement>('input, select, textarea, button');
       first?.focus();
     });
   });
@@ -42,7 +43,7 @@ export function Dialog(props: DialogProps): JSX.Element {
   onCleanup(() => {
     mounted = false;
     const element = dialogRef;
-    if (element && element.open && typeof element.close === "function") element.close();
+    if (element && element.open && typeof element.close === 'function') element.close();
   });
 
   return (

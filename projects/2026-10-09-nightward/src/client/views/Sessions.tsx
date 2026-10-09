@@ -7,23 +7,23 @@ import {
   createSignal,
   onCleanup,
   type JSX,
-} from "solid-js";
-import type { Session } from "../../shared/contracts";
-import { listSessions } from "../api";
-import { describeError } from "../errors";
-import { errorOf, isPending, valueOf } from "../resources";
+} from 'solid-js';
+import type { Session } from '../../shared/contracts';
+import { listSessions } from '../api';
+import { describeError } from '../errors';
+import { errorOf, isPending, valueOf } from '../resources';
 import {
   filterSessions,
   sessionStatusOptions,
   sortSessionsByStart,
   toStatusFilter,
   type SessionStatusValue,
-} from "../entities";
-import { pushToast, refreshTick, reportGlobalError } from "../state";
-import { navigate } from "../routes";
-import { EmptyState, ErrorState, LoadingState } from "../components/Bits";
-import { SessionCard } from "../components/SessionCard";
-import { SessionForm } from "../components/SessionForm";
+} from '../entities';
+import { pushToast, refreshTick, reportGlobalError } from '../state';
+import { navigate } from '../routes';
+import { EmptyState, ErrorState, LoadingState } from '../components/Bits';
+import { SessionCard } from '../components/SessionCard';
+import { SessionForm } from '../components/SessionForm';
 
 interface FormState {
   open: boolean;
@@ -35,8 +35,8 @@ export default function Sessions(): JSX.Element {
     () => refreshTick(),
     () => listSessions(),
   );
-  const [search, setSearch] = createSignal("");
-  const [statusFilter, setStatusFilter] = createSignal<SessionStatusValue | "all">("all");
+  const [search, setSearch] = createSignal('');
+  const [statusFilter, setStatusFilter] = createSignal<SessionStatusValue | 'all'>('all');
   const [form, setForm] = createSignal<FormState>({ open: false, session: null });
 
   const fatal = createMemo(() => {
@@ -46,7 +46,7 @@ export default function Sessions(): JSX.Element {
   const loading = createMemo(() => isPending(sessions));
   const sessionList = createMemo(() => valueOf(sessions) ?? []);
   const filtered = createMemo(() => filterSessions(sessionList(), search(), statusFilter()));
-  const ordered = createMemo(() => sortSessionsByStart(filtered(), "desc"));
+  const ordered = createMemo(() => sortSessionsByStart(filtered(), 'desc'));
   const total = createMemo(() => sessionList().length);
 
   createEffect(() => {
@@ -58,14 +58,14 @@ export default function Sessions(): JSX.Element {
     setForm({ open: false, session: null });
   }
 
-  function handleSaved(session: Session, mode: "created" | "updated"): void {
+  function handleSaved(session: Session, mode: 'created' | 'updated'): void {
     closeForm();
     void sessionsActions.refetch();
-    if (mode === "created") {
-      pushToast("Session created. Add targets to the schedule.");
+    if (mode === 'created') {
+      pushToast('Session created. Add targets to the schedule.');
       navigate(`#/sessions/${session.id}`);
     } else {
-      pushToast("Session details updated.");
+      pushToast('Session details updated.');
     }
   }
 
@@ -144,11 +144,13 @@ export default function Sessions(): JSX.Element {
           when={ordered().length > 0}
           fallback={
             <EmptyState
-              title={total() === 0 ? "No observing sessions yet" : "No sessions match those filters"}
+              title={
+                total() === 0 ? 'No observing sessions yet' : 'No sessions match those filters'
+              }
               hint={
                 total() === 0
-                  ? "Create your first night, then assign targets from the library."
-                  : "Try a different search term or status."
+                  ? 'Create your first night, then assign targets from the library.'
+                  : 'Try a different search term or status.'
               }
               testId="sessions-empty"
             >
@@ -167,7 +169,10 @@ export default function Sessions(): JSX.Element {
           <div class="card-grid">
             <For each={ordered()}>
               {(session) => (
-                <SessionCard session={session} onEdit={(value) => setForm({ open: true, session: value })} />
+                <SessionCard
+                  session={session}
+                  onEdit={(value) => setForm({ open: true, session: value })}
+                />
               )}
             </For>
           </div>

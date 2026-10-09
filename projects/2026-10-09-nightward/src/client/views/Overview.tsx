@@ -1,8 +1,8 @@
-import { For, Show, createEffect, createMemo, createResource, onCleanup, type JSX } from "solid-js";
-import { getAnalytics, getDashboard } from "../api";
-import { describeError } from "../errors";
-import { combineMetrics, kindTotal, pickKindBreakdown, pickMemberLoad } from "../summaries";
-import { errorOf, isPending, valueOf } from "../resources";
+import { For, Show, createEffect, createMemo, createResource, onCleanup, type JSX } from 'solid-js';
+import { getAnalytics, getDashboard } from '../api';
+import { describeError } from '../errors';
+import { combineMetrics, kindTotal, pickKindBreakdown, pickMemberLoad } from '../summaries';
+import { errorOf, isPending, valueOf } from '../resources';
 import {
   entityIdOf,
   sessionSiteOf,
@@ -11,10 +11,10 @@ import {
   sessionStatusOf,
   sessionTitleOf,
   sessionWindowLabel,
-} from "../entities";
-import { formatDateTime, formatPercent, relativeDayLabel } from "../format";
-import { refreshTick, reportGlobalError } from "../state";
-import { ActivityFeed } from "../components/ActivityFeed";
+} from '../entities';
+import { formatDateTime, formatPercent, relativeDayLabel } from '../format';
+import { refreshTick, reportGlobalError } from '../state';
+import { ActivityFeed } from '../components/ActivityFeed';
 import {
   EmptyState,
   ErrorState,
@@ -22,8 +22,8 @@ import {
   MetricCard,
   ProgressBar,
   StatusBadge,
-} from "../components/Bits";
-import { SessionCard } from "../components/SessionCard";
+} from '../components/Bits';
+import { SessionCard } from '../components/SessionCard';
 
 export default function Overview(): JSX.Element {
   const [dashboard, dashboardActions] = createResource(
@@ -49,7 +49,7 @@ export default function Overview(): JSX.Element {
   const nextSession = createMemo(() => dashboardData()?.nextSession);
   const nextSessionStart = createMemo(() => {
     const session = nextSession();
-    return session ? sessionStartOf(session) : "";
+    return session ? sessionStartOf(session) : '';
   });
 
   createEffect(() => {
@@ -178,7 +178,9 @@ export default function Overview(): JSX.Element {
               <h3 class="panel__title" id="upcoming-heading">
                 Upcoming sessions
               </h3>
-              <p class="panel__hint">Progress reflects how much of each schedule has been observed.</p>
+              <p class="panel__hint">
+                Progress reflects how much of each schedule has been observed.
+              </p>
             </div>
             <a class="button button--ghost" href="#/sessions">
               All sessions
@@ -216,12 +218,15 @@ export default function Overview(): JSX.Element {
                 <p class="panel__hint">What the library is made of.</p>
               </div>
             </div>
-            <Show when={kinds().length > 0} fallback={<p class="muted">No targets in the library yet.</p>}>
+            <Show
+              when={kinds().length > 0}
+              fallback={<p class="muted">No targets in the library yet.</p>}
+            >
               <ul class="kind-list">
                 <For each={kinds()}>
                   {(row) => (
                     <li class="kind-list__item" data-testid="kind-row">
-                      <span class="kind-list__label">{row.kind.replace(/-/g, " ")}</span>
+                      <span class="kind-list__label">{row.kind.replace(/-/g, ' ')}</span>
                       <span class="kind-list__bar">
                         <span
                           class="kind-list__fill"
@@ -245,7 +250,10 @@ export default function Overview(): JSX.Element {
                 <p class="panel__hint">Assignments per member, with observations logged.</p>
               </div>
             </div>
-            <Show when={load().length > 0} fallback={<p class="muted">No assignments recorded yet.</p>}>
+            <Show
+              when={load().length > 0}
+              fallback={<p class="muted">No assignments recorded yet.</p>}
+            >
               <ul class="load-list">
                 <For each={load()}>
                   {(row) => (
@@ -261,7 +269,9 @@ export default function Overview(): JSX.Element {
                       </span>
                       <ProgressBar
                         value={
-                          row.assignments === 0 ? 0 : Math.round((row.observations / row.assignments) * 100)
+                          row.assignments === 0
+                            ? 0
+                            : Math.round((row.observations / row.assignments) * 100)
                         }
                         label={`${row.name} observations`}
                       />

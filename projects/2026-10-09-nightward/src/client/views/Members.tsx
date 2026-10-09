@@ -7,11 +7,11 @@ import {
   createSignal,
   onCleanup,
   type JSX,
-} from "solid-js";
-import type { Member } from "../../shared/contracts";
-import { listMembers } from "../api";
-import { describeError } from "../errors";
-import { errorOf, isPending, valueOf } from "../resources";
+} from 'solid-js';
+import type { Member } from '../../shared/contracts';
+import { listMembers } from '../api';
+import { describeError } from '../errors';
+import { errorOf, isPending, valueOf } from '../resources';
 import {
   filterMembers,
   memberActiveOf,
@@ -19,21 +19,21 @@ import {
   memberLoadOf,
   memberNameOf,
   memberRoleOf,
-} from "../entities";
-import { pushToast, refreshTick, reportGlobalError } from "../state";
-import { labelFromSlug } from "../guards";
-import { EmptyState, ErrorState, LoadingState, StatusBadge } from "../components/Bits";
-import { MemberForm } from "../components/MemberForm";
+} from '../entities';
+import { pushToast, refreshTick, reportGlobalError } from '../state';
+import { labelFromSlug } from '../guards';
+import { EmptyState, ErrorState, LoadingState, StatusBadge } from '../components/Bits';
+import { MemberForm } from '../components/MemberForm';
 
-type ActivityFilter = "all" | "active" | "inactive";
+type ActivityFilter = 'all' | 'active' | 'inactive';
 
 export default function Members(): JSX.Element {
   const [members, membersActions] = createResource(
     () => refreshTick(),
     () => listMembers(),
   );
-  const [search, setSearch] = createSignal("");
-  const [activityFilter, setActivityFilter] = createSignal<ActivityFilter>("all");
+  const [search, setSearch] = createSignal('');
+  const [activityFilter, setActivityFilter] = createSignal<ActivityFilter>('all');
   const [formOpen, setFormOpen] = createSignal(false);
 
   const fatal = createMemo(() => {
@@ -133,16 +133,20 @@ export default function Members(): JSX.Element {
           when={filtered().length > 0}
           fallback={
             <EmptyState
-              title={all().length === 0 ? "No members yet" : "No members match those filters"}
+              title={all().length === 0 ? 'No members yet' : 'No members match those filters'}
               hint={
                 all().length === 0
-                  ? "Add the observers who join club nights so they can be assigned targets."
-                  : "Try another search term or status."
+                  ? 'Add the observers who join club nights so they can be assigned targets.'
+                  : 'Try another search term or status.'
               }
               testId="members-empty"
             >
               <Show when={all().length === 0}>
-                <button type="button" class="button button--primary" onClick={() => setFormOpen(true)}>
+                <button
+                  type="button"
+                  class="button button--primary"
+                  onClick={() => setFormOpen(true)}
+                >
                   Add member
                 </button>
               </Show>
@@ -168,18 +172,18 @@ export default function Members(): JSX.Element {
                       <th scope="row" data-label="Member">
                         {memberNameOf(member)}
                       </th>
-                      <td data-label="Callsign">{memberCallsignOf(member) || "—"}</td>
+                      <td data-label="Callsign">{memberCallsignOf(member) || '—'}</td>
                       <td data-label="Role">{labelFromSlug(memberRoleOf(member))}</td>
                       <td data-label="Status">
                         <StatusBadge
-                          value={memberActiveOf(member) ? "active" : "inactive"}
-                          label={memberActiveOf(member) ? "Active" : "Inactive"}
+                          value={memberActiveOf(member) ? 'active' : 'inactive'}
+                          label={memberActiveOf(member) ? 'Active' : 'Inactive'}
                           testId="member-status"
                         />
                       </td>
                       <td data-label="Load">
-                        {memberLoadOf(member).assignments} assigned · {memberLoadOf(member).observations}{" "}
-                        observed
+                        {memberLoadOf(member).assignments} assigned ·{' '}
+                        {memberLoadOf(member).observations} observed
                       </td>
                     </tr>
                   )}
@@ -198,6 +202,6 @@ export default function Members(): JSX.Element {
 }
 
 function toActivityFilter(value: string): ActivityFilter {
-  if (value === "active" || value === "inactive") return value;
-  return "all";
+  if (value === 'active' || value === 'inactive') return value;
+  return 'all';
 }

@@ -7,22 +7,22 @@ import {
   createSignal,
   onCleanup,
   type JSX,
-} from "solid-js";
-import { listActivity } from "../api";
-import { describeError } from "../errors";
-import { errorOf, isPending, valueOf } from "../resources";
-import { activityTypes, filterActivity, sortActivityNewestFirst } from "../entities";
-import { labelFromSlug } from "../guards";
-import { pushToast, refreshTick, reportGlobalError } from "../state";
-import { ActivityFeed } from "../components/ActivityFeed";
-import { EmptyState, ErrorState, LoadingState } from "../components/Bits";
+} from 'solid-js';
+import { listActivity } from '../api';
+import { describeError } from '../errors';
+import { errorOf, isPending, valueOf } from '../resources';
+import { activityTypes, filterActivity, sortActivityNewestFirst } from '../entities';
+import { labelFromSlug } from '../guards';
+import { pushToast, refreshTick, reportGlobalError } from '../state';
+import { ActivityFeed } from '../components/ActivityFeed';
+import { EmptyState, ErrorState, LoadingState } from '../components/Bits';
 
 export default function Activity(): JSX.Element {
   const [activity, activityActions] = createResource(
     () => refreshTick(),
     () => listActivity(),
   );
-  const [entityFilter, setEntityFilter] = createSignal("all");
+  const [entityFilter, setEntityFilter] = createSignal('all');
 
   const fatal = createMemo(() => {
     const error = errorOf(activity);
@@ -45,14 +45,16 @@ export default function Activity(): JSX.Element {
           <h2 class="view__title" id="activity-heading">
             Activity
           </h2>
-          <p class="view__subtitle">Newest first — every session, target, member, and assignment change.</p>
+          <p class="view__subtitle">
+            Newest first — every session, target, member, and assignment change.
+          </p>
         </div>
         <div class="view__actions">
           <button
             type="button"
             class="button button--ghost"
             onClick={() => {
-              pushToast("Activity refreshed.");
+              pushToast('Activity refreshed.');
               void activityActions.refetch();
             }}
           >
@@ -81,8 +83,8 @@ export default function Activity(): JSX.Element {
           <button
             type="button"
             class="chip chip--button"
-            aria-pressed={entityFilter() === "all"}
-            onClick={() => setEntityFilter("all")}
+            aria-pressed={entityFilter() === 'all'}
+            onClick={() => setEntityFilter('all')}
           >
             Everything ({items().length})
           </button>
@@ -104,11 +106,13 @@ export default function Activity(): JSX.Element {
           when={filtered().length > 0}
           fallback={
             <EmptyState
-              title={items().length === 0 ? "No activity recorded yet" : "Nothing matches that filter"}
+              title={
+                items().length === 0 ? 'No activity recorded yet' : 'Nothing matches that filter'
+              }
               hint={
                 items().length === 0
-                  ? "Planning a session or adding a target will show up here."
-                  : "Choose another record type to see more history."
+                  ? 'Planning a session or adding a target will show up here.'
+                  : 'Choose another record type to see more history.'
               }
               testId="activity-empty"
             />
