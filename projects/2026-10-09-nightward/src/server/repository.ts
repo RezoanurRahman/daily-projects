@@ -365,6 +365,11 @@ export interface CreateMemberInput {
   active?: boolean;
 }
 
+/** Fields a member update may change; `active` is the lifecycle flag. */
+export interface UpdateMemberInput {
+  active: boolean;
+}
+
 export interface CreateAssignmentInput {
   targetId: number;
   memberId: number;
@@ -379,6 +384,12 @@ export interface UpdateAssignmentInput {
   plannedEnd?: string;
   observationNotes?: string | null;
   seeingRating?: number | null;
+  /**
+   * Optional observation timestamp. It is only used when the assignment
+   * becomes `observed`; a non-null value on a queued update is rejected
+   * before SQLite can trip its `observed_at` CHECK constraint.
+   */
+  observedAt?: string | null;
 }
 
 /** A session together with its schedule and its activity trail. */
@@ -804,6 +815,43 @@ export class NightwardRepository {
     return this.requireMember(memberId);
   }
 
+  /**
+   * Retires (`active: false`) or reactivates (`active: true`) a member. The
+   * row and its history stay intact, so existing assignments keep their
+   * member reference. Setting the value it already has is a no-op without an
+   * activity entry; a real change writes exactly one `updated` entry.
+   */
+  updateMember(id: number, input: UpdateMemberInput): Member {
+    const member = this.requireMember(id);
+    if (typeof input?.active !== 'boolean') {
+      throw fail('VALIDATION', 'active must be true or false.', {
+        active: 'Must be true or false.',
+      });
+    }
+    const active = input.active;
+    if (active === member.active) {
+      return member;
+    }
+
+    const timestamp = nowIso();
+    this.transaction(() => {
+      this.connection
+        .prepare('UPDATE members SET active = ? WHERE id = ?')
+        .run(active ? 1 : 0, member.id);
+      this.insertActivity(
+        'member',
+        member.id,
+        'updated',
+        active
+          ? `Reactivated member ${member.name} (active).`
+          : `Retired member ${member.name} (inactive; history is kept).`,
+        timestamp,
+      );
+    });
+
+    return this.requireMember(member.id);
+  }
+
   // ---------------------------------------------------------- assignments
 
   addAssignment(sessionId: number, input: CreateAssignmentInput): Assignment {
@@ -929,7 +977,30 @@ export class NightwardRepository {
       input?.seeingRating === undefined
         ? assignment.seeingRating
         : normalizeRating(input.seeingRating);
-    const observedAt = nextStatus === 'observed' ? (assignment.observedAt ?? nowIso()) : null;
+    const suppliedObservedAt = input?.observedAt;
+    let observedAt: string | null;
+    if (nextStatus === 'observed') {
+      observedAt =
+        suppliedObservedAt === undefined || suppliedObservedAt === null
+          ? (assignment.observedAt ?? nowIso())
+          : requireTimestamp(suppliedObservedAt, 'observedAt');
+    } else {
+      if (
+        nextStatus === 'queued' &&
+        suppliedObservedAt !== undefined &&
+        suppliedObservedAt !== null
+      ) {
+        throw fail(
+          'VALIDATION',
+          'observedAt can only be supplied when the assignment is observed.',
+          {
+            observedAt: 'Only allowed with status observed.',
+          },
+        );
+      }
+      // Skipped rows keep observed_at NULL (SQL CHECK); a supplied timestamp is ignored.
+      observedAt = null;
+    }
 
     const unchanged =
       nextStatus === assignment.status &&
@@ -1161,29 +1232,14 @@ export class NightwardRepository {
   // ----------------------------------------------------------------- csv
 
   /**
-   * One RFC 4180 CSV with a header and escaped rows for every session and
-   * assignment. The API layer attaches the filename via Content-Disposition.
+   * One RFC 4180 CSV with a header and one escaped row for every session,
+   * target, member and assignment (SPEC AC-5.4). Fields that do not apply to
+   * an entity stay empty; target magnitude and best season live in the notes
+   * column because the shared header has no dedicated columns for them. The
+   * API layer attaches the filename via Content-Disposition.
    */
   exportCsv(): string {
-    const header = [
-      'record',
-      'id',
-      'session_id',
-      'title',
-      'name',
-      'member',
-      'site',
-      'kind',
-      'status',
-      'priority',
-      'starts_at',
-      'ends_at',
-      'planned_start',
-      'planned_end',
-      'observed_at',
-      'notes',
-    ];
-    const lines: string[] = [header.join(',')];
+    const lines: string[] = [CSV_COLUMNS.join(',')];
 
     const sessions = this.connection
       .prepare(
@@ -1193,26 +1249,57 @@ export class NightwardRepository {
       .all() as SessionRow[];
     for (const session of sessions) {
       lines.push(
-        [
-          'session',
-          session.id,
-          '',
-          session.title,
-          '',
-          '',
-          session.site,
-          '',
-          session.status,
-          '',
-          session.starts_at,
-          session.ends_at,
-          '',
-          '',
-          '',
-          session.notes,
-        ]
-          .map(csvCell)
-          .join(','),
+        csvRow({
+          record: 'session',
+          id: session.id,
+          title: session.title,
+          name: '',
+          site: session.site,
+          status: session.status,
+          starts_at: session.starts_at,
+          ends_at: session.ends_at,
+          notes: session.notes,
+        }),
+      );
+    }
+
+    const targets = this.connection
+      .prepare(
+        `SELECT id, name, kind, magnitude, best_season, notes, created_at
+         FROM targets ORDER BY id ASC`,
+      )
+      .all() as TargetRow[];
+    for (const target of targets) {
+      const notes = [
+        target.magnitude === null ? '' : `magnitude ${target.magnitude}`,
+        target.best_season === '' ? '' : `best season ${target.best_season}`,
+        target.notes,
+      ]
+        .filter((part) => part !== '')
+        .join('; ');
+      lines.push(
+        csvRow({
+          record: 'target',
+          id: target.id,
+          name: target.name,
+          kind: target.kind,
+          notes,
+        }),
+      );
+    }
+
+    const members = this.connection
+      .prepare('SELECT id, name, callsign, role, active, created_at FROM members ORDER BY id ASC')
+      .all() as MemberRow[];
+    for (const member of members) {
+      lines.push(
+        csvRow({
+          record: 'member',
+          id: member.id,
+          name: member.name,
+          member: member.callsign,
+          status: member.active === 1 ? member.role : `${member.role} (inactive)`,
+        }),
       );
     }
 
@@ -1220,26 +1307,21 @@ export class NightwardRepository {
     const sessionTitles = new Map(sessions.map((session) => [session.id, session.title]));
     for (const assignment of assignments) {
       lines.push(
-        [
-          'assignment',
-          assignment.id,
-          assignment.session_id,
-          sessionTitles.get(assignment.session_id) ?? '',
-          assignment.target_name,
-          assignment.member_name,
-          '',
-          assignment.target_kind,
-          assignment.status,
-          assignment.priority,
-          '',
-          '',
-          assignment.planned_start,
-          assignment.planned_end,
-          assignment.observed_at ?? '',
-          assignment.observation_notes,
-        ]
-          .map(csvCell)
-          .join(','),
+        csvRow({
+          record: 'assignment',
+          id: assignment.id,
+          session_id: assignment.session_id,
+          title: sessionTitles.get(assignment.session_id) ?? '',
+          name: assignment.target_name,
+          member: assignment.member_name,
+          kind: assignment.target_kind,
+          status: assignment.status,
+          priority: assignment.priority,
+          planned_start: assignment.planned_start,
+          planned_end: assignment.planned_end,
+          observed_at: assignment.observed_at ?? '',
+          notes: assignment.observation_notes,
+        }),
       );
     }
 
@@ -1463,6 +1545,33 @@ export class NightwardRepository {
       );
     }
   }
+}
+
+/** Shared export columns; the exact order is part of SPEC AC-5.4. */
+const CSV_COLUMNS = [
+  'record',
+  'id',
+  'session_id',
+  'title',
+  'name',
+  'member',
+  'site',
+  'kind',
+  'status',
+  'priority',
+  'starts_at',
+  'ends_at',
+  'planned_start',
+  'planned_end',
+  'observed_at',
+  'notes',
+] as const;
+
+type CsvColumn = (typeof CSV_COLUMNS)[number];
+
+/** Renders one export record in the shared column order, escaping every cell. */
+function csvRow(values: Partial<Record<CsvColumn, string | number | null>>): string {
+  return CSV_COLUMNS.map((column) => csvCell(values[column] ?? '')).join(',');
 }
 
 function csvCell(value: string | number): string {

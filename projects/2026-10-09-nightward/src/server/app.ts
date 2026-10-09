@@ -50,6 +50,7 @@ import {
   sessionsQuerySchema,
   targetsQuerySchema,
   updateAssignmentSchema,
+  updateMemberSchema,
   updateSessionSchema,
   type FieldErrors,
 } from './validation.js';
@@ -407,6 +408,21 @@ function createApiRouter(repository: NightwardRepository): express.Router {
     }
     const member: Member = repository.createMember(body.data);
     response.status(201).json({ member });
+  });
+
+  api.patch('/members/:id', (request, response) => {
+    const id = parseIdParam(request.params.id);
+    if (!id.ok) {
+      sendValidation(response, id.errors);
+      return;
+    }
+    const body = parseInput(updateMemberSchema, request.body);
+    if (!body.ok) {
+      sendValidation(response, body.errors);
+      return;
+    }
+    const member: Member = repository.updateMember(id.data, body.data);
+    response.json({ member });
   });
 
   api.get('/activity', (request, response) => {

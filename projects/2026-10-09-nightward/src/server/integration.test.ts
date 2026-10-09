@@ -610,6 +610,84 @@ describe('target and member libraries', () => {
     expect(badActive.status).toBe(400);
     expect(errorOf(badActive).details?.active).toBeDefined();
   });
+
+  it('retires and reactivates a member through PATCH without losing history', async () => {
+    const { app } = testApp();
+    const { session, target, member } = await plannerFixtures(app);
+    await createAssignment(app, session.id, { targetId: target.id, memberId: member.id });
+
+    const retired = await request(app).patch(`/api/members/${member.id}`).send({ active: false });
+    expect(retired.status, JSON.stringify(retired.body)).toBe(200);
+    expect(retired.body.member).toMatchObject({
+      id: member.id,
+      name: 'Ava Marsh',
+      callsign: 'AVA',
+      role: 'lead',
+      active: false,
+    });
+
+    const inactive = await request(app).get('/api/members?active=false');
+    expect(inactive.body.members.map((row: MemberBody) => row.id)).toEqual([member.id]);
+
+    const detail = await request(app).get(`/api/sessions/${session.id}`);
+    expect(detail.body.assignments).toHaveLength(1);
+    expect(detail.body.assignments[0].memberName).toBe('Ava Marsh');
+
+    const activity = await request(app).get('/api/activity?limit=10');
+    expect(
+      activity.body.activity.some(
+        (entry: ActivityBody) =>
+          entry.entityType === 'member' &&
+          entry.entityId === member.id &&
+          entry.action === 'updated' &&
+          entry.message.toLowerCase().includes('inactive'),
+      ),
+    ).toBe(true);
+
+    const repeat = await request(app).patch(`/api/members/${member.id}`).send({ active: false });
+    expect(repeat.status).toBe(200);
+    expect(repeat.body.member.active).toBe(false);
+
+    const restored = await request(app).patch(`/api/members/${member.id}`).send({ active: true });
+    expect(restored.status).toBe(200);
+    expect(restored.body.member.active).toBe(true);
+    const actives = await request(app).get('/api/members?active=true');
+    expect(actives.body.members.map((row: MemberBody) => row.id)).toEqual([member.id]);
+  });
+
+  it('validates member patches, unknown fields, and unknown ids', async () => {
+    const { app } = testApp();
+    const member = await createMember(app);
+
+    const empty = await request(app).patch(`/api/members/${member.id}`).send({});
+    expect(empty.status).toBe(400);
+    expect(errorOf(empty).code).toBe('VALIDATION_ERROR');
+    expect(errorOf(empty).details?.active).toBeDefined();
+
+    const stringBoolean = await request(app)
+      .patch(`/api/members/${member.id}`)
+      .send({ active: 'false' });
+    expect(stringBoolean.status).toBe(400);
+    expect(errorOf(stringBoolean).details?.active).toBeDefined();
+
+    const unknownField = await request(app)
+      .patch(`/api/members/${member.id}`)
+      .send({ active: false, role: 'lead' });
+    expect(unknownField.status).toBe(400);
+    expect(errorOf(unknownField).details?.role).toBeDefined();
+
+    const malformed = await request(app).patch('/api/members/abc').send({ active: false });
+    expect(malformed.status).toBe(400);
+    expect(errorOf(malformed).details?.id).toBeDefined();
+
+    const missing = await request(app).patch('/api/members/9999').send({ active: false });
+    expect(missing.status).toBe(404);
+    expect(errorOf(missing).code).toBe('NOT_FOUND');
+
+    const untouched = await request(app).get('/api/members');
+    expect(untouched.body.members).toHaveLength(1);
+    expect(untouched.body.members[0].active).toBe(true);
+  });
 });
 
 describe('assignment scheduling and observations', () => {
@@ -846,6 +924,84 @@ describe('assignment scheduling and observations', () => {
       .send({ notes: 'One more look' });
     expect(terminal.status).toBe(409);
     expect(errorOf(terminal).code).toBe('CONFLICT');
+  });
+
+  it('records a supplied observedAt and rejects it outside an observed transition', async () => {
+    const { app } = testApp();
+    const { session, target, member } = await plannerFixtures(app);
+    const assignment = await createAssignment(app, session.id, {
+      targetId: target.id,
+      memberId: member.id,
+    });
+
+    const invalid = await request(app)
+      .patch(`/api/assignments/${assignment.id}`)
+      .send({ status: 'observed', observedAt: 'soon enough' });
+    expect(invalid.status).toBe(400);
+    expect(errorOf(invalid).code).toBe('VALIDATION_ERROR');
+    expect(errorOf(invalid).details?.observedAt).toBeDefined();
+
+    const premature = await request(app)
+      .patch(`/api/assignments/${assignment.id}`)
+      .send({ observedAt: '2031-04-03T21:00:00.000Z' });
+    expect(premature.status).toBe(400);
+    expect(errorOf(premature).code).toBe('VALIDATION_ERROR');
+    expect(errorOf(premature).details?.observedAt).toBeDefined();
+
+    const queued = await request(app).get(`/api/sessions/${session.id}`);
+    expect(queued.body.assignments[0].status).toBe('queued');
+    expect(queued.body.assignments[0].observedAt).toBeNull();
+
+    const observed = await request(app)
+      .patch(`/api/assignments/${assignment.id}`)
+      .send({ status: 'observed', observedAt: '2031-04-03T21:12:45.000Z', seeingRating: 5 });
+    expect(observed.status, JSON.stringify(observed.body)).toBe(200);
+    expect(observed.body.assignment.status).toBe('observed');
+    expect(observed.body.assignment.observedAt).toBe('2031-04-03T21:12:45.000Z');
+    expect(observed.body.assignment.seeingRating).toBe(5);
+
+    const activity = await request(app).get('/api/activity?limit=10');
+    expect(activity.body.activity.some((entry: ActivityBody) => entry.action === 'observed')).toBe(
+      true,
+    );
+
+    const terminal = await request(app)
+      .patch(`/api/assignments/${assignment.id}`)
+      .send({ status: 'observed', observedAt: '2031-04-03T21:30:00.000Z' });
+    expect(terminal.status).toBe(409);
+  });
+
+  it('falls back to the transition time for a null observedAt and stores null when skipped', async () => {
+    const { app } = testApp();
+    const { session, target, member } = await plannerFixtures(app);
+    const first = await createAssignment(app, session.id, {
+      targetId: target.id,
+      memberId: member.id,
+    });
+
+    const observed = await request(app)
+      .patch(`/api/assignments/${first.id}`)
+      .send({ status: 'observed', observedAt: null });
+    expect(observed.status, JSON.stringify(observed.body)).toBe(200);
+    expect(observed.body.assignment.observedAt).toBeTruthy();
+    expect(Number.isFinite(Date.parse(observed.body.assignment.observedAt))).toBe(true);
+
+    const secondTarget = await createTarget(app, { name: 'M57 Ring Nebula', kind: 'nebula' });
+    const second = await createAssignment(app, session.id, {
+      targetId: secondTarget.id,
+      memberId: member.id,
+      plannedStart: '2031-04-03T21:30:00.000Z',
+      plannedEnd: '2031-04-03T22:15:00.000Z',
+    });
+    const skipped = await request(app).patch(`/api/assignments/${second.id}`).send({
+      status: 'skipped',
+      observedAt: '2031-04-03T21:40:00.000Z',
+      observationNotes: 'Clouds rolled in',
+    });
+    expect(skipped.status, JSON.stringify(skipped.body)).toBe(200);
+    expect(skipped.body.assignment.status).toBe('skipped');
+    expect(skipped.body.assignment.observedAt).toBeNull();
+    expect(skipped.body.assignment.observationNotes).toBe('Clouds rolled in');
   });
 
   it('prefers canonical keys and validates alias values', async () => {
@@ -1096,12 +1252,22 @@ describe('CSV export', () => {
       'attachment; filename="nightward-export.csv"',
     );
 
-    const lines = response.text.split('\r\n');
+    const lines = response.text.split('\r\n').filter((line) => line !== '');
     expect(lines[0]).toBe(CSV_HEADER);
+    expect(lines).toHaveLength(5);
+    expect(lines.map((line) => line.split(',')[0])).toEqual([
+      'record',
+      'session',
+      'target',
+      'member',
+      'assignment',
+    ]);
     expect(response.text).toContain('Messier marathon');
     expect(response.text).toContain('M13 Hercules Cluster');
     expect(response.text).toContain('Ava Marsh');
     expect(lines.some((line) => line.startsWith('session,'))).toBe(true);
+    expect(lines.some((line) => line.startsWith('target,'))).toBe(true);
+    expect(lines.some((line) => line.startsWith('member,'))).toBe(true);
     expect(lines.some((line) => line.startsWith('assignment,'))).toBe(true);
   });
 });

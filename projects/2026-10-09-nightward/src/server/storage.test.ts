@@ -11,7 +11,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createDatabase, type NightwardDatabase } from './db.js';
-import { createRepository, NightwardRepository, StorageError } from './repository.js';
+import {
+  createRepository,
+  NightwardRepository,
+  StorageError,
+  type UpdateMemberInput,
+} from './repository.js';
 
 const SESSION_START = '2030-05-01T20:00:00.000Z';
 const SESSION_END = '2030-05-02T02:00:00.000Z';
@@ -202,6 +207,81 @@ describe('targets and members', () => {
 
     const error = storageErrorOf(() => repository.createMember({ name: 'idris bello' }));
     expect(error.status).toBe(409);
+  });
+
+  it('retires and reactivates a member without losing history or logging no-ops', () => {
+    const database = memoryDatabase();
+    const { repository, target, member, session } = basicFixtures(database);
+    repository.addAssignment(session.id, {
+      targetId: target.id,
+      memberId: member.id,
+      plannedStart: '2030-05-01T20:30:00.000Z',
+      plannedEnd: '2030-05-01T21:30:00.000Z',
+    });
+    const before = repository.listActivity().length;
+
+    const retired = repository.updateMember(member.id, { active: false });
+    expect(retired).toMatchObject({
+      id: member.id,
+      name: 'Mira Chen',
+      callsign: 'MC-7',
+      role: 'lead',
+      active: false,
+    });
+
+    const activity = repository.listActivity();
+    expect(activity).toHaveLength(before + 1);
+    expect(activity[0]).toMatchObject({
+      entityType: 'member',
+      entityId: member.id,
+      action: 'updated',
+    });
+    expect(activity[0]?.message).toContain('Retired member Mira Chen');
+    expect(activity[0]?.message).toContain('inactive');
+
+    // The history survives retirement: the assignment still joins the member.
+    const detail = repository.getSession(session.id);
+    expect(detail.assignments).toHaveLength(1);
+    expect(detail.assignments[0]?.memberName).toBe('Mira Chen');
+    expect(repository.listMembers(true)).toEqual([]);
+    expect(repository.listMembers(false).map((row) => row.id)).toEqual([member.id]);
+
+    // Repeating the same value is a no-op: same row, no extra activity entry.
+    expect(repository.updateMember(member.id, { active: false })).toEqual(retired);
+    expect(repository.listActivity()).toHaveLength(before + 1);
+
+    const reactivated = repository.updateMember(member.id, { active: true });
+    expect(reactivated.active).toBe(true);
+    expect(repository.listMembers(true).map((row) => row.id)).toEqual([member.id]);
+    expect(repository.listActivity()).toHaveLength(before + 2);
+    expect(repository.listActivity()[0]?.message).toContain('Reactivated member Mira Chen');
+    expect(repository.listActivity()[0]?.message).toContain('active');
+  });
+
+  it('rejects malformed member updates and unknown members', () => {
+    const database = memoryDatabase();
+    const repository = createRepository(database);
+    const member = repository.createMember({ name: 'Idris Bello' });
+
+    expect(repository.updateMember(member.id, { active: true }).active).toBe(true);
+
+    for (const bad of ['false', 0, null, undefined]) {
+      const error = storageErrorOf(() =>
+        repository.updateMember(member.id, { active: bad } as unknown as UpdateMemberInput),
+      );
+      expect(error.code).toBe('VALIDATION');
+      expect(error.status).toBe(400);
+      expect(error.statusCode).toBe(400);
+      expect(error.details).toMatchObject({ active: 'Must be true or false.' });
+    }
+
+    const missing = storageErrorOf(() => repository.updateMember(424242, { active: false }));
+    expect(missing.code).toBe('NOT_FOUND');
+    expect(missing.status).toBe(404);
+    expect(storageErrorOf(() => repository.updateMember(0, { active: false })).status).toBe(404);
+    expect(
+      storageErrorOf(() => repository.updateMember('abc' as never, { active: false })).status,
+    ).toBe(404);
   });
 });
 
@@ -564,6 +644,103 @@ describe('assignments', () => {
     ).toBe(409);
   });
 
+  it('records a supplied observedAt and rejects timestamps outside an observed transition', () => {
+    const database = memoryDatabase();
+    const { repository, target, member, session } = basicFixtures(database);
+    const assignment = repository.addAssignment(session.id, {
+      targetId: target.id,
+      memberId: member.id,
+      plannedStart: '2030-05-01T20:30:00.000Z',
+      plannedEnd: '2030-05-01T21:30:00.000Z',
+    });
+
+    const invalid = storageErrorOf(() =>
+      repository.updateAssignment(assignment.id, {
+        status: 'observed',
+        observedAt: 'last Tuesday',
+      }),
+    );
+    expect(invalid.code).toBe('VALIDATION');
+    expect(invalid.status).toBe(400);
+    expect(invalid.details).toMatchObject({ observedAt: 'Invalid timestamp.' });
+
+    const premature = storageErrorOf(() =>
+      repository.updateAssignment(assignment.id, { observedAt: '2030-05-01T21:00:00.000Z' }),
+    );
+    expect(premature.code).toBe('VALIDATION');
+    expect(premature.status).toBe(400);
+    expect(premature.details?.observedAt).toBeDefined();
+    const untouched = repository
+      .getSession(session.id)
+      .assignments.find((row) => row.id === assignment.id);
+    expect(untouched?.status).toBe('queued');
+    expect(untouched?.observedAt).toBeNull();
+
+    const observed = repository.updateAssignment(assignment.id, {
+      status: 'observed',
+      observedAt: '2030-05-01T21:05:30.000Z',
+      seeingRating: 3,
+    });
+    expect(observed.status).toBe('observed');
+    expect(observed.observedAt).toBe('2030-05-01T21:05:30.000Z');
+    expect(observed.seeingRating).toBe(3);
+    expect(repository.listActivity()[0]).toMatchObject({
+      entityType: 'assignment',
+      entityId: assignment.id,
+      action: 'observed',
+    });
+  });
+
+  it('treats a null observedAt as the transition time and clears it for skipped rows', () => {
+    const database = memoryDatabase();
+    const { repository, target, member, session } = basicFixtures(database);
+    const first = repository.addAssignment(session.id, {
+      targetId: target.id,
+      memberId: member.id,
+      plannedStart: '2030-05-01T20:30:00.000Z',
+      plannedEnd: '2030-05-01T21:30:00.000Z',
+    });
+
+    const observed = repository.updateAssignment(first.id, {
+      status: 'observed',
+      observedAt: null,
+    });
+    expect(observed.status).toBe('observed');
+    expect(observed.observedAt).not.toBeNull();
+    expect(Number.isFinite(Date.parse(observed.observedAt ?? ''))).toBe(true);
+
+    const secondTarget = repository.createTarget({ name: 'Vega', kind: 'double_star' });
+    const second = repository.addAssignment(session.id, {
+      targetId: secondTarget.id,
+      memberId: member.id,
+      plannedStart: '2030-05-01T22:00:00.000Z',
+      plannedEnd: '2030-05-01T23:00:00.000Z',
+    });
+    const skipped = repository.updateAssignment(second.id, {
+      status: 'skipped',
+      observedAt: null,
+      observationNotes: 'Cloud cover.',
+    });
+    expect(skipped.status).toBe('skipped');
+    expect(skipped.observedAt).toBeNull();
+    expect(skipped.observationNotes).toBe('Cloud cover.');
+
+    // A stale timestamp on a skip is ignored: skipped rows must keep NULL.
+    const thirdTarget = repository.createTarget({ name: 'Albireo', kind: 'double_star' });
+    const third = repository.addAssignment(session.id, {
+      targetId: thirdTarget.id,
+      memberId: member.id,
+      plannedStart: '2030-05-01T23:00:00.000Z',
+      plannedEnd: '2030-05-01T23:30:00.000Z',
+    });
+    const staleSkip = repository.updateAssignment(third.id, {
+      status: 'skipped',
+      observedAt: '2030-05-01T23:05:00.000Z',
+    });
+    expect(staleSkip.status).toBe('skipped');
+    expect(staleSkip.observedAt).toBeNull();
+  });
+
   it('updates queued times without tripping its own overlap guard and deletes queued rows once', () => {
     const database = memoryDatabase();
     const { repository, target, member, session } = basicFixtures(database);
@@ -820,7 +997,7 @@ describe('dashboard and analytics', () => {
 });
 
 describe('csv export', () => {
-  it('writes a header plus escaped session and assignment rows', () => {
+  it('writes one escaped row per session, target, member, and assignment', () => {
     const database = memoryDatabase();
     const { repository, target, member, session } = basicFixtures(database);
     repository.addAssignment(session.id, {
@@ -836,12 +1013,64 @@ describe('csv export', () => {
     expect(lines[0]).toBe(
       'record,id,session_id,title,name,member,site,kind,status,priority,starts_at,ends_at,planned_start,planned_end,observed_at,notes',
     );
-    expect(lines).toHaveLength(3);
+    expect(lines).toHaveLength(5);
+    expect(lines.map((line) => line.split(',')[0])).toEqual([
+      'record',
+      'session',
+      'target',
+      'member',
+      'assignment',
+    ]);
     expect(lines[1]?.startsWith('session,')).toBe(true);
     expect(lines[1]).toContain('"Quotes ""and"", commas"');
-    expect(lines[2]?.startsWith('assignment,')).toBe(true);
-    expect(lines[2]).toContain('Orion Nebula');
-    expect(lines[2]).toContain('Mira Chen');
+
+    const targetRow = lines[2]?.split(',') ?? [];
+    expect(targetRow[0]).toBe('target');
+    expect(targetRow[4]).toBe('Orion Nebula');
+    expect(targetRow[7]).toBe('nebula');
+    expect(targetRow[15]).toBe('magnitude 4');
+
+    const memberRow = lines[3]?.split(',') ?? [];
+    expect(memberRow[0]).toBe('member');
+    expect(memberRow[4]).toBe('Mira Chen');
+    expect(memberRow[5]).toBe('MC-7');
+    expect(memberRow[8]).toBe('lead');
+
+    expect(lines[4]?.startsWith('assignment,')).toBe(true);
+    expect(lines[4]).toContain('Orion Nebula');
+    expect(lines[4]).toContain('Mira Chen');
+  });
+
+  it('fills target notes, member status, and retiring state into the shared columns', () => {
+    const database = memoryDatabase();
+    const { repository, member } = basicFixtures(database);
+    repository.createTarget({
+      name: 'Veil Nebula',
+      kind: 'nebula',
+      magnitude: 7,
+      bestSeason: 'Summer',
+      notes: 'Needs a UHC filter, wide field',
+    });
+    repository.updateMember(member.id, { active: false });
+
+    const lines = repository.exportCsv().trim().split('\r\n');
+    expect(lines).toHaveLength(5);
+    expect(lines.map((line) => line.split(',')[0])).toEqual([
+      'record',
+      'session',
+      'target',
+      'target',
+      'member',
+    ]);
+
+    const veiled = lines.find((line) => line.includes('Veil Nebula'));
+    expect(veiled).toContain('"magnitude 7; best season Summer; Needs a UHC filter, wide field"');
+
+    const memberFields = lines[4]?.split(',') ?? [];
+    expect(memberFields[0]).toBe('member');
+    expect(memberFields[4]).toBe('Mira Chen');
+    expect(memberFields[5]).toBe('MC-7');
+    expect(memberFields[8]).toBe('lead (inactive)');
   });
 });
 

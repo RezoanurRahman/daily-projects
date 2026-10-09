@@ -343,6 +343,19 @@ export const createMemberSchema: z.ZodType<CreateMemberBody> = z.strictObject({
   active: z.boolean({ error: 'Active must be true or false.' }).optional(),
 });
 
+export interface UpdateMemberBody {
+  active: boolean;
+}
+
+/**
+ * `PATCH /api/members/:id` retires or reactivates a member. `active` is
+ * required and must be a real boolean, so `{}`, `{ "active": "false" }` and
+ * unknown fields all fail validation before the repository runs.
+ */
+export const updateMemberSchema: z.ZodType<UpdateMemberBody> = z.strictObject({
+  active: z.boolean({ error: 'Active must be true or false.' }),
+});
+
 // --------------------------------------------------------------- assignments
 
 export interface CreateAssignmentBody {
@@ -372,6 +385,7 @@ export interface UpdateAssignmentBody {
   plannedEnd?: string;
   observationNotes?: string;
   seeingRating?: number | null;
+  observedAt?: string | null;
 }
 
 /**
@@ -410,6 +424,7 @@ export const updateAssignmentSchema: z.ZodType<UpdateAssignmentBody> = z.preproc
         .max(5, { error: 'Seeing rating must be a whole number from 1 to 5.' })
         .nullable()
         .optional(),
+      observedAt: isoTimestamp('Observed at').nullable().optional(),
     })
     .refine((value) => Object.keys(value).length > 0, {
       error: 'Provide at least one field to update.',
