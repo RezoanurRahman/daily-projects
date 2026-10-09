@@ -1026,7 +1026,7 @@ export class NightwardRepository {
   getDashboard(): DashboardData {
     const nowMs = Date.now();
     const sessions = this.listSessions();
-    const upcoming: Session[] = sessions.filter(
+    const upcoming: SessionSummary[] = sessions.filter(
       (session) =>
         (session.status === 'planned' || session.status === 'in_progress') &&
         Date.parse(session.endsAt) >= nowMs,
