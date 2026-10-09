@@ -70,7 +70,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p .tmp
-          node dist/server/index.js > .tmp/smoke-server.log 2>&1 &
+          npm start > .tmp/smoke-server.log 2>&1 &
           server_pid=$!
           cleanup() {
             kill "$server_pid" 2>/dev/null || true
