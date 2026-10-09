@@ -1,0 +1,37 @@
+{
+  "name": "Nightward",
+  "slug": "nightward",
+  "summary": "Nightward is a durable astronomy-club observing planner built with SolidJS, Vite, Express, and SQLite. It connects session planning, conflict-aware target scheduling, auditable observation logging, member lifecycle management, analytics, and CSV export in a responsive accessible workspace.",
+  "frontend": "SolidJS 1.9 + Vite",
+  "backend": "Express 5",
+  "storage": "sqlite",
+  "language": "typescript",
+  "status": "publishing",
+  "verdict": "accept",
+  "highlights": [
+    "SQLite storage includes relational constraints, deterministic seed data, activity auditing, transactions, and restart persistence.",
+    "Conflict-aware scheduling enforces session-window containment, unique targets, and half-open observer overlap rules, alongside validated session and assignment state machines.",
+    "Dashboard and analytics compute completion, observed minutes, target-kind breakdowns, member load, upcoming sessions, and activity directly from persisted records.",
+    "Responsive SolidJS UI includes accessible forms, loading/empty/error/success states, keyboard-friendly dialogs, mobile navigation, and reversible member retirement.",
+    "All quality gates pass: lint/format, strict typecheck, 124 domain/storage tests, 38 HTTP integration tests, production build, six desktop/mobile browser tests, and production health smoke."
+  ],
+  "known_issues": [
+    "No authentication, multi-club tenancy, or cloud synchronization; deployments are intended for one trusted club network.",
+    "Weather, ephemeris, and astronomical visibility calculations are out of scope; sites and best-season guidance are human-entered.",
+    "Conflict detection is scoped to assignments within a single observing session, and CSV export is one-way without import support."
+  ],
+  "gates_passed": true,
+  "gates": {
+    "install": "npm ci && npx playwright install --with-deps chromium",
+    "lint": "npm run lint && npm run format:check",
+    "typecheck": "npm run typecheck",
+    "test": "npm test",
+    "integration": "npm run test:integration",
+    "build": "npm run build",
+    "e2e": "npm run test:e2e",
+    "start": "npm start",
+    "smoke_url": "http://127.0.0.1:4173/api/health"
+  },
+  "subagents": 15,
+  "cost_usd": 1.3555
+}
