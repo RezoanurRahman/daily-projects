@@ -105,9 +105,9 @@ const MEMBER_ROLES: readonly MemberRole[] = ['observer', 'lead', 'guest'];
 
 const TITLE_MAX = 100;
 const SITE_MAX = 120;
-const NAME_MAX = 120;
-const CALLSIGN_MAX = 20;
-const SEASON_MAX = 60;
+const NAME_MAX = 100;
+const CALLSIGN_MAX = 40;
+const SEASON_MAX = 40;
 const NOTES_MAX = 2000;
 const ACTIVITY_DEFAULT_LIMIT = 50;
 const ACTIVITY_MAX_LIMIT = 500;
