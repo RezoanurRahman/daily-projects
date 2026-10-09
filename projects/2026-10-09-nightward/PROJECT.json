@@ -1,0 +1,9 @@
+{
+  "name": "Nightward",
+  "slug": "nightward",
+  "summary": "Nightward is a durable observing planner for local astronomy clubs, connecting dark-sky session planning, conflict-aware target assignments, observation logging, and computed club insights in one calm workspace.",
+  "frontend": "SolidJS 1.9 + Vite",
+  "backend": "Express 5",
+  "storage": "sqlite",
+  "language": "typescript"
+}
