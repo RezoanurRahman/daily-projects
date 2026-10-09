@@ -31,8 +31,9 @@ Then open <http://127.0.0.1:4173>. The API health check is
 - **Observation logging with auditable transitions** — move assignments `queued → observed/skipped`
   with notes, an optional seeing rating, and automatic timestamps; every mutation appends to the
   club activity feed.
-- **Target and member library, plus CSV export** — manage reusable club data and download one
-  combined CSV of sessions, targets, members, and assignments.
+- **Target and member library, plus CSV export** — manage reusable club data, retire or restore
+  members while their history stays intact, and download one combined CSV of sessions, targets,
+  members, and assignments.
 
 ## Configuration
 
@@ -82,20 +83,20 @@ npm run build         # vite build -> dist/client, tsc -p tsconfig.server.json -
 
 Full contract with validation rules and status codes: [SPEC.md §9](SPEC.md#9-api-endpoint-summary).
 
-| Method       | Path                            | Purpose                                                                |
-| ------------ | ------------------------------- | ---------------------------------------------------------------------- |
-| GET          | `/api/health`                   | Liveness probe (`{"status":"ok","storage":"sqlite"}`)                  |
-| GET          | `/api/dashboard`                | Dashboard snapshot: metrics, next session, recent activity, breakdowns |
-| GET          | `/api/analytics`                | Range analytics (`?from=&to=`)                                         |
-| GET/POST     | `/api/sessions`                 | List (`?status=`, `?q=`) / create sessions                             |
-| GET/PATCH    | `/api/sessions/:id`             | Session detail (assignments + activity) / edit fields                  |
-| POST         | `/api/sessions/:id/status`      | Session status transition                                              |
-| POST         | `/api/sessions/:id/assignments` | Schedule a target for a member (conflict-aware)                        |
-| PATCH/DELETE | `/api/assignments/:id`          | Edit/log a queued assignment / remove it                               |
-| GET/POST     | `/api/targets`                  | List (`?q=`) / create targets                                          |
-| GET/POST     | `/api/members`                  | List (`?q=`, `?active=`) / create members                              |
-| GET          | `/api/activity`                 | Activity feed (`?limit=`)                                              |
-| GET          | `/api/export.csv`               | Combined CSV export of sessions, targets, members, assignments         |
+| Method         | Path                            | Purpose                                                                                   |
+| -------------- | ------------------------------- | ----------------------------------------------------------------------------------------- |
+| GET            | `/api/health`                   | Liveness probe (`{"status":"ok","storage":"sqlite"}`)                                     |
+| GET            | `/api/dashboard`                | Dashboard snapshot: metrics, next session, recent activity, breakdowns                    |
+| GET            | `/api/analytics`                | Range analytics (`?from=&to=`)                                                            |
+| GET/POST       | `/api/sessions`                 | List (`?status=`, `?q=`) / create sessions                                                |
+| GET/PATCH      | `/api/sessions/:id`             | Session detail (assignments + activity) / edit fields                                     |
+| POST           | `/api/sessions/:id/status`      | Session status transition                                                                 |
+| POST           | `/api/sessions/:id/assignments` | Schedule a target for a member (conflict-aware)                                           |
+| PATCH/DELETE   | `/api/assignments/:id`          | Edit/log a queued assignment / remove it                                                  |
+| GET/POST       | `/api/targets`                  | List (`?q=`) / create targets                                                             |
+| GET/POST/PATCH | `/api/members`                  | List (`?q=`, `?active=`) / create members / `PATCH /api/members/:id` to retire or restore |
+| GET            | `/api/activity`                 | Activity feed (`?limit=`)                                                                 |
+| GET            | `/api/export.csv`               | Combined CSV export: one row per session, target, member, and assignment                  |
 
 ## Tests
 
