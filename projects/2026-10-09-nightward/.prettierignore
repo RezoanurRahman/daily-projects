@@ -1,8 +1,0 @@
-node_modules
-dist
-.tmp
-coverage
-playwright-report
-blob-report
-test-results
-package-lock.json

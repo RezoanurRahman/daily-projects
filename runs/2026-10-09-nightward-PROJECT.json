@@ -6,7 +6,7 @@
   "backend": "Express 5",
   "storage": "sqlite",
   "language": "typescript",
-  "status": "publishing",
+  "status": "accepted",
   "verdict": "accept",
   "highlights": [
     "SQLite storage includes relational constraints, deterministic seed data, activity auditing, transactions, and restart persistence.",
@@ -33,5 +33,6 @@
     "smoke_url": "http://127.0.0.1:4173/api/health"
   },
   "subagents": 15,
-  "cost_usd": 1.3555
+  "cost_usd": 1.3555,
+  "repository_url": "https://github.com/RezoanurRahman/nightward"
 }
