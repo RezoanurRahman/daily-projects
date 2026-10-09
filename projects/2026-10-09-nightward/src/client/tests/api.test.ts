@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Session } from '../../shared/contracts';
-import { addAssignment, createSession, updateAssignment, updateSessionStatus } from '../api';
+import type { Member, Session } from '../../shared/contracts';
+import {
+  addAssignment,
+  createSession,
+  updateAssignment,
+  updateMember,
+  updateSessionStatus,
+} from '../api';
 import { ApiError } from '../errors';
 
 interface CapturedRequest {
@@ -32,6 +38,15 @@ function captureFetch(payload: unknown, status = 200): CapturedRequest[] {
   vi.stubGlobal('fetch', fetchMock);
   return calls;
 }
+
+const member: Member = {
+  id: 7,
+  name: 'Ava Chen',
+  callsign: 'AVA',
+  role: 'observer',
+  active: true,
+  createdAt: '2026-10-01T00:00:00.000Z',
+};
 
 const session: Session = {
   id: 4,
@@ -131,6 +146,82 @@ describe('assignment payloads', () => {
     const calls = captureFetch({ assignment: { id: 9 } });
     await updateAssignment(9, { observationNotes: '', seeingRating: null });
     expect(calls[0]?.body).toEqual({ observationNotes: '', seeingRating: null });
+  });
+});
+
+describe('member retirement payloads', () => {
+  it('patches a member with the exact active flag and returns the updated member', async () => {
+    const calls = captureFetch({ member: { ...member, active: false } });
+    const updated = await updateMember(7, false);
+
+    expect(updated).toEqual({ ...member, active: false });
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.url).toBe('/api/members/7');
+    expect(calls[0]?.method).toBe('PATCH');
+    expect(calls[0]?.body).toEqual({ active: false });
+    expect(Object.keys(calls[0]?.body as object)).toEqual(['active']);
+    expect(calls[0]?.headers.get('Content-Type')).toBe('application/json');
+  });
+
+  it('restores a retired member with { active: true }', async () => {
+    const calls = captureFetch({ member: { ...member, active: true } });
+    const updated = await updateMember(7, true);
+
+    expect(updated.active).toBe(true);
+    expect(updated.name).toBe('Ava Chen');
+    expect(calls[0]?.url).toBe('/api/members/7');
+    expect(calls[0]?.method).toBe('PATCH');
+    expect(calls[0]?.body).toEqual({ active: true });
+  });
+
+  it('maps a refusal from the server onto the ApiError with its details', async () => {
+    captureFetch(
+      {
+        error: {
+          code: 'CONFLICT',
+          message: 'The club keeps at least one active lead.',
+          details: { active: 'Assign another lead before retiring this member.' },
+        },
+      },
+      409,
+    );
+
+    const failure: unknown = await updateMember(7, false).catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(ApiError);
+    const apiError = failure as ApiError;
+    expect(apiError.status).toBe(409);
+    expect(apiError.message).toBe('The club keeps at least one active lead.');
+    expect(apiError.detailFor('active')).toBe('Assign another lead before retiring this member.');
+  });
+
+  it('reports a member that no longer exists as an http 404 failure', async () => {
+    captureFetch({ error: { code: 'NOT_FOUND', message: 'No member #99 exists.' } }, 404);
+
+    const failure: unknown = await updateMember(99, false).catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(ApiError);
+    expect((failure as ApiError).status).toBe(404);
+    expect((failure as ApiError).kind).toBe('http');
+    expect((failure as ApiError).message).toBe('No member #99 exists.');
+  });
+
+  it('surfaces a network failure as a readable network ApiError', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.reject(new TypeError('fetch failed'))),
+    );
+
+    const failure: unknown = await updateMember(7, false).catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(ApiError);
+    expect((failure as ApiError).kind).toBe('network');
+    expect((failure as ApiError).message).toMatch(/server is running/i);
+  });
+
+  it('rejects an unexpected response body with a parse failure', async () => {
+    captureFetch('member updated', 200);
+
+    const failure: unknown = await updateMember(7, false).catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(ApiError);
+    expect((failure as ApiError).kind).toBe('parse');
   });
 });
 

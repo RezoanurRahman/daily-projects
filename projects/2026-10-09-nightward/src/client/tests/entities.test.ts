@@ -311,4 +311,28 @@ describe('target and member helpers', () => {
     expect(memberActiveOf(members[1])).toBe(false);
     expect(memberActiveOf({})).toBe(true);
   });
+
+  it('reads the retirement flag as the source of truth for the toggle direction', () => {
+    expect(memberActiveOf({ active: true })).toBe(true);
+    expect(memberActiveOf({ active: false })).toBe(false);
+    expect(memberActiveOf({ active: 'false' })).toBe(false);
+    expect(memberActiveOf({ active: 'true' })).toBe(true);
+    expect(memberActiveOf({ active: false, status: 'active' })).toBe(false);
+    expect(memberActiveOf({ active: true, status: 'inactive' })).toBe(true);
+    expect(memberActiveOf({ status: 'retired' })).toBe(false);
+    expect(memberActiveOf({ status: 'archived' })).toBe(false);
+    expect(memberActiveOf({ status: 'active' })).toBe(true);
+    expect(memberActiveOf(null)).toBe(true);
+  });
+
+  it('keeps retired members in the roster until a status filter excludes them', () => {
+    const roster = [
+      { id: 1, name: 'Ava', callsign: 'AVA', role: 'lead', active: false },
+      { id: 2, name: 'Ben', callsign: 'BEN', role: 'observer', active: true },
+    ];
+    expect(filterMembers(roster, '', 'all').map((member) => member.id)).toEqual([1, 2]);
+    expect(filterMembers(roster, 'ava', 'all').map((member) => member.id)).toEqual([1]);
+    expect(filterMembers(roster, '', 'active').map((member) => member.id)).toEqual([2]);
+    expect(filterMembers(roster, '', 'inactive').map((member) => member.id)).toEqual([1]);
+  });
 });

@@ -33,6 +33,7 @@ const paths = {
   assignment: (id: number) => `/assignments/${id}`,
   targets: '/targets',
   members: '/members',
+  member: (id: number) => `/members/${id}`,
   activity: '/activity',
 } as const;
 
@@ -201,6 +202,14 @@ export async function listMembers(): Promise<Member[]> {
 export async function createMember(input: MemberInput): Promise<Member> {
   return readEntity<Member>(
     await requestJson(paths.members, { method: 'POST', body: input }),
+    'member',
+  );
+}
+
+/** `PATCH /api/members/:id`; retirement is reversible and keeps the member's history. */
+export async function updateMember(id: number, active: boolean): Promise<Member> {
+  return readEntity<Member>(
+    await requestJson(paths.member(id), { method: 'PATCH', body: { active } }),
     'member',
   );
 }
