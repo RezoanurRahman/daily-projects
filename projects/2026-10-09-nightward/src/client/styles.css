@@ -1419,7 +1419,10 @@ textarea:hover {
     font-size: 15px;
   }
 
+  /* The header scrolls away so the sticky nav below can pin to the top edge
+     without ever being covered by the taller stacked header. */
   .app-header {
+    position: static;
     padding: 12px 16px;
     gap: 10px;
   }
@@ -1451,28 +1454,52 @@ textarea:hover {
 
   .app-nav {
     position: sticky;
-    top: 76px;
+    top: 0;
     z-index: 10;
     margin: 0 -16px;
-    padding: 8px 12px;
+    padding: 10px 12px;
     background: rgba(9, 13, 24, 0.94);
     border-bottom: 1px solid var(--border);
     backdrop-filter: blur(8px);
   }
 
   .app-nav__list {
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
-    overflow-x: auto;
-    scrollbar-width: thin;
-    padding-bottom: 2px;
+  }
+
+  .app-nav__item {
+    display: flex;
+    min-width: 0;
   }
 
   .app-nav__link {
-    white-space: nowrap;
-    min-height: 44px;
-    display: inline-flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
     align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 8px 10px;
+    font-size: 0.95rem;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: break-word;
+    background: rgba(22, 32, 52, 0.72);
+    border-color: var(--border);
+  }
+
+  .app-nav__link:not([aria-current='page']):hover {
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+
+  .app-nav__link:focus-visible {
+    border-color: var(--focus);
+    color: var(--text);
   }
 
   .panel {
