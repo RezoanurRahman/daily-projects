@@ -1,9 +1,0 @@
-{
-  "name": "Inkline",
-  "slug": "inkline",
-  "summary": "Inkline is a durable print-studio production desk for managing clients, print jobs, press bookings, material reservations, and auditable delivery workflows. It combines conflict-aware scheduling with inventory-safe production planning in a responsive workspace.",
-  "frontend": "Vue 3 + Vite",
-  "backend": "Koa 3 + @koa/router",
-  "storage": "sqlite",
-  "language": "typescript"
-}

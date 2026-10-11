@@ -6,7 +6,7 @@
   "backend": "Koa 3 + @koa/router",
   "storage": "sqlite",
   "language": "typescript",
-  "status": "publishing",
+  "status": "accepted",
   "verdict": "accept",
   "highlights": [
     "SQLite schema initialization, deterministic seed data, relational constraints, persistence across reopen, and transactional scheduling/inventory rules.",
@@ -33,5 +33,6 @@
     "smoke_url": "http://127.0.0.1:4173/api/health"
   },
   "subagents": 11,
-  "cost_usd": 1.0814
+  "cost_usd": 1.0814,
+  "repository_url": "https://github.com/RezoanurRahman/inkline"
 }
