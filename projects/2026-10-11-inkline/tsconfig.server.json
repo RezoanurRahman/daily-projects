@@ -5,13 +5,13 @@
     "moduleResolution": "NodeNext",
     "lib": ["ES2023"],
     "types": ["node"],
-    "rootDir": ".",
+    "rootDir": "src",
     "outDir": "dist/server",
     "noEmit": false,
     "declaration": false,
     "declarationMap": false,
     "sourceMap": true
   },
-  "include": ["server/**/*.ts", "shared/**/*.ts"],
+  "include": ["src/server/**/*.ts", "src/shared/**/*.ts"],
   "exclude": ["dist", "node_modules", "**/*.test.ts", "**/*.spec.ts"]
 }

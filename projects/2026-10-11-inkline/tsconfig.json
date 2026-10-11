@@ -22,15 +22,13 @@
     "noUncheckedSideEffectImports": true,
     "paths": {
       "@/*": ["./src/client/*"],
-      "@shared/*": ["./shared/*"]
+      "@shared/*": ["./src/shared/*"]
     },
     "types": ["node", "vite/client", "vitest/globals"]
   },
   "include": [
     "src/**/*.ts",
     "src/**/*.vue",
-    "shared/**/*.ts",
-    "server/**/*.ts",
     "tests/**/*.ts",
     "vite.config.ts",
     "playwright.config.ts"

@@ -7,8 +7,8 @@ export default defineConfig({
   plugins: [vue()],
   resolve: {
     alias: {
+      '@shared': fileURLToPath(new URL('./src/shared', import.meta.url)),
       '@': fileURLToPath(new URL('./src/client', import.meta.url)),
-      '@shared': fileURLToPath(new URL('./shared', import.meta.url)),
     },
   },
   build: {
@@ -37,7 +37,7 @@ export default defineConfig({
         test: {
           name: 'unit',
           environment: 'jsdom',
-          include: ['tests/unit/**/*.{test,spec}.ts', 'src/**/*.{test,spec}.ts'],
+          include: ['tests/unit/**/*.{test,spec}.ts', 'src/client/**/*.{test,spec}.ts'],
         },
       },
       {
@@ -47,8 +47,8 @@ export default defineConfig({
           environment: 'node',
           include: [
             'tests/integration/**/*.{test,spec}.ts',
-            'server/**/*.{test,spec}.ts',
-            'shared/**/*.{test,spec}.ts',
+            'src/server/**/*.{test,spec}.ts',
+            'src/shared/**/*.{test,spec}.ts',
           ],
         },
       },
