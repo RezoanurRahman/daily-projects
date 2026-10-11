@@ -49,13 +49,13 @@ import type {
   ReservationStatus,
   UpdateClientPayload,
   UpdateJobPayload,
-} from '../shared/contracts';
+} from '../shared/contracts.js';
 import {
   ACTIVITY_ENTITY_TYPES,
   ACTIVITY_TYPES,
   JOB_STATUSES,
   PROCESS_TYPES,
-} from '../shared/contracts';
+} from '../shared/contracts.js';
 import {
   assertNonEmptyString,
   assertNonNegativeNumber,
@@ -79,7 +79,7 @@ import {
   requireIsoInstant,
   toUtcIsoString,
   validationError,
-} from './domain';
+} from './domain.js';
 
 /* -------------------------------------------------------------------------- */
 /* Public constants                                                           */
@@ -1433,9 +1433,7 @@ export class InklineDatabase {
       `INSERT INTO reservations (id, job_id, material_id, quantity, status, created_at, released_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     );
-    const insertActivity = this.stmt<
-      [number, string, string, number, string, string, string]
-    >(
+    const insertActivity = this.stmt<[number, string, string, number, string, string, string]>(
       `INSERT INTO activity (id, type, entity_type, entity_id, message, actor, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
     );
@@ -1561,9 +1559,7 @@ export class InklineDatabase {
         .all(pattern, pattern, pattern)
         .map(mapClient);
     }
-    return this.stmt<[], ClientRow>(
-      `${CLIENT_SELECT} ORDER BY c.name COLLATE NOCASE, c.id`,
-    )
+    return this.stmt<[], ClientRow>(`${CLIENT_SELECT} ORDER BY c.name COLLATE NOCASE, c.id`)
       .all()
       .map(mapClient);
   }
@@ -1654,9 +1650,7 @@ export class InklineDatabase {
 
   listJobs(filters: JobFilters = {}): JobListItem[] {
     const { clause, params } = this.buildJobWhere(filters);
-    return this.stmt<unknown[], JobRow>(
-      `${JOB_SELECT}${clause} ORDER BY j.due_date ASC, j.id ASC`,
-    )
+    return this.stmt<unknown[], JobRow>(`${JOB_SELECT}${clause} ORDER BY j.due_date ASC, j.id ASC`)
       .all(...params)
       .map(mapJob);
   }
@@ -1869,10 +1863,10 @@ export class InklineDatabase {
       const job = this.requireJobRow(jobId);
       const jobStatus = parseJobStatus(job.status);
       if (isTerminalJobStatus(jobStatus)) {
-        throw validationError(
-          `Job ${job.code} is ${jobStatus} and cannot receive new bookings`,
-          { jobId, status: jobStatus },
-        );
+        throw validationError(`Job ${job.code} is ${jobStatus} and cannot receive new bookings`, {
+          jobId,
+          status: jobStatus,
+        });
       }
       const press = this.requirePressRow(pressId);
       const pressStatus = parsePressStatus(press.status);
@@ -1913,9 +1907,7 @@ export class InklineDatabase {
         );
       }
 
-      const info = this.stmt<
-        [number, number, string, string, string | null, string, string]
-      >(
+      const info = this.stmt<[number, number, string, string, string | null, string, string]>(
         `INSERT INTO bookings (job_id, press_id, starts_at, ends_at, status, notes, created_at, updated_at)
          VALUES (?, ?, ?, ?, 'active', ?, ?, ?)`,
       ).run(jobId, pressId, startsAt, endsAt, notes, now, now);
@@ -2046,10 +2038,10 @@ export class InklineDatabase {
       const job = this.requireJobRow(jobId);
       const jobStatus = parseJobStatus(job.status);
       if (isTerminalJobStatus(jobStatus)) {
-        throw validationError(
-          `Job ${job.code} is ${jobStatus} and cannot reserve materials`,
-          { jobId, status: jobStatus },
-        );
+        throw validationError(`Job ${job.code} is ${jobStatus} and cannot reserve materials`, {
+          jobId,
+          status: jobStatus,
+        });
       }
       const material = this.requireMaterialRow(materialId);
       const reserved = this.sumActiveReserved(materialId);
@@ -2120,11 +2112,7 @@ export class InklineDatabase {
       .map(mapActivity);
   }
 
-  listActivityFor(
-    entityType: ActivityEntityType,
-    entityId: number,
-    limit = 50,
-  ): Activity[] {
+  listActivityFor(entityType: ActivityEntityType, entityId: number, limit = 50): Activity[] {
     const safeEntity = assertOneOfActivityEntity(entityType);
     const safeId = assertPositiveInteger(entityId, 'entityId');
     const safeLimit = assertPositiveInteger(limit, 'limit');
@@ -2150,9 +2138,10 @@ export class InklineDatabase {
     ).all()) {
       jobsByStatus[parseJobStatus(row.status)] = row.count;
     }
-    const activeBookings = this.stmt<[], { count: number }>(
-      `SELECT COUNT(*) AS count FROM bookings WHERE status = 'active'`,
-    ).get()?.count ?? 0;
+    const activeBookings =
+      this.stmt<[], { count: number }>(
+        `SELECT COUNT(*) AS count FROM bookings WHERE status = 'active'`,
+      ).get()?.count ?? 0;
     const upcomingBookings = this.stmt<[string, number], BookingRow>(
       `${BOOKING_SELECT} WHERE b.status = 'active' AND b.ends_at >= ?
        ORDER BY b.starts_at ASC, b.id ASC LIMIT ?`,
@@ -2204,8 +2193,7 @@ export class InklineDatabase {
       `SELECT AVG(julianday(substr(delivered_at, 1, 10)) - julianday(substr(created_at, 1, 10))) AS days
        FROM jobs WHERE status = 'delivered' AND delivered_at IS NOT NULL`,
     ).get();
-    const averageTurnaroundDays =
-      turnaround?.days == null ? null : roundTo(turnaround.days, 1);
+    const averageTurnaroundDays = turnaround?.days == null ? null : roundTo(turnaround.days, 1);
 
     const windowMs = PRESS_UTILIZATION_WINDOW_DAYS * 86_400_000;
     const nowMs = requireIsoInstant(nowIso(), 'now');
@@ -2232,10 +2220,7 @@ export class InklineDatabase {
         pressName: press.name,
         bookedHours,
         windowDays: PRESS_UTILIZATION_WINDOW_DAYS,
-        utilizationPercent: roundTo(
-          (bookedHours / (PRESS_UTILIZATION_WINDOW_DAYS * 8)) * 100,
-          1,
-        ),
+        utilizationPercent: roundTo((bookedHours / (PRESS_UTILIZATION_WINDOW_DAYS * 8)) * 100, 1),
       };
     });
 
@@ -2261,9 +2246,10 @@ export class InklineDatabase {
         reservedQuantity: row.reserved,
       }));
 
-    const activeBookings = this.stmt<[], { count: number }>(
-      `SELECT COUNT(*) AS count FROM bookings WHERE status = 'active'`,
-    ).get()?.count ?? 0;
+    const activeBookings =
+      this.stmt<[], { count: number }>(
+        `SELECT COUNT(*) AS count FROM bookings WHERE status = 'active'`,
+      ).get()?.count ?? 0;
 
     return {
       totalJobs: this.countOf('jobs'),
@@ -2272,8 +2258,7 @@ export class InklineDatabase {
       completedJobs,
       cancelledJobs: jobsByStatus.cancelled,
       onTimeDeliveries,
-      onTimeDeliveryRate:
-        completedJobs === 0 ? null : roundTo(onTimeDeliveries / completedJobs, 3),
+      onTimeDeliveryRate: completedJobs === 0 ? null : roundTo(onTimeDeliveries / completedJobs, 3),
       averageTurnaroundDays,
       pressUtilization,
       materialUsage,
@@ -2329,7 +2314,9 @@ export class InklineDatabase {
   /* Internals                                                           */
   /* ------------------------------------------------------------------ */
 
-  private stmt<Params extends unknown[], Result = unknown>(sql: string): Sqlite.Statement<Params, Result> {
+  private stmt<Params extends unknown[], Result = unknown>(
+    sql: string,
+  ): Sqlite.Statement<Params, Result> {
     return this.raw.prepare<Params, Result>(sql);
   }
 
@@ -2338,7 +2325,9 @@ export class InklineDatabase {
   }
 
   private countOf(table: 'clients' | 'jobs' | 'materials' | 'bookings' | 'reservations'): number {
-    return this.stmt<[], { count: number }>(`SELECT COUNT(*) AS count FROM ${table}`).get()?.count ?? 0;
+    return (
+      this.stmt<[], { count: number }>(`SELECT COUNT(*) AS count FROM ${table}`).get()?.count ?? 0
+    );
   }
 
   private buildJobWhere(filters: JobFilters): { clause: string; params: unknown[] } {

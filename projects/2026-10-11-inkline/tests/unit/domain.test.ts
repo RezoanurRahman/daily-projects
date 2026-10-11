@@ -66,8 +66,8 @@ const VALID_EDGES: ReadonlyArray<readonly [JobStatus, JobStatus]> = [
   ['ready', 'delivered'],
 ];
 
-const ALL_PAIRS: ReadonlyArray<readonly [JobStatus, JobStatus]> = JOB_STATUSES.flatMap(
-  (from) => JOB_STATUSES.map((to) => [from, to] as const),
+const ALL_PAIRS: ReadonlyArray<readonly [JobStatus, JobStatus]> = JOB_STATUSES.flatMap((from) =>
+  JOB_STATUSES.map((to) => [from, to] as const),
 );
 
 function captureError(fn: () => unknown): DomainError {
@@ -314,9 +314,7 @@ describe('ISO date and timestamp validation', () => {
     expect(parseIsoInstant('2026-10-12T09:00:00Z')).toBe(Date.UTC(2026, 9, 12, 9, 0, 0));
     expect(parseIsoInstant('2026-10-12T09:00:00.000Z')).toBe(Date.UTC(2026, 9, 12, 9, 0, 0));
     expect(parseIsoInstant('2026-10-12T11:00:00+02:00')).toBe(Date.UTC(2026, 9, 12, 9, 0, 0));
-    expect(parseIsoInstant('2026-10-12T09:00:00.5Z')).toBe(
-      Date.UTC(2026, 9, 12, 9, 0, 0) + 500,
-    );
+    expect(parseIsoInstant('2026-10-12T09:00:00.5Z')).toBe(Date.UTC(2026, 9, 12, 9, 0, 0) + 500);
     expect(parseIsoInstant('nope')).toBeNull();
     expect(toUtcIsoString('2026-10-12T09:00', 'startsAt')).toBe('2026-10-12T09:00:00.000Z');
 
@@ -344,9 +342,7 @@ describe('primitive validation', () => {
       'VALIDATION_ERROR',
     );
     expect(assertNonNegativeNumber(0, 'onHand')).toBe(0);
-    expect(captureError(() => assertNonNegativeNumber(-2, 'onHand')).code).toBe(
-      'VALIDATION_ERROR',
-    );
+    expect(captureError(() => assertNonNegativeNumber(-2, 'onHand')).code).toBe('VALIDATION_ERROR');
   });
 
   it('validates non-empty strings and emails', () => {
@@ -455,9 +451,7 @@ describe('database seeding', () => {
     const lowStockMaterials = database
       .listMaterials()
       .filter((material: Material) => material.lowStock);
-    expect(lowStockMaterials.map((material) => material.id)).toEqual([
-      SEED_LOW_STOCK.materialId,
-    ]);
+    expect(lowStockMaterials.map((material) => material.id)).toEqual([SEED_LOW_STOCK.materialId]);
   });
 
   it('defaults to .data/inkline.sqlite', () => {
@@ -504,7 +498,9 @@ describe('queries and filters', () => {
     expect(job?.bookings).toHaveLength(1);
     expect(job?.bookings[0]).toMatchObject({ pressName: 'Verde SP-20' });
     expect(job?.reservations).toHaveLength(1);
-    expect(job?.reservations[0]).toMatchObject({ materialName: 'Mohawk Superfine Eggshell 270gsm' });
+    expect(job?.reservations[0]).toMatchObject({
+      materialName: 'Mohawk Superfine Eggshell 270gsm',
+    });
     expect(job?.activity.length).toBeGreaterThanOrEqual(2);
     expect(database.getJobByCode('JOB-2005')?.id).toBe(5);
     expect(database.getJob(999)).toBeNull();
@@ -671,30 +667,25 @@ describe('reservation stock rules', () => {
 
     const again = database.createReservation({ jobId: 1, materialId, quantity: 40 });
     expect(again.status).toBe('active');
-    expect(captureError(() => database.releaseReservation(exact.id)).code).toBe(
-      'VALIDATION_ERROR',
-    );
+    expect(captureError(() => database.releaseReservation(exact.id)).code).toBe('VALIDATION_ERROR');
   });
 
   it('rejects invalid quantities, unknown records and terminal jobs', () => {
     const database = memoryDatabase();
     expect(
-      captureError(() => database.createReservation({ jobId: 1, materialId: 1, quantity: 0 }))
-        .code,
+      captureError(() => database.createReservation({ jobId: 1, materialId: 1, quantity: 0 })).code,
     ).toBe('VALIDATION_ERROR');
     expect(
       captureError(() => database.createReservation({ jobId: 1, materialId: 1, quantity: -5 }))
         .code,
     ).toBe('VALIDATION_ERROR');
     expect(
-      captureError(() =>
-        database.createReservation({ jobId: 1, materialId: 999, quantity: 5 }),
-      ).code,
+      captureError(() => database.createReservation({ jobId: 1, materialId: 999, quantity: 5 }))
+        .code,
     ).toBe('NOT_FOUND');
     database.transitionJob(6, 'delivered');
     expect(
-      captureError(() => database.createReservation({ jobId: 6, materialId: 1, quantity: 5 }))
-        .code,
+      captureError(() => database.createReservation({ jobId: 6, materialId: 1, quantity: 5 })).code,
     ).toBe('VALIDATION_ERROR');
   });
 });
@@ -730,18 +721,14 @@ describe('job lifecycle mutations', () => {
       allowed: ['quoted', 'cancelled'],
     });
 
-    expect(captureError(() => database.transitionJob(1, 'draft')).code).toBe(
-      'INVALID_TRANSITION',
+    expect(captureError(() => database.transitionJob(1, 'draft')).code).toBe('INVALID_TRANSITION');
+    expect(captureError(() => database.transitionJob(1, 'bogus' as JobStatus)).code).toBe(
+      'VALIDATION_ERROR',
     );
-    expect(
-      captureError(() => database.transitionJob(1, 'bogus' as JobStatus)).code,
-    ).toBe('VALIDATION_ERROR');
     expect(captureError(() => database.transitionJob(999, 'quoted')).code).toBe('NOT_FOUND');
 
     database.transitionJob(2, 'cancelled');
-    expect(captureError(() => database.transitionJob(2, 'draft')).code).toBe(
-      'INVALID_TRANSITION',
-    );
+    expect(captureError(() => database.transitionJob(2, 'draft')).code).toBe('INVALID_TRANSITION');
 
     expect(database.updateJobStatus(1, 'quoted').status).toBe('quoted');
   });
@@ -765,16 +752,18 @@ describe('job lifecycle mutations', () => {
     expect(updated).toMatchObject({ title: 'Revised proof run', quantity: 150 });
     expect(updated.activity[0]?.type).toBe('job_updated');
 
-    expect(captureError(() => database.createJob(validJobPayload({ dueDate: '2026-02-30' }))).code).toBe('VALIDATION_ERROR');
+    expect(
+      captureError(() => database.createJob(validJobPayload({ dueDate: '2026-02-30' }))).code,
+    ).toBe('VALIDATION_ERROR');
     expect(captureError(() => database.createJob(validJobPayload({ quantity: 0 }))).code).toBe(
       'VALIDATION_ERROR',
     );
-    expect(
-      captureError(() => database.createJob(validJobPayload({ clientId: 999 }))).code,
-    ).toBe('NOT_FOUND');
-    expect(captureError(() => database.createJob(validJobPayload({ process: 'offset' as never }))).code).toBe(
-      'VALIDATION_ERROR',
+    expect(captureError(() => database.createJob(validJobPayload({ clientId: 999 }))).code).toBe(
+      'NOT_FOUND',
     );
+    expect(
+      captureError(() => database.createJob(validJobPayload({ process: 'offset' }))).code,
+    ).toBe('VALIDATION_ERROR');
   });
 
   it('creates, validates and updates clients with activity', () => {
@@ -949,9 +938,7 @@ describe('persistence', () => {
     expect(second.listClients()).toHaveLength(SEED.clients.length + 1);
     expect(second.listJobs()).toHaveLength(SEED.jobs.length + 1);
     expect(second.listRecentActivity(100)).toHaveLength(SEED.activity.length + 3);
-    const reopenedClient = second
-      .listClients()
-      .find((candidate) => candidate.id === client.id);
+    const reopenedClient = second.listClients().find((candidate) => candidate.id === client.id);
     expect(reopenedClient?.name).toBe('Reopen Letterpress');
     const reopenedJob = second.getJob(job.id);
     expect(reopenedJob?.status).toBe('quoted');

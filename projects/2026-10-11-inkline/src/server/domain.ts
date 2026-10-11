@@ -15,7 +15,7 @@ import type {
   PressStatus,
   ProcessType,
   ReservationStatus,
-} from '../shared/contracts';
+} from '../shared/contracts.js';
 import {
   BOOKING_STATUSES,
   JOB_STATUSES,
@@ -23,7 +23,7 @@ import {
   PRESS_STATUSES,
   PROCESS_TYPES,
   RESERVATION_STATUSES,
-} from '../shared/contracts';
+} from '../shared/contracts.js';
 
 /* -------------------------------------------------------------------------- */
 /* Errors                                                                     */
@@ -119,11 +119,11 @@ export function invalidTransitionError(
   to: JobStatus,
   allowed: readonly JobStatus[],
 ): DomainError {
-  return new DomainError(
-    'INVALID_TRANSITION',
-    `Cannot move a job from "${from}" to "${to}"`,
-    { from, to, allowed: [...allowed] },
-  );
+  return new DomainError('INVALID_TRANSITION', `Cannot move a job from "${from}" to "${to}"`, {
+    from,
+    to,
+    allowed: [...allowed],
+  });
 }
 
 function capitalize(value: string): string {
