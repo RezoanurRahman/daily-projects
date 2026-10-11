@@ -62,15 +62,24 @@ export const ACTIVITY_ENTITY_TYPES = [
 ] as const;
 export type ActivityEntityType = (typeof ACTIVITY_ENTITY_TYPES)[number];
 
-/** Stable machine-readable error codes returned in API error envelopes. */
+/**
+ * Stable machine-readable error codes returned in API error envelopes.
+ *
+ * This is the public wire vocabulary emitted by the HTTP layer. The domain
+ * layer uses an internal vocabulary (`VALIDATION_ERROR`, `INTERNAL_ERROR`)
+ * that is mapped onto these codes at the HTTP boundary, so clients only ever
+ * observe the values below.
+ */
 export const API_ERROR_CODES = [
-  'VALIDATION_ERROR',
+  'INVALID_INPUT',
   'NOT_FOUND',
   'DUPLICATE',
   'INVALID_TRANSITION',
   'BOOKING_CONFLICT',
   'INSUFFICIENT_STOCK',
-  'INTERNAL_ERROR',
+  'PAYLOAD_TOO_LARGE',
+  'METHOD_NOT_ALLOWED',
+  'DATABASE_ERROR',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 
@@ -341,6 +350,7 @@ export interface ReservationFilters {
 /* API envelopes                                                              */
 /* -------------------------------------------------------------------------- */
 
+/** Error envelope body; `code` is typed as `string` so clients tolerate unknown values. */
 export interface ApiErrorBody {
   code: string;
   message: string;
