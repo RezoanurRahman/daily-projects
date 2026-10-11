@@ -1,0 +1,37 @@
+{
+  "name": "Inkline",
+  "slug": "inkline",
+  "summary": "Inkline is a durable print-studio production desk for small shops, built with Vue 3, Vite, Koa 3, and SQLite. It connects live production analytics, client-backed job workflows, auditable status transitions, conflict-aware press bookings, inventory-safe material reservations, and CSV export in a responsive accessible workspace.",
+  "frontend": "Vue 3 + Vite",
+  "backend": "Koa 3 + @koa/router",
+  "storage": "sqlite",
+  "language": "typescript",
+  "status": "publishing",
+  "verdict": "accept",
+  "highlights": [
+    "SQLite schema initialization, deterministic seed data, relational constraints, persistence across reopen, and transactional scheduling/inventory rules.",
+    "Typed shared contracts with server-side validation, consistent success/error envelopes, invalid-ID handling, conflict responses, and empty-result support.",
+    "Auditable job lifecycle from draft through delivery, with activity history, dashboard analytics, press utilization, stock signals, and exportable job records.",
+    "Responsive Vue interface with keyboard-friendly dialogs, visible focus states, loading/empty/error/success feedback, mobile navigation, and preserved form values on failures.",
+    "All quality gates passed: reproducible install, ESLint and Prettier, strict typecheck, 39 unit tests, 37 integration tests, production build, 6 browser E2E tests, and health smoke check."
+  ],
+  "known_issues": [
+    "There is no authentication, role model, or multi-user identity; activity uses a configured/default actor name.",
+    "Press records are read-only, and the current write surface intentionally omits material edits/consumption, booking rescheduling, and booking completion.",
+    "The client is a single-document workspace without URL routing or deep-linkable detail views, and list endpoints are unpaginated."
+  ],
+  "gates_passed": true,
+  "gates": {
+    "install": "npm ci && npx playwright install --with-deps chromium",
+    "lint": "npm run lint && npm run format:check",
+    "typecheck": "npm run typecheck",
+    "test": "npm run test:unit",
+    "integration": "npm run test:integration",
+    "build": "npm run build",
+    "e2e": "npm run test:e2e",
+    "start": "npm start",
+    "smoke_url": "http://127.0.0.1:4173/api/health"
+  },
+  "subagents": 11,
+  "cost_usd": 1.0814
+}
