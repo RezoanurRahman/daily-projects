@@ -1,0 +1,23 @@
+# Dependency + build output
+node_modules/
+dist/
+
+# Local runtime state (sqlite databases, scratch files)
+.data/
+.tmp/
+
+# Tool output
+coverage/
+playwright-report/
+test-results/
+blob-report/
+*.tsbuildinfo
+
+# Generated lockfile metadata (kept byte-exact for npm ci)
+package-lock.json
+
+# Local database artifacts
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
