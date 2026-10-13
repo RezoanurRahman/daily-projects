@@ -64,15 +64,27 @@ jobs:
       - name: Smoke test the packaged server
         env:
           BENCHFLOW_DB_PATH: .tmp/ci-smoke.sqlite
+          BENCHFLOW_RESET_DB: '1'
         run: |
           set -euo pipefail
-          npm start &
+          mkdir -p .tmp
+          npm start > .tmp/smoke-server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+
+          healthy=0
           for attempt in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:4173/api/health > /dev/null; then
+            if curl -fsS http://127.0.0.1:4173/api/health > /dev/null 2>&1; then
+              healthy=1
               break
             fi
             sleep 1
           done
+          if [ "$healthy" -ne 1 ]; then
+            echo "::error::Benchflow did not answer http://127.0.0.1:4173/api/health within 30 seconds (attempt ${attempt})."
+            echo '--- npm start output ---'
+            cat .tmp/smoke-server.log || true
+            exit 1
+          fi
+
           curl -fsS http://127.0.0.1:4173/api/health

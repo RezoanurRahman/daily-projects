@@ -1,9 +1,0 @@
-{
-  "name": "Benchflow",
-  "slug": "benchflow",
-  "summary": "Benchflow is a durable makerspace operations desk for coordinating certified members, machine bookings, maintenance blackouts, and material reservations. It combines conflict-aware scheduling, inventory-safe reservations, auditable booking workflows, and utilization analytics in a responsive local-first workspace.",
-  "frontend": "Preact 10 + Vite 7",
-  "backend": "Hapi 21",
-  "storage": "sqlite",
-  "language": "typescript"
-}

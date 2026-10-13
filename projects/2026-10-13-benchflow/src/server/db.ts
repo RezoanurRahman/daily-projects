@@ -26,6 +26,9 @@ export const DEFAULT_DATABASE_FILENAME = './benchflow.sqlite';
 /** Name of the environment variable that overrides the default file. */
 export const DATABASE_PATH_ENV = 'BENCHFLOW_DB_PATH';
 
+/** Set to `1` to recreate the target file database before opening it. */
+export const RESET_DATABASE_ENV = 'BENCHFLOW_RESET_DB';
+
 /** Incremented whenever the schema changes in a way older files must track. */
 export const SCHEMA_VERSION = 1;
 
@@ -201,8 +204,22 @@ export function isMemoryDatabase(db: Database.Database): boolean {
 }
 
 /**
+ * Deletes a file database and its SQLite journal siblings. The reset only ever
+ * touches the resolved target and `-journal`/`-wal`/`-shm` companions, and the
+ * forced removal makes it idempotent when some (or all) of them are absent.
+ */
+function removeDatabaseFiles(resolvedPath: string): void {
+  for (const suffix of ['', '-journal', '-wal', '-shm']) {
+    fs.rmSync(`${resolvedPath}${suffix}`, { force: true });
+  }
+}
+
+/**
  * Opens a Benchflow database, applies the schema, and seeds deterministic demo
- * data into empty tables. The parent directory is created for file databases.
+ * data into empty tables. The parent directory is created for file databases
+ * and `BENCHFLOW_RESET_DB=1` removes an existing target file (plus its
+ * `-journal`/`-wal`/`-shm` siblings) first, so deterministic runs start from a
+ * freshly seeded workspace. Memory databases are never reset from disk.
  * Callers own the returned connection and should `close()` it when finished.
  */
 export function openDatabase(filePath?: string): Database.Database {
@@ -214,6 +231,9 @@ export function openDatabase(filePath?: string): Database.Database {
     return db;
   }
   const resolved = path.resolve(target);
+  if (process.env[RESET_DATABASE_ENV]?.trim() === '1') {
+    removeDatabaseFiles(resolved);
+  }
   fs.mkdirSync(path.dirname(resolved), { recursive: true });
   const db = new Database(resolved);
   try {

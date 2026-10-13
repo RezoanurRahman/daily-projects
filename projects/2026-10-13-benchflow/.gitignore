@@ -1,0 +1,36 @@
+# Dependencies and build output
+node_modules/
+dist/
+.vite/
+
+# Runtime scratch, coverage, and test artifacts
+.tmp/
+coverage/
+test-results/
+playwright-report/
+
+# Local SQLite database files
+benchflow.sqlite
+benchflow.sqlite-journal
+benchflow.sqlite-wal
+benchflow.sqlite-shm
+
+# Orchestrator metadata; never published app content
+PROJECT.json
+RUN_SUMMARY.md
+
+# Logs and caches
+*.log
+npm-debug.log*
+.eslintcache
+
+# OS and editor files
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
