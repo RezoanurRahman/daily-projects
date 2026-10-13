@@ -28,6 +28,7 @@ import {
   calculateBookingCost,
   isAllowedBookingTransition,
   isCertificationValid,
+  isIsoDate,
   isIsoTimestamp,
   normalizeQuantity,
 } from './domain';
@@ -258,6 +259,17 @@ function assertText(
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/**
+ * `from`/`to` booking filters accept an ISO 8601 date-time or a `YYYY-MM-DD`
+ * calendar date. Date-only values are validated as real calendar dates, so
+ * malformed ones (for example `2026-02-30`) are rejected instead of being
+ * rolled over by `Date.parse`.
+ */
+function isBookingFilterBound(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? isIsoDate(value) : isIsoTimestamp(value);
+}
 
 /* -------------------------------------------------------------------------- */
 /* Store                                                                       */
@@ -553,8 +565,8 @@ export class BenchflowStore {
       params.push(filters.status);
     }
     if (filters.from !== undefined && filters.from !== '') {
-      if (!isIsoTimestamp(filters.from)) {
-        throw new DomainError('VALIDATION_ERROR', 'from must be an ISO 8601 timestamp.', {
+      if (!isBookingFilterBound(filters.from)) {
+        throw new DomainError('VALIDATION_ERROR', 'from must be an ISO 8601 date or date-time.', {
           fields: { from: String(filters.from) },
         });
       }
@@ -562,8 +574,8 @@ export class BenchflowStore {
       params.push(filters.from);
     }
     if (filters.to !== undefined && filters.to !== '') {
-      if (!isIsoTimestamp(filters.to)) {
-        throw new DomainError('VALIDATION_ERROR', 'to must be an ISO 8601 timestamp.', {
+      if (!isBookingFilterBound(filters.to)) {
+        throw new DomainError('VALIDATION_ERROR', 'to must be an ISO 8601 date or date-time.', {
           fields: { to: String(filters.to) },
         });
       }
