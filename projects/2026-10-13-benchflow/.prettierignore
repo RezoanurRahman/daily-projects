@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+.tmp/
+playwright-report/
+test-results/
+package-lock.json
+PROJECT.json
+RUN_SUMMARY.md
