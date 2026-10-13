@@ -279,14 +279,14 @@ for an empty ledger.
 
 The Preact client mounts into `#app` and is served by the same Hapi process as the API. Views:
 
-| View      | Contents                                                                                                              |
-| --------- | --------------------------------------------------------------------------------------------------------------------- |
-| Dashboard | Five metric tiles, utilization list, booking pipeline, next bookings, and alerts                                      |
-| Schedule  | Status filter, booking table with per-row transitions, and the labelled booking dialog                                |
-| Members   | Search/role/status filters, roster cards with certification badges, create-member dialog, suspend/reactivate actions  |
-| Machines  | Machine cards with status control and the maintenance blackout list with the scheduling dialog                        |
-| Inventory | Material cards (on hand, reserved, available, reorder point), low-stock highlighting, adjust-stock dialog, CSV export |
-| Activity  | Newest-first activity timeline                                                                                        |
+| View      | Contents                                                                                                                                                                                                        |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dashboard | Four metric tiles (Active members, Available machines, Upcoming bookings, Low stock materials), a separate Utilization panel with progress bar and completed hours, booking pipeline, next bookings, and alerts |
+| Schedule  | Status filter, booking table with per-row transitions, and the labelled booking dialog                                                                                                                          |
+| Members   | Search/role/status filters, roster cards with certification badges, create-member dialog, suspend/reactivate actions                                                                                            |
+| Machines  | Machine cards with status control and the maintenance blackout list with the scheduling dialog                                                                                                                  |
+| Inventory | Material cards (on hand, reserved, available, reorder point), low-stock highlighting, adjust-stock dialog, CSV export                                                                                           |
+| Activity  | Newest-first activity timeline                                                                                                                                                                                  |
 
 Cross-cutting client requirements:
 
@@ -315,9 +315,11 @@ Cross-cutting client requirements:
 4. Alerts are generated from data: warning for every material whose `available <= reorderPoint`,
    warning for every expired member certification, warning for every suspended member, and an info
    alert for a scheduled maintenance block within the next seven days.
-5. The Dashboard view renders the five metric tiles, the pipeline, the next bookings, and the
-   alerts, with loading, empty, error, and success states; creating or cancelling a booking changes
-   the metrics after a refresh.
+5. The Dashboard view renders the four metric tiles (Active members, Available machines, Upcoming
+   bookings, Low stock materials) plus the separate Utilization panel with its progress bar showing
+   utilization and completed hours, along with the pipeline, the next bookings, and the alerts, with
+   loading, empty, error, and success states; creating or cancelling a booking changes the metrics
+   after a refresh.
 
 ### 6.2 Workflow 2 — Member roster with certifications
 
