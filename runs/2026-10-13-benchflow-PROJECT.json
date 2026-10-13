@@ -1,0 +1,37 @@
+{
+  "name": "Benchflow",
+  "slug": "benchflow",
+  "summary": "Benchflow is a durable makerspace operations desk built with Preact, Vite, Hapi, TypeScript, and SQLite. It connects member certifications, machine scheduling, maintenance blackouts, inventory reservations, auditable status workflows, analytics, and CSV export in a responsive accessible interface.",
+  "frontend": "Preact 10 + Vite 7",
+  "backend": "Hapi 21",
+  "storage": "sqlite",
+  "language": "typescript",
+  "status": "publishing",
+  "verdict": "accept",
+  "highlights": [
+    "Conflict-aware booking prevents member, machine, certification, maintenance, and stock violations.",
+    "Transactional SQLite persistence includes relational constraints, deterministic seed data, restart survival, and audit activity records.",
+    "Responsive Preact UI provides dashboard analytics, schedule workflows, member management, inventory adjustments, machine maintenance, loading/error/empty states, and keyboard-accessible dialogs.",
+    "Shared TypeScript/Zod contracts provide server-side validation and consistent API error envelopes.",
+    "All quality gates passed, including lint/format, strict typecheck, unit and integration tests, production build, six Playwright journeys, and production smoke health verification."
+  ],
+  "known_issues": [
+    "There is no authentication or role enforcement; the app is intended for a trusted local operator.",
+    "Certification assignments are fixed when a member is created; post-creation certification edits are not exposed.",
+    "The current release exports bookings CSV only; JSON and activity CSV exports are intentionally out of scope."
+  ],
+  "gates_passed": true,
+  "gates": {
+    "install": "npm ci && npx playwright install --with-deps chromium",
+    "lint": "npm run lint && npm run format:check",
+    "typecheck": "npm run typecheck",
+    "test": "npm run test:unit",
+    "integration": "npm run test:integration",
+    "build": "npm run build",
+    "e2e": "npm run test:e2e",
+    "start": "npm start",
+    "smoke_url": "http://127.0.0.1:4173/api/health"
+  },
+  "subagents": 10,
+  "cost_usd": 1.2375
+}
