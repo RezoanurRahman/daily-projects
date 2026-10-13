@@ -6,7 +6,7 @@
   "backend": "Hapi 21",
   "storage": "sqlite",
   "language": "typescript",
-  "status": "publishing",
+  "status": "accepted",
   "verdict": "accept",
   "highlights": [
     "Conflict-aware booking prevents member, machine, certification, maintenance, and stock violations.",
@@ -33,5 +33,6 @@
     "smoke_url": "http://127.0.0.1:4173/api/health"
   },
   "subagents": 10,
-  "cost_usd": 1.2375
+  "cost_usd": 1.2375,
+  "repository_url": "https://github.com/RezoanurRahman/benchflow"
 }
