@@ -1,0 +1,29 @@
+{
+  "name": "Fundstead",
+  "slug": "fundstead",
+  "summary": "Fundstead is a durable finance workspace for volunteer nonprofit treasurers, connecting accounts, categorized transactions, monthly budgets, recurring commitments, and statement reconciliation in one calm desk. It adds transaction-import validation, balanced transfers, auditable financial state changes, and computed cash-flow analytics without external services.",
+  "frontend": "React 19 + Vite 7",
+  "backend": "Koa 3 + @koa/router",
+  "storage": "sqlite",
+  "language": "typescript",
+  "status": "draft",
+  "verdict": "none",
+  "highlights": [],
+  "known_issues": [
+    "wall clock limit 18000s reached"
+  ],
+  "gates_passed": false,
+  "gates": {
+    "install": "npm ci && npx playwright install --with-deps chromium",
+    "lint": "npm run lint && npm run format:check",
+    "typecheck": "npm run typecheck",
+    "test": "npm run test:unit",
+    "integration": "npm run test:integration",
+    "build": "npm run build",
+    "e2e": "npm run test:e2e",
+    "start": "npm start",
+    "smoke_url": "http://127.0.0.1:4173/api/health"
+  },
+  "subagents": 5,
+  "cost_usd": 0.5191
+}
