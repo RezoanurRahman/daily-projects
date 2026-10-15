@@ -1,0 +1,9 @@
+{
+  "name": "Fundstead",
+  "slug": "fundstead",
+  "summary": "Fundstead is a durable finance workspace for volunteer nonprofit treasurers, connecting accounts, categorized transactions, monthly budgets, recurring commitments, and statement reconciliation in one calm desk. It adds transaction-import validation, balanced transfers, auditable financial state changes, and computed cash-flow analytics without external services.",
+  "frontend": "React 19 + Vite 7",
+  "backend": "Koa 3 + @koa/router",
+  "storage": "sqlite",
+  "language": "typescript"
+}
