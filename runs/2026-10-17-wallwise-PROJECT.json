@@ -1,0 +1,36 @@
+{
+  "name": "Wallwise",
+  "slug": "wallwise",
+  "summary": "Wallwise is a durable exhibition planning desk for independent galleries, built with React 19, Vite, Elysia, and SQLite. It connects artist and artwork records, conflict-aware exhibition scheduling and hangs, auditable lifecycle transitions, installation tasks, readiness analytics, activity history, and CSV export in a polished responsive workspace.",
+  "frontend": "React 19 + Vite",
+  "backend": "Elysia 1 + @elysiajs/node",
+  "storage": "sqlite",
+  "language": "typescript",
+  "status": "publishing",
+  "verdict": "accept",
+  "highlights": [
+    "Durable SQLite schema with foreign keys, WAL configuration, transactional mutations, idempotent deterministic seed data, and persistence tests across reconnects.",
+    "Shared TypeScript API contracts with strict Zod validation, structured errors, safe invalid-ID handling, conflict detection, and lifecycle transition enforcement.",
+    "Advanced domain rules cover overlapping gallery/install windows, artwork double-booking, placement slot constraints, computed readiness, overdue tasks, and append-only audit history.",
+    "Accessible responsive React UI includes dashboard analytics, artist/artwork/exhibition workflows, detail editing, hang planning, task management, loading/error/empty states, keyboard navigation, and mobile navigation.",
+    "All registered gates passed: reproducible install, ESLint/Prettier, strict typecheck, unit tests, real SQLite integration tests, production build, Playwright journeys, and production health smoke test."
+  ],
+  "known_issues": [
+    "Authentication, roles, multi-user collaboration, and multi-tenant gallery support are intentionally out of scope.",
+    "Artwork imagery, drag-and-drop floor plans, loan/conservation tracking, and CSV import are documented limitations."
+  ],
+  "gates_passed": true,
+  "gates": {
+    "install": "npm ci && npx playwright install --with-deps chromium",
+    "lint": "npm run lint && npm run format:check",
+    "typecheck": "npm run typecheck",
+    "test": "npm test",
+    "integration": "npm run test:integration",
+    "build": "npm run build",
+    "e2e": "npm run test:e2e",
+    "start": "npm start",
+    "smoke_url": "http://127.0.0.1:3000/api/health"
+  },
+  "subagents": 11,
+  "cost_usd": 1.185
+}
