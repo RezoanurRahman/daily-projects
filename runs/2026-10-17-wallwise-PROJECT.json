@@ -6,7 +6,7 @@
   "backend": "Elysia 1 + @elysiajs/node",
   "storage": "sqlite",
   "language": "typescript",
-  "status": "publishing",
+  "status": "accepted",
   "verdict": "accept",
   "highlights": [
     "Durable SQLite schema with foreign keys, WAL configuration, transactional mutations, idempotent deterministic seed data, and persistence tests across reconnects.",
@@ -32,5 +32,6 @@
     "smoke_url": "http://127.0.0.1:3000/api/health"
   },
   "subagents": 11,
-  "cost_usd": 1.185
+  "cost_usd": 1.185,
+  "repository_url": "https://github.com/RezoanurRahman/wallwise"
 }
