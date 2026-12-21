@@ -8,7 +8,6 @@ failure mode cannot reach a daily run again.
 
 from __future__ import annotations
 
-import os
 import subprocess
 from pathlib import Path
 
@@ -150,12 +149,9 @@ class TestPublishProject:
     def test_reports_the_gh_failure_instead_of_crashing(
         self, repo: Path, project_dir: Path, run_dir: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
-        bin_dir = tmp_path / "failbin"
-        bin_dir.mkdir()
-        gh = bin_dir / "gh"
-        gh.write_text('#!/bin/sh\nif [ "$2" = "view" ]; then exit 1; fi\necho "HTTP 403" >&2\nexit 1\n', encoding="utf-8")
-        gh.chmod(0o755)
-        monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
+        monkeypatch.setattr(publish, "_repository_info", lambda *_: None)
+        monkeypatch.setattr(publish, "_create_remote",
+                            lambda *_: subprocess.CompletedProcess([], 1, stderr="HTTP 403"))
         monkeypatch.setenv("DAILY_BOT_PAT", "token")
         monkeypatch.setenv("PUBLISH_OWNER", "RezoanurRahman")
         with pytest.raises(publish.PublishError, match="HTTP 403"):
@@ -179,3 +175,44 @@ class TestPublishProject:
         ).stdout.strip()
         assert branches == ""
         assert list(run_dir.iterdir()) == []
+
+
+def test_partial_create_resumes_same_repository(repo, project_dir, run_dir, monkeypatch):
+    monkeypatch.setenv("DAILY_BOT_PAT", "dummy-token")
+    monkeypatch.setenv("PUBLISH_OWNER", "RezoanurRahman")
+    repository = "RezoanurRahman/leafline"
+    description = publish._description(META, "2026-09-19")
+    states = iter([None, {"visibility": "public", "description": description}])
+    monkeypatch.setattr(publish, "_repository_info", lambda name, token: next(states))
+    monkeypatch.setattr(publish, "_create_remote",
+                        lambda *_: subprocess.CompletedProcess([], 1, stderr="push failed"))
+    pushes = []
+    monkeypatch.setattr(publish, "_push_existing", lambda source, name, *_: pushes.append(name))
+    url = publish.publish_project(repo, project_dir, META, run_dir, "2026-09-19", repository=repository)
+    assert pushes == [repository]
+    assert url.endswith(repository)
+
+
+def test_refuses_unrelated_repository(repo, project_dir, run_dir, monkeypatch):
+    monkeypatch.setenv("DAILY_BOT_PAT", "dummy-token")
+    monkeypatch.setenv("PUBLISH_OWNER", "RezoanurRahman")
+    monkeypatch.setattr(publish, "_repository_info",
+                        lambda *_: {"visibility": "public", "description": "Unrelated project"})
+    with pytest.raises(publish.PublishError, match="unrelated"):
+        publish.publish_project(repo, project_dir, META, run_dir, "2026-09-19",
+                                repository="RezoanurRahman/leafline")
+
+
+def test_reserves_existing_marked_target(repo, monkeypatch):
+    monkeypatch.setenv("DAILY_BOT_PAT", "dummy-token")
+    monkeypatch.setenv("PUBLISH_OWNER", "RezoanurRahman")
+    info = {"visibility": "public", "description": publish._description(META, "2026-09-19")}
+    monkeypatch.setattr(publish, "_repository_info", lambda *_: info)
+    assert publish.reserve_repository(repo, META, "2026-09-19") == "RezoanurRahman/leafline"
+
+
+def test_owner_from_https_origin(repo, monkeypatch):
+    monkeypatch.delenv("PUBLISH_OWNER", raising=False)
+    monkeypatch.delenv("GITHUB_REPOSITORY_OWNER", raising=False)
+    git("remote", "set-url", "origin", "https://github.com/RezoanurRahman/daily-projects.git", cwd=repo)
+    assert publish._repository_owner(repo) == "RezoanurRahman"

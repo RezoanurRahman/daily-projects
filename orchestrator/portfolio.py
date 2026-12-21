@@ -11,6 +11,7 @@ import re
 from pathlib import Path
 
 from .schemas import ProjectMeta
+from .secrets import redact
 
 MARK_BEGIN = "<!-- projects:begin -->"
 MARK_END = "<!-- projects:end -->"
@@ -21,9 +22,7 @@ PROJECT_FILE_RE = re.compile(r"^(?P<key>\d{4}-\d{2}-\d{2}-.+)-PROJECT\.json$")
 
 HEADER = """# Daily Projects
 
-One substantial full-stack web app every two days, built unattended by a GPT-5.6 Luna overseer
-and DeepSeek builder agents. Acceptance requires executed lint/format checks, type checks,
-unit tests, API/storage integration tests, production build, browser end-to-end tests, and smoke.
+Multi-agent software delivery pipeline. The acceptance criteria changed over the course of the project. See the run records for the checks executed on each application.
 
 """
 
@@ -117,7 +116,7 @@ def past_projects_text(repo: Path) -> str:
 def write_readme(repo: Path) -> None:
     items = past_projects(repo)
     rows = [
-        "| Date | Project | Stack | Storage | Status | Summary |",
+        "| Date | Project | Stack | Storage | Checks | Run record |",
         "|---|---|---|---|---|---|",
     ]
     for d in reversed(items):
@@ -128,10 +127,19 @@ def write_readme(repo: Path) -> None:
             link = f"[{d.get('name')}](draft/{d['folder']}/)"
         else:
             link = f"[{d.get('name')}]({RUNS_DIR}/{d['folder']}{PROJECT_SUFFIX})"
-        badge = "✅ accepted" if status == "accepted" else "🚧 draft"
+        gates = d.get("gates", {})
+        if status != "accepted":
+            checks = status.capitalize()
+        elif d.get("tested_tree"):
+            checks = "Extended + audit"
+        elif gates.get("integration") and gates.get("e2e"):
+            checks = "Extended"
+        else:
+            checks = "Initial"
+        record = f"[Record]({RUNS_DIR}/{d['folder']}{SUMMARY_SUFFIX})"
         rows.append(
             f"| {d['date']} | {link} | {d.get('frontend')} + {d.get('backend')} | "
-            f"{d.get('storage')} | {badge} | {d.get('summary')} |"
+            f"{d.get('storage')} | {checks} | {record} |"
         )
     table = "\n".join(rows)
     readme = repo / "README.md"
@@ -149,7 +157,7 @@ def save_meta(repo: Path, date: str, meta: ProjectMeta, extra: dict) -> Path:
     d = meta.model_dump()
     d.update(extra)
     path = metadata_path(repo, date, meta.slug)
-    path.write_text(json.dumps(d, indent=2) + "\n", encoding="utf-8")
+    path.write_text(redact(json.dumps(d, indent=2) + "\n"), encoding="utf-8")
     return path
 
 

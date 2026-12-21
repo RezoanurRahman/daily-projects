@@ -5,27 +5,29 @@ The orchestrator never parses prose. Every boundary is one of these models.
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Literal
+from urllib.parse import urlsplit
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, field_validator
 
-RequiredCommand = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+Slug = Annotated[str, StringConstraints(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$", max_length=40)]
+TaskId = Annotated[str, StringConstraints(pattern=r"^[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*$", max_length=40)]
 
 
 class ProjectMeta(BaseModel):
     """Written by the overseer through init_project. Persisted at the repository root."""
 
     name: str = Field(description="Human readable project name.")
-    slug: str = Field(description="Lowercase, hyphens only, max 40 chars. Becomes the name of the public GitHub repository, so it must read like a real product name, e.g. 'gearloop' or 'ledger-lane'. No dates, no generic words like 'app' or 'project'.")
+    slug: Slug = Field(description="Lowercase, hyphens only, max 40 chars. Becomes the name of the public GitHub repository, so it must read like a real product name, e.g. 'gearloop' or 'ledger-lane'. No dates, no generic words like 'app' or 'project'.")
     summary: str = Field(description="One or two sentences for the portfolio table.")
     frontend: str = Field(description="Frontend framework, e.g. 'React 19 + Vite'.")
     backend: str = Field(description="Backend framework, e.g. 'Fastify 5'.")
-    storage: str = Field(description="'sqlite' or 'in-memory'. No external services.")
+    storage: Literal["sqlite", "in-memory"] = Field(description="'sqlite' or 'in-memory'. No external services.")
     language: str = Field(default="typescript")
 
 
 class BuilderTask(BaseModel):
-    id: str = Field(description="Short stable id, unique within the run, e.g. 'b01'.")
+    id: TaskId = Field(description="Short stable id, unique within the run, e.g. 'b01'.")
     title: str
     prompt: str = Field(
         description="Complete, self-contained instructions for one builder. Names every file to create or "
@@ -50,15 +52,24 @@ class BuilderReport(BaseModel):
 class Gates(BaseModel):
     """Mandatory checks run from the project folder; none may be omitted or blank."""
 
-    install: RequiredCommand = Field(description="Reproducible install, e.g. 'npm ci'; include browser test setup.")
-    lint: RequiredCommand = Field(description="Lint AND formatting check, e.g. 'npm run lint && npm run format:check'.")
-    typecheck: RequiredCommand = Field(description="e.g. 'npm run typecheck'")
-    test: RequiredCommand = Field(description="Unit tests for domain rules, e.g. 'npm test'.")
-    integration: RequiredCommand = Field(description="API and storage integration tests, e.g. 'npm run test:integration'.")
-    build: RequiredCommand = Field(description="e.g. 'npm run build'")
-    e2e: RequiredCommand = Field(description="Browser workflow tests, e.g. 'npm run test:e2e'; command manages its own server.")
-    start: RequiredCommand = Field(description="Long-running command that starts the production server, e.g. 'npm start'.")
-    smoke_url: RequiredCommand = Field(description="URL that must answer 2xx while start runs, e.g. 'http://127.0.0.1:3000/api/health'.")
+    install: Literal["npm ci && npx playwright install chromium"]
+    lint: Literal["npm run lint && npm run format:check"]
+    typecheck: Literal["npm run typecheck"]
+    test: Literal["npm test"]
+    integration: Literal["npm run test:integration"]
+    build: Literal["npm run build"]
+    e2e: Literal["npm run test:e2e"]
+    start: Literal["npm start"]
+    smoke_url: str = Field(description="HTTP URL on 127.0.0.1 with an explicit port, e.g. http://127.0.0.1:3000/api/health")
+
+    @field_validator("smoke_url")
+    @classmethod
+    def validate_smoke_url(cls, value: str) -> str:
+        url = urlsplit(value)
+        if (url.scheme != "http" or url.hostname != "127.0.0.1"
+                or not url.port or url.username or url.password or url.fragment):
+            raise ValueError("Smoke URL must be an HTTP loopback address with an explicit port")
+        return value
 
 
 class GateResult(BaseModel):
@@ -75,7 +86,7 @@ class GateReport(BaseModel):
 
 
 class FinalReport(BaseModel):
-    verdict: str = Field(description="'accept' or 'reject'. 'accept' only if every gate passed and the app matches the spec.")
+    verdict: Literal["accept", "reject"] = Field(description="'accept' or 'reject'. 'accept' only if every gate passed and the app matches the spec.")
     summary: str = Field(description="What was built, in two or three sentences for the portfolio.")
     highlights: list[str] = Field(default_factory=list, description="Up to five notable engineering points.")
     known_issues: list[str] = Field(default_factory=list)

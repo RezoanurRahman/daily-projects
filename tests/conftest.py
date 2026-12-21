@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 import subprocess
 from pathlib import Path
 
@@ -73,33 +72,16 @@ def run_dir(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def fake_gh(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Put a stand-in `gh` on PATH that enforces the same `--source` rule the real one does.
+    """Replace network calls while enforcing the standalone-clone precondition."""
+    from orchestrator import publish
 
-    `gh repo create --source DIR` refuses DIR unless `git -C DIR rev-parse --git-dir` prints
-    exactly `.git` (cli/cli, `isLocalRepo`). Reproducing that rule here turns the leafline
-    publication failure into a test that costs nothing to run.
-    """
-    bin_dir = tmp_path / "bin"
-    bin_dir.mkdir()
     calls = tmp_path / "gh-calls.txt"
-    script = bin_dir / "gh"
-    script.write_text(
-        "#!/bin/sh\n"
-        f'printf "%s\\n" "$*" >> "{calls}"\n'
-        'if [ "$2" = "view" ]; then exit 1; fi\n'  # no repository by that name yet
-        'src=""\n'
-        'while [ $# -gt 0 ]; do\n'
-        '  if [ "$1" = "--source" ]; then src="$2"; fi\n'
-        '  shift\n'
-        'done\n'
-        '[ -n "$src" ] || { echo "no --source" >&2; exit 1; }\n'
-        'gitdir=$(git -C "$src" rev-parse --git-dir 2>/dev/null) || {\n'
-        '  echo "$src is not a git repository. Run \\`git -C \\"$src\\" init\\` to initialize it" >&2; exit 1; }\n'
-        '[ "$gitdir" = ".git" ] || {\n'
-        '  echo "$src is not a git repository. Run \\`git -C \\"$src\\" init\\` to initialize it" >&2; exit 1; }\n'
-        'exit 0\n',
-        encoding="utf-8",
-    )
-    script.chmod(0o755)
-    monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
+
+    def create(repo, source, repository, description, token):
+        publish.assert_gh_source_dir(source)
+        calls.write_text(f"repo create {repository}", encoding="utf-8")
+        return subprocess.CompletedProcess([], 0, stdout="", stderr="")
+
+    monkeypatch.setattr(publish, "_repository_info", lambda repository, token: None)
+    monkeypatch.setattr(publish, "_create_remote", create)
     return calls

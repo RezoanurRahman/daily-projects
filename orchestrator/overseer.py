@@ -2,7 +2,7 @@
 
 Luna plans the project, spawns DeepSeek builders through Codex CLI, reads their output, runs
 the quality gates, and requests fixes until the gates pass or the budget is empty. Python
-enforces the cost cap, the sub-agent cap, and the parallelism cap. The model cannot bypass them.
+tracks estimated spending and enforces the sub-agent and parallelism limits.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ import logging
 import os
 import shutil
 import tempfile
+import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -22,6 +23,8 @@ from . import gitops, notify
 from .checks import run_gates
 from .codex_runner import BUILDER_MODEL, ensure_codex_home, run_codex
 from .cost import Budget, BudgetExceeded
+from .sandbox import run_container
+from .secrets import redact
 from .schemas import BuilderReport, BuilderTask, FinalReport, GateReport, Gates, ProjectMeta
 
 log = logging.getLogger("overseer")
@@ -40,13 +43,15 @@ class RunState:
     date: str
     budget: Budget
     run_dir: Path
-    codex_home: Path
     branch: str
     meta: ProjectMeta | None = None
     project_rel: str = ""
     gates: Gates | None = None
     last_gate_report: GateReport | None = None
+    tested_tree: str | None = None
+    mutation_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     agents_spawned: int = 0
+    task_ids: set[str] = field(default_factory=set)
     builder_reports: list[BuilderReport] = field(default_factory=list)
     llm_input: int = 0
     llm_cached: int = 0
@@ -56,6 +61,13 @@ class RunState:
     @property
     def project_dir(self) -> Path:
         return self.repo / self.project_rel
+
+    def gates_current(self) -> bool:
+        return bool(
+            self.last_gate_report and self.last_gate_report.all_passed
+            and self.tested_tree and self.project_rel
+            and self.tested_tree == gitops.clean_project_tree(self.repo, self.project_rel)
+        )
 
 
 # --------------------------------------------------------------------------- tools
@@ -83,91 +95,140 @@ def init_project(ctx: RunContextWrapper[RunState], meta: ProjectMeta) -> str:
 def set_gates(ctx: RunContextWrapper[RunState], gates: Gates) -> str:
     """Define the quality gate commands for the project. Call before run_quality_gates. May be called again to correct them."""
     ctx.context.gates = gates
+    ctx.context.tested_tree = None
     return "Gates recorded: " + gates.model_dump_json()
 
 
 @function_tool
 async def spawn_builders(ctx: RunContextWrapper[RunState], tasks: list[BuilderTask]) -> str:
-    """Run builder sub-agents in parallel, one git worktree each, then merge their commits in order.
+    """Run builders in isolated worktrees and merge completed work immediately.
 
-    Each task must own disjoint files. Returns one report per task with the merged status,
-    the builder's final message, and the changed files. Check the reports before the next step.
+    Return one report per task, including failures and tasks skipped when the budget is exhausted.
     """
     s = ctx.context
-    if s.meta is None:
-        return "Rejected: call init_project first."
-    if not tasks:
-        return "Rejected: no tasks."
-    left = MAX_SUBAGENTS - s.agents_spawned
-    if len(tasks) > left:
-        return f"Rejected: {len(tasks)} tasks requested but only {left} sub-agents remain of {MAX_SUBAGENTS}."
-    s.budget.check("spawn_builders")
+    async with s.mutation_lock:
+        if s.meta is None:
+            return "Rejected: call init_project first."
+        if not tasks:
+            return "Rejected: no tasks."
+        ids = {task.id for task in tasks}
+        if len(ids) != len(tasks) or ids & s.task_ids:
+            return "Rejected: builder IDs must be unique within the run."
+        left = MAX_SUBAGENTS - len(s.task_ids)
+        if len(tasks) > left:
+            return f"Rejected: {len(tasks)} tasks requested but only {left} slots remain."
+        s.budget.check("spawn_builders")
+        s.task_ids.update(ids)
+        s.tested_tree = None
+        reports = await execute_builders(s, tasks)
+    header = f"Sub-agents started: {s.agents_spawned}/{MAX_SUBAGENTS}. Estimated spend: {s.budget.spent_usd:.2f}/{s.budget.max_usd:.2f} USD.\n"
+    return header + json.dumps([r.model_dump() for r in reports], indent=2)
 
+
+async def execute_builders(s: RunState, tasks: list[BuilderTask]) -> list[BuilderReport]:
     base = gitops.head(s.repo)
     sem = asyncio.Semaphore(MAX_PARALLEL)
-    s.agents_spawned += len(tasks)
 
-    async def one(task: BuilderTask) -> tuple[BuilderTask, Path, str, BuilderReport]:
-        wt = Path(tempfile.mkdtemp(prefix=f"wt-{task.id}-", dir=s.run_dir))
-        branch = f"builder/{s.date}/{task.id}"
-        gitops.add_worktree(s.repo, wt, branch, base)
-        prompt = _builder_prompt(s, task)
-        async with sem:
-            log.info("builder %s start", task.id)
-            res = await run_codex(prompt, wt / s.project_rel, codex_home=s.codex_home, timeout_s=BUILDER_TIMEOUT_S)
-        usd = s.budget.charge(
-            stage=f"builder:{task.id}",
-            model=BUILDER_MODEL,
-            input_tokens=res.input_tokens,
-            cached_tokens=res.cached_tokens,
-            output_tokens=res.output_tokens,
-        )
-        committed = gitops.commit_all(wt, f"feat({s.meta.slug}): {task.title}", s.project_rel)
-        stat = gitops.git("diff", "--stat", f"{base}..HEAD", cwd=wt, check=False).stdout if committed else "(no changes)"
-        rep = BuilderReport(
-            id=task.id,
-            ok=res.ok and committed,
-            merged=False,
-            final_message=res.final_message[-8000:],
-            files_changed=stat[-4000:],
-            stderr_tail=res.stderr[-2000:],
-            usd=round(usd, 4),
-        )
-        log.info("builder %s done ok=%s usd=%.4f", task.id, rep.ok, usd)
-        return task, wt, branch, rep
+    async def one(task: BuilderTask) -> BuilderReport:
+        wt: Path | None = None
+        branch = f"builder/{s.date}/{task.id}-{uuid.uuid4().hex[:8]}"
+        stage = f"builder:{task.id}"
+        rep = BuilderReport(id=task.id, ok=False, merged=False, final_message="", files_changed="", usd=0)
+        started = False
+        usage_recorded = False
+        try:
+            async with sem:
+                try:
+                    s.budget.check(stage)
+                except BudgetExceeded as exc:
+                    rep.final_message = str(exc)
+                    return rep
+                wt = Path(tempfile.mkdtemp(prefix=f"wt-{task.id}-", dir=s.run_dir))
+                gitops.add_worktree(s.repo, wt, branch, base)
+                codex_home = ensure_codex_home(Path(tempfile.mkdtemp(prefix="codex-", dir=s.run_dir)))
+                s.agents_spawned += 1
+                started = True
+                log.info("builder %s start", task.id)
+                res = await run_codex(_builder_prompt(s, task), wt / s.project_rel,
+                                      codex_home=codex_home, timeout_s=BUILDER_TIMEOUT_S)
+                usd = s.budget.charge(
+                    stage=stage, model=BUILDER_MODEL, input_tokens=res.input_tokens,
+                    cached_tokens=res.cached_tokens, output_tokens=res.output_tokens,
+                )
+                if not res.usage_complete:
+                    s.budget.mark_incomplete(stage)
+                usage_recorded = True
+                rep.usd = round(usd, 4)
+                rep.final_message = redact(res.final_message)[-8000:]
+                rep.stderr_tail = redact(res.stderr)[-2000:]
+                # Git operations are synchronous. Completed tasks merge one at a time,
+                # even if another builder is still waiting on I/O.
+                if res.ok and gitops.commit_all(wt, f"feat({s.meta.slug}): {task.title}", s.project_rel):
+                    rep.ok = True
+                    rep.files_changed = gitops.git("diff", "--stat", f"{base}..HEAD", cwd=wt).stdout[-4000:]
+                    rep.merged = gitops.merge(s.repo, branch, f"chore({s.meta.slug}): merge {task.id}")
+                    if not rep.merged:
+                        rep.final_message += "\nMerge conflict. Reissue against the current files."
+                log.info("builder %s done ok=%s merged=%s estimated_usd=%.4f", task.id, rep.ok, rep.merged, usd)
+        except asyncio.CancelledError:
+            rep.final_message = "Cancelled before completion."
+            raise
+        except Exception as exc:
+            rep.final_message = redact(f"{type(exc).__name__}: {exc}")
+            log.exception("builder %s failed", task.id)
+        finally:
+            if started and not usage_recorded:
+                s.budget.mark_incomplete(stage)
+            if wt is not None:
+                gitops.remove_worktree(s.repo, wt, branch)
+                shutil.rmtree(wt, ignore_errors=True)
+            s.builder_reports.append(rep)
+        return rep
 
-    outcomes = await asyncio.gather(*(one(t) for t in tasks))
-    for task, wt, branch, rep in outcomes:
-        if rep.ok:
-            rep.merged = gitops.merge(s.repo, branch, f"chore({s.meta.slug}): merge {task.id}")
-            if not rep.merged:
-                rep.final_message += "\n\n[orchestrator] MERGE CONFLICT. Changes discarded. Re-issue as a fix task against current files."
-        gitops.remove_worktree(s.repo, wt, branch)
-        shutil.rmtree(wt, ignore_errors=True)
-        s.builder_reports.append(rep)
-
-    reports = [o[3] for o in outcomes]
-    header = f"Sub-agents used: {s.agents_spawned}/{MAX_SUBAGENTS}. Budget spent: {s.budget.spent_usd:.2f}/{s.budget.max_usd:.2f} USD.\n"
-    return header + json.dumps([r.model_dump() for r in reports], indent=2)
+    return await asyncio.gather(*(one(task) for task in tasks))
 
 
 @function_tool
 async def run_quality_gates(ctx: RunContextWrapper[RunState]) -> str:
-    """Execute install, lint/format, typecheck, unit/integration tests, build, browser E2E, and production smoke. Returns each result with output."""
+    """Run the mandatory npm checks on a clean checkout of the committed project."""
     s = ctx.context
-    if s.gates is None:
-        return "Rejected: call set_gates first."
-    if s.meta is None:
-        return "Rejected: call init_project first."
-    report = await run_gates(s.gates, s.project_dir)
-    s.last_gate_report = report
-    return report.model_dump_json(indent=2)
+    async with s.mutation_lock:
+        if s.gates is None:
+            return "Rejected: call set_gates first."
+        if s.meta is None:
+            return "Rejected: call init_project first."
+        s.tested_tree = None
+        return await verify_project(s)
+
+
+async def verify_project(s: RunState) -> str:
+    assert s.gates is not None
+    gates = s.gates
+    revision = gitops.clean_project_tree(s.repo, s.project_rel)
+    if revision is None:
+        return "Rejected: commit or remove uncommitted project files before running gates."
+    wt = Path(tempfile.mkdtemp(prefix="verify-", dir=s.run_dir))
+    try:
+        gitops.git("worktree", "add", "-q", "--detach", str(wt), gitops.head(s.repo), cwd=s.repo)
+        report = await run_gates(gates, wt / s.project_rel)
+        s.last_gate_report = report
+        if report.all_passed and gitops.clean_project_tree(wt, s.project_rel) != revision:
+            report.all_passed = False
+            return "Quality checks modified the project source. Fix the scripts and rerun them."
+        if report.all_passed and s.gates == gates and revision == gitops.clean_project_tree(s.repo, s.project_rel):
+            s.tested_tree = revision
+        return report.model_dump_json(indent=2)
+    finally:
+        gitops.git("worktree", "remove", "--force", str(wt), cwd=s.repo, check=False)
+        shutil.rmtree(wt, ignore_errors=True)
 
 
 @function_tool
 def list_files(ctx: RunContextWrapper[RunState]) -> str:
     """List every tracked file in the project folder."""
     s = ctx.context
+    if s.meta is None:
+        return "Rejected: call init_project first."
     return gitops.tree(s.repo, s.project_rel) or "(empty)"
 
 
@@ -175,29 +236,28 @@ def list_files(ctx: RunContextWrapper[RunState]) -> str:
 def read_file(ctx: RunContextWrapper[RunState], path: str) -> str:
     """Read one file. Path is relative to the project folder."""
     s = ctx.context
+    if s.meta is None:
+        return "Rejected: call init_project first."
     p = (s.project_dir / path).resolve()
     if s.project_dir.resolve() not in p.parents and p != s.project_dir.resolve():
         return "Rejected: path escapes the project folder."
     if not p.is_file():
         return f"Not a file: {path}"
-    text = p.read_text(errors="replace")
+    with p.open(encoding="utf-8", errors="replace") as stream:
+        text = redact(stream.read(MAX_READ_CHARS + 1))
     return text[:MAX_READ_CHARS] + ("\n...[truncated]" if len(text) > MAX_READ_CHARS else "")
 
 
 @function_tool
 async def run_command(ctx: RunContextWrapper[RunState], command: str, timeout_s: int = 300) -> str:
-    """Run one shell command inside the project folder for inspection, e.g. 'git diff HEAD~1' or 'npx tsc --noEmit'. Output is truncated."""
+    """Run a shell command inside an isolated project container. Output is truncated."""
     s = ctx.context
-    proc = await asyncio.create_subprocess_shell(
-        command, cwd=s.project_dir, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT
-    )
-    try:
-        out, _ = await asyncio.wait_for(proc.communicate(), timeout=min(timeout_s, 900))
-    except asyncio.TimeoutError:
-        proc.kill()
-        return "timed out"
-    text = out.decode(errors="replace")
-    return f"exit={proc.returncode}\n{text[-20000:]}"
+    async with s.mutation_lock:
+        if s.meta is None:
+            return "Rejected: call init_project first."
+        s.tested_tree = None
+        code, out = await run_container(["bash", "-c", command], s.project_dir, max(1, min(timeout_s, 900)))
+        return f"exit={code}\n{redact(out)[-20000:]}"
 
 
 @function_tool
@@ -209,7 +269,7 @@ def budget_status(ctx: RunContextWrapper[RunState]) -> str:
             "spent_usd": round(s.budget.spent_usd, 4),
             "remaining_usd": round(s.budget.remaining(), 4),
             "subagents_used": s.agents_spawned,
-            "subagents_remaining": MAX_SUBAGENTS - s.agents_spawned,
+            "subagents_remaining": MAX_SUBAGENTS - len(s.task_ids),
         }
     )
 
@@ -249,7 +309,7 @@ other builders must know.
 
 
 class BudgetHooks(RunHooks[RunState]):
-    """Charge overseer tokens after every LLM call and stop the run when the cap is hit."""
+    """Charge completed overseer calls and stop new work at the estimated threshold."""
 
     async def on_llm_end(self, context: RunContextWrapper[RunState], agent: Agent[RunState], response) -> None:  # type: ignore[override]
         s = context.context
@@ -303,21 +363,20 @@ Hard rules:
 - The project must have: a lockfile and reproducible install, lint AND formatting checks
   (ESLint + Prettier or Biome), strict type check, domain unit tests, API/storage integration
   tests, a production build, browser end-to-end tests, a production start command, and a health
-  endpoint or page for smoke. Register every command in set_gates; no gate may be blank.
+  endpoint or page for smoke. Register the fixed npm commands in set_gates. Use npm ci && npx playwright install chromium for installation. The runner also checks production dependencies with npm audit --omit=dev --audit-level=high.
 - Integration tests must exercise real API validation, mutations, failure responses, and
   persistence where applicable using isolated test data. Browser tests must cover at least
   two core user journeys through the actual UI and API, including one failure/validation path.
-  Browser tests manage their own server and deterministic test database. Include browser
-  installation in the install command and generated CI so the disposable runner can execute them.
+  Browser tests manage their own server and deterministic test database. Generated CI must install Chromium and its OS dependencies (npx playwright install --with-deps chromium).
 - Include SPEC.md with workflow acceptance criteria and architecture decisions, a README that
   lets a stranger run the app in three commands, an MIT LICENSE, and .github/workflows/ci.yml
-  that runs every gate with the same dependencies and browser setup.
+  that runs every gate, including the production dependency audit and browser setup.
 - Use Conventional Commits for all commit-oriented descriptions: `feat:`, `fix:`, `test:`,
   `docs:`, `chore:`, or another valid type, with an optional scope.
 - Do not add `PROJECT.json` or `RUN_SUMMARY.md` to the project; the orchestrator manages those
   files outside the published project repository.
 - You are done only when run_quality_gates reports all_passed=true AND you have read enough of
-  the code to confirm it matches the spec. Then return verdict 'accept'.
+  the code to confirm it matches the spec. Then return verdict 'accept'. Rerun gates after each change to the project or gate definition.
 - If the budget or the sub-agent cap runs out, return verdict 'reject' with honest known_issues.
 
 Method:
@@ -345,7 +404,7 @@ def build_overseer() -> Agent[RunState]:
         name="overseer",
         instructions=OVERSEER_INSTRUCTIONS,
         model=OVERSEER_MODEL,
-        model_settings=ModelSettings(extra_body={"reasoning": {"effort": OVERSEER_EFFORT}}),
+        model_settings=ModelSettings(parallel_tool_calls=False, extra_body={"reasoning": {"effort": OVERSEER_EFFORT}}),
         tools=[init_project, set_gates, spawn_builders, run_quality_gates, list_files, read_file, run_command, budget_status],
         output_type=FinalReport,
     )

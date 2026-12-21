@@ -1,46 +1,103 @@
 # Daily Projects
 
-One substantial full-stack web app every two days, built unattended by a GPT-5.6 Luna overseer
-and DeepSeek builder agents. Acceptance requires executed lint/format checks, type checks,
-unit tests, API/storage integration tests, production build, browser end-to-end tests, and smoke.
+[![CI](https://github.com/RezoanurRahman/daily-projects/actions/workflows/ci.yml/badge.svg)](https://github.com/RezoanurRahman/daily-projects/actions/workflows/ci.yml)
 
-Scheduled builds run at 03:17 UTC on a continuous two-day calendar anchored to October 5, 2026;
-the next build after that date is October 7. A lightweight daily calendar check skips the build
-job on rest days, including dependency installs and model calls. Manual runs remain available.
+I started this project to see whether I could run a multi-agent software development workflow on a schedule, with GitHub Actions doing the work while I was away from my computer. I built the orchestration in Python. GPT-5.6 Luna planned and reviewed the work through the OpenAI Agents SDK, and DeepSeek builders generated the application code through the Codex CLI.
 
-Each project targets 4-6 connected user workflows and at least two substantive capabilities
-beyond CRUD, with SQLite persistence by default, typed and validated APIs, and a responsive,
-accessible interface. The overseer reviews the implementation against a written `SPEC.md`
-before accepting it. The existing $10 per-run cap and five-hour build limit still apply;
-unfinished projects remain drafts.
+The experiment ran from September to October 2026. It produced 24 public full-stack applications and two drafts. The generation workflow is currently paused.
+
+## Results
+
+| | Recorded result |
+|---|---:|
+| Published applications | 24 |
+| Drafts | 2 |
+| Published apps using SQLite, integration tests and browser tests | 5 |
+| Recorded API cost estimate across 26 projects | $15.88 |
+
+I checked the published repositories on December 21, 2026. All 24 had successful latest CI runs. The cost figure comes from the pipeline's token ledger and excludes usage it could not account for during interrupted runs.
+
+## Two applications from the experiment
+
+| [Wallwise](https://github.com/RezoanurRahman/wallwise) | [Inkline](https://github.com/RezoanurRahman/inkline) |
+|---|---|
+| ![Wallwise dashboard showing exhibition planning metrics](docs/images/wallwise.png) | ![Inkline materials view showing stock and reservations](docs/images/inkline.png) |
+| React, Elysia, SQLite. Exhibition scheduling, artwork placement and lifecycle rules. | Vue, Koa, SQLite. Press scheduling conflicts and transactional material reservations. |
+| [Specification](https://github.com/RezoanurRahman/wallwise/blob/main/SPEC.md) / [CI](https://github.com/RezoanurRahman/wallwise/actions) | [Specification](https://github.com/RezoanurRahman/inkline/blob/main/SPEC.md) / [CI](https://github.com/RezoanurRahman/inkline/actions) |
+
+These screenshots came from fresh local builds of the public repositories using their demo data. To try either app, clone its repository and run `npm ci`, `npm run build` and `npm start`.
+
+## How the pipeline works
+
+```mermaid
+flowchart TD
+    A["GitHub Actions / calendar"] --> B["Python overseer"]
+    B --> C["Plan and specification"]
+    C --> D["Parallel builders in Git worktrees"]
+    D --> E["Merge completed changes"]
+    E --> F["Quality checks on a clean checkout"]
+    F -->|Fixes needed| D
+    F -->|Accepted| G["Publish separate GitHub repository"]
+    F -->|Budget or time expires| H["Preserve completed work as a draft"]
+    G --> I["Run records and portfolio index"]
+    H --> I
+```
+
+A builder works in its own Git worktree so agents can implement different parts of the same application without sharing a working directory. The overseer reads the results and requests fixes. Python controls the acceptance decision, tracks estimated usage and calls GitHub to publish the tested application.
+
+The December review identified a real failure in the Fundstead run: four builders finished, one hung, and the orchestrator discarded all completed work when the deadline expired. I updated the pipeline to merge completed tasks as they finish and added regression tests for cancellation, stale gate reports, budget tracking and publication retries. Generated code now runs in containers with limited access to the runner.
+
+See [the architecture and operations notes](ARCHITECTURE.md) for the execution model, its limits and how to resume generation.
+
+## Run the orchestrator tests
+
+The tests use temporary Git repositories and simulate the model and GitHub calls. No API credentials are required. With Python 3.12, Git and [uv](https://docs.astral.sh/uv/) installed:
+
+```bash
+uv run --no-project --python 3.12 --with-requirements orchestrator/requirements.lock.txt python -m pytest -q
+```
+
+To run the container integration tests as well, use the commands in [ARCHITECTURE.md](ARCHITECTURE.md). GitHub Actions runs them in CI.
+
+## Project history
+
+The acceptance standard changed during the experiment. The initial 19 accepted apps had install, lint, type, unit, build and smoke checks registered. The five accepted apps from October 7 onward also had API/storage integration and browser end-to-end gates. Each run record describes the actual commands and limitations.
+
+The December pipeline adds a production dependency audit and checks the committed source tree from a fresh checkout. The historical applications were accepted under the criteria in effect when they were built.
 
 <!-- projects:begin -->
-| Date | Project | Stack | Storage | Status | Summary |
+| Date | Project | Stack | Storage | Checks | Run record |
 |---|---|---|---|---|---|
-| 2026-10-17 | [Wallwise](https://github.com/RezoanurRahman/wallwise) | React 19 + Vite + Elysia 1 + @elysiajs/node | sqlite | ✅ accepted | Wallwise is a durable exhibition planning desk for independent galleries, built with React 19, Vite, Elysia, and SQLite. It connects artist and artwork records, conflict-aware exhibition scheduling and hangs, auditable lifecycle transitions, installation tasks, readiness analytics, activity history, and CSV export in a polished responsive workspace. |
-| 2026-10-15 | [Fundstead](runs/2026-10-15-fundstead-PROJECT.json) | React 19 + Vite 7 + Koa 3 + @koa/router | sqlite | 🚧 draft | Fundstead is a durable finance workspace for volunteer nonprofit treasurers, connecting accounts, categorized transactions, monthly budgets, recurring commitments, and statement reconciliation in one calm desk. It adds transaction-import validation, balanced transfers, auditable financial state changes, and computed cash-flow analytics without external services. |
-| 2026-10-13 | [Benchflow](https://github.com/RezoanurRahman/benchflow) | Preact 10 + Vite 7 + Hapi 21 | sqlite | ✅ accepted | Benchflow is a durable makerspace operations desk built with Preact, Vite, Hapi, TypeScript, and SQLite. It connects member certifications, machine scheduling, maintenance blackouts, inventory reservations, auditable status workflows, analytics, and CSV export in a responsive accessible interface. |
-| 2026-10-11 | [Inkline](https://github.com/RezoanurRahman/inkline) | Vue 3 + Vite + Koa 3 + @koa/router | sqlite | ✅ accepted | Inkline is a durable print-studio production desk for small shops, built with Vue 3, Vite, Koa 3, and SQLite. It connects live production analytics, client-backed job workflows, auditable status transitions, conflict-aware press bookings, inventory-safe material reservations, and CSV export in a responsive accessible workspace. |
-| 2026-10-09 | [Nightward](https://github.com/RezoanurRahman/nightward) | SolidJS 1.9 + Vite + Express 5 | sqlite | ✅ accepted | Nightward is a durable astronomy-club observing planner built with SolidJS, Vite, Express, and SQLite. It connects session planning, conflict-aware target scheduling, auditable observation logging, member lifecycle management, analytics, and CSV export in a responsive accessible workspace. |
-| 2026-10-07 | [Caregrid](https://github.com/RezoanurRahman/caregrid) | Lit 3 + Vite + Fastify 5 | sqlite | ✅ accepted | Caregrid is a polished local-first coordination desk for pop-up community health clinics, built with Lit 3, Vite, Fastify 5, and durable SQLite storage. It connects client intake, conflict-aware appointment booking, auditable lifecycle workflows, follow-up management, analytics, CSV export, and JSON import through a responsive accessible interface. |
-| 2026-10-05 | [Wingbeat](https://github.com/RezoanurRahman/wingbeat) | Preact 10 + Vite 7 + Elysia 1 + Node adapter | in-memory | ✅ accepted | Wingbeat is a polished local-first birding field log built with Preact 10, Vite 7, and an Elysia TypeScript API. It supports outing planning, status workflows, species sightings, dashboard metrics, activity history, responsive detail views, and a production-ready in-memory server. |
-| 2026-10-04 | [Probehouse](https://github.com/RezoanurRahman/probehouse) | Vue 3 + Vite + Fastify 5 | in-memory | ✅ accepted | Probehouse is a polished local-first research operations desk built with Vue 3, Vite, Fastify 5, and deterministic in-memory TypeScript storage. It supports study planning, participant recruitment, session workflows, activity history, responsive views, production serving, and a documented three-command setup. |
-| 2026-10-03 | [Grantlane](https://github.com/RezoanurRahman/grantlane) | Preact 10 + Vite 7 + Hono 4 + Node adapter | in-memory | ✅ accepted | Grantlane is a polished local-first grant funding pipeline for tracking applications, stages, deadlines, owners, checklists, and activity. It combines a responsive Preact/Vite workspace with a typed Hono API, deterministic in-memory seed data, production serving, and documented local setup. |
-| 2026-10-02 | [Batchday](https://github.com/RezoanurRahman/batchday) | React 19 + Vite + Polka 1 + Node HTTP | in-memory | ✅ accepted | Batchday is a polished local-first weekly meal-prep planner built with React 19, Vite, Polka, Node HTTP, and deterministic in-memory TypeScript storage. It provides weekly meal planning, prep status workflows, shopping management, progress metrics, activity history, responsive views, production serving, and documented setup. |
-| 2026-10-01 | [Stallmate](https://github.com/RezoanurRahman/stallmate) | Hyperapp 2 + Vite + Express 5 | in-memory | ✅ accepted | Built Stallmate, a polished local-first weekend market operations desk using Hyperapp 2, Vite, Express 5, and deterministic in-memory TypeScript storage. It supports market planning, vendor rosters, stall assignments, setup checklists, readiness metrics, status workflows, activity history, and production serving with documented setup. |
-| 2026-09-30 | [Rallyboard](https://github.com/RezoanurRahman/rallyboard) | Vanilla TypeScript + Vite + Node HTTP | in-memory | ✅ accepted | Rallyboard is a polished local-first tournament desk for managing community events, participant rosters, match scheduling, live scoring, and activity history. It combines a responsive Vanilla TypeScript + Vite interface with a Node HTTP API and deterministic in-memory storage, with production serving and documented setup. |
-| 2026-09-29 | [Waypoint](https://github.com/RezoanurRahman/waypoint) | Svelte 5 + Vite + Koa 3 + @koa/router | in-memory | ✅ accepted | Waypoint is a polished local-first road-trip planner built with Svelte 5, Vite, Koa 3, and TypeScript. It provides seeded trip planning, route stops, packing checklists, readiness metrics, status workflows, activity history, responsive views, and production serving without external services. |
-| 2026-09-28 | [Harborlog](https://github.com/RezoanurRahman/harborlog) | Qwik 1 + Vite + Elysia 1 + Node adapter | in-memory | ✅ accepted | Harborlog is a polished local-first marina maintenance workspace built with Qwik, Vite, Elysia, and deterministic in-memory TypeScript storage. It supports vessel tracking, maintenance work queues, task details, parts checklists, activity history, responsive views, production serving, and documented local setup. |
-| 2026-09-27 | [Kiln Notes](https://github.com/RezoanurRahman/kiln-notes) | Nuxt 3 + Vite + Fastify 5 | in-memory | ✅ accepted | Kiln Notes is a polished local-first ceramics studio firing log built with Nuxt 3, Vite, Fastify 5, and deterministic in-memory TypeScript storage. It provides a responsive dashboard for recording firings, tracking kiln status, reviewing activity, and running the complete production stack locally with documented commands. |
-| 2026-09-26 | [Mendery](https://github.com/RezoanurRahman/mendery) | Alpine.js 3 + Vite 7 + h3 1 + Node HTTP | in-memory | ✅ accepted | Built Mendery, a local-first home repair queue using Alpine.js, Vite, h3, and Node HTTP with deterministic in-memory seed data. It provides a polished responsive dashboard for repair tracking, filtering, status workflows, parts checklists, cost estimates, and activity history, with production serving and documented setup. |
-| 2026-09-25 | [Shiftwell](https://github.com/RezoanurRahman/shiftwell) | React 19 + Vite + Fastify 5 | in-memory | ✅ accepted | Shiftwell is a polished local-first volunteer rota workspace built with React 19, Vite, Fastify 5, and deterministic in-memory TypeScript data. It provides a responsive dashboard for shift coverage, volunteer assignments, activity history, status workflows, and shift creation, with production serving and documented setup. |
-| 2026-09-24 | [Cuecraft](https://github.com/RezoanurRahman/cuecraft) | Astro 5 + Vite + Express 5 | in-memory | ✅ accepted | Cuecraft is a polished local-first live-show run-of-show planner built with Astro 5, Vite, Express 5, and deterministic in-memory storage. It provides dashboard insights, show and cue workflows, activity history, responsive views, a compiled production server, and documented setup. |
-| 2026-09-23 | [Tableline](https://github.com/RezoanurRahman/tableline) | Mithril 2 + Vite + Polka 1 + Node HTTP | in-memory | ✅ accepted | Tableline is a polished local-first supper-club planner built with Mithril 2, Vite, Polka, and TypeScript. It combines dinner scheduling, guest RSVP and dietary tracking, task checklists, activity history, dashboard insights, responsive detail views, and deterministic in-memory storage. |
-| 2026-09-22 | [Briefwell](https://github.com/RezoanurRahman/briefwell) | Angular 19 + Vite + NestJS 11 | in-memory | ✅ accepted | Built Briefwell, a polished local-first creative-brief triage workspace using Angular 19 and NestJS 11 with deterministic in-memory seed data. It supports intake, filtering, status workflows, notes, activity history, deletion, responsive detail views, and a documented production start flow. |
-| 2026-09-21 | [Parcel Pilot](https://github.com/RezoanurRahman/parcel-pilot) | Preact 10 + Vite 7 + Restify 11 | in-memory | ✅ accepted | Parcel Pilot is a polished local-first household delivery dashboard built with Preact, Vite, Restify, and TypeScript. It provides seeded shipment tracking, status updates, filtering, activity history, creation and archiving flows, a production build, and a documented in-memory API. |
-| 2026-09-20 | [Signal Ledger](https://github.com/RezoanurRahman/signal-ledger) | Lit 3 + Vite + Hapi 21 + Node adapter | in-memory | ✅ accepted | Built Signal Ledger, a local-first decision register for capturing team rationale, review dates, statuses, and follow-up actions. It includes a polished Lit dashboard, Hapi API with seeded in-memory data, responsive views and filters, and production serving with documented setup. |
-| 2026-09-19 | [Leafline](https://github.com/RezoanurRahman/leafline) | SolidJS 1.9 + Vite + Koa 3 + @koa/router | in-memory | ✅ accepted | Built Leafline, a responsive plant-care dashboard using SolidJS 1.9 + Vite and a Koa 3 TypeScript API with seeded in-memory storage. It supports plant collection management, care scheduling and logging, activity history, responsive views, production serving, and documented local setup. |
-| 2026-09-18 | [Workshop Flow](draft/2026-09-18-workshop-flow/) | Svelte 5 + Vite + Fastify 5 | in-memory | 🚧 draft | Workshop Flow was planned as a Svelte 5 + Vite frontend with a Fastify 5 TypeScript API for a seeded in-memory creative-workshop queue. The project folder and quality-gate configuration were initialized, but implementation could not proceed because every builder invocation failed before producing files. |
-| 2026-09-18 | [Shelfmark](https://github.com/RezoanurRahman/shelfmark) | Vue 3 + Vite + Express 5 | in-memory | ✅ accepted | Shelfmark is a polished Vue 3 + Vite reading log backed by an Express 5 TypeScript API with seeded in-memory storage. It supports book management, reading sessions, progress tracking, status filters, activity history, and reading insights, with production serving and documented local setup. |
-| 2026-09-18 | [GearLoop](https://github.com/RezoanurRahman/gearloop) | React 19 + Vite + Hono 4 + Node adapter | in-memory | ✅ accepted | Built GearLoop, a polished team gear checkout board for tracking inventory, borrowers, due dates, overdue equipment, and recent activity. It combines a responsive React 19/Vite dashboard with a Hono TypeScript API backed by seeded in-memory storage and is ready to run locally or serve as a production build. |
+| 2026-10-17 | [Wallwise](https://github.com/RezoanurRahman/wallwise) | React 19 + Vite + Elysia 1 + @elysiajs/node | sqlite | Extended | [Record](runs/2026-10-17-wallwise-RUN_SUMMARY.md) |
+| 2026-10-15 | [Fundstead](runs/2026-10-15-fundstead-PROJECT.json) | React 19 + Vite 7 + Koa 3 + @koa/router | sqlite | Draft | [Record](runs/2026-10-15-fundstead-RUN_SUMMARY.md) |
+| 2026-10-13 | [Benchflow](https://github.com/RezoanurRahman/benchflow) | Preact 10 + Vite 7 + Hapi 21 | sqlite | Extended | [Record](runs/2026-10-13-benchflow-RUN_SUMMARY.md) |
+| 2026-10-11 | [Inkline](https://github.com/RezoanurRahman/inkline) | Vue 3 + Vite + Koa 3 + @koa/router | sqlite | Extended | [Record](runs/2026-10-11-inkline-RUN_SUMMARY.md) |
+| 2026-10-09 | [Nightward](https://github.com/RezoanurRahman/nightward) | SolidJS 1.9 + Vite + Express 5 | sqlite | Extended | [Record](runs/2026-10-09-nightward-RUN_SUMMARY.md) |
+| 2026-10-07 | [Caregrid](https://github.com/RezoanurRahman/caregrid) | Lit 3 + Vite + Fastify 5 | sqlite | Extended | [Record](runs/2026-10-07-caregrid-RUN_SUMMARY.md) |
+| 2026-10-05 | [Wingbeat](https://github.com/RezoanurRahman/wingbeat) | Preact 10 + Vite 7 + Elysia 1 + Node adapter | in-memory | Initial | [Record](runs/2026-10-05-wingbeat-RUN_SUMMARY.md) |
+| 2026-10-04 | [Probehouse](https://github.com/RezoanurRahman/probehouse) | Vue 3 + Vite + Fastify 5 | in-memory | Initial | [Record](runs/2026-10-04-probehouse-RUN_SUMMARY.md) |
+| 2026-10-03 | [Grantlane](https://github.com/RezoanurRahman/grantlane) | Preact 10 + Vite 7 + Hono 4 + Node adapter | in-memory | Initial | [Record](runs/2026-10-03-grantlane-RUN_SUMMARY.md) |
+| 2026-10-02 | [Batchday](https://github.com/RezoanurRahman/batchday) | React 19 + Vite + Polka 1 + Node HTTP | in-memory | Initial | [Record](runs/2026-10-02-batchday-RUN_SUMMARY.md) |
+| 2026-10-01 | [Stallmate](https://github.com/RezoanurRahman/stallmate) | Hyperapp 2 + Vite + Express 5 | in-memory | Initial | [Record](runs/2026-10-01-stallmate-RUN_SUMMARY.md) |
+| 2026-09-30 | [Rallyboard](https://github.com/RezoanurRahman/rallyboard) | Vanilla TypeScript + Vite + Node HTTP | in-memory | Initial | [Record](runs/2026-09-30-rallyboard-RUN_SUMMARY.md) |
+| 2026-09-29 | [Waypoint](https://github.com/RezoanurRahman/waypoint) | Svelte 5 + Vite + Koa 3 + @koa/router | in-memory | Initial | [Record](runs/2026-09-29-waypoint-RUN_SUMMARY.md) |
+| 2026-09-28 | [Harborlog](https://github.com/RezoanurRahman/harborlog) | Qwik 1 + Vite + Elysia 1 + Node adapter | in-memory | Initial | [Record](runs/2026-09-28-harborlog-RUN_SUMMARY.md) |
+| 2026-09-27 | [Kiln Notes](https://github.com/RezoanurRahman/kiln-notes) | Nuxt 3 + Vite + Fastify 5 | in-memory | Initial | [Record](runs/2026-09-27-kiln-notes-RUN_SUMMARY.md) |
+| 2026-09-26 | [Mendery](https://github.com/RezoanurRahman/mendery) | Alpine.js 3 + Vite 7 + h3 1 + Node HTTP | in-memory | Initial | [Record](runs/2026-09-26-mendery-RUN_SUMMARY.md) |
+| 2026-09-25 | [Shiftwell](https://github.com/RezoanurRahman/shiftwell) | React 19 + Vite + Fastify 5 | in-memory | Initial | [Record](runs/2026-09-25-shiftwell-RUN_SUMMARY.md) |
+| 2026-09-24 | [Cuecraft](https://github.com/RezoanurRahman/cuecraft) | Astro 5 + Vite + Express 5 | in-memory | Initial | [Record](runs/2026-09-24-cuecraft-RUN_SUMMARY.md) |
+| 2026-09-23 | [Tableline](https://github.com/RezoanurRahman/tableline) | Mithril 2 + Vite + Polka 1 + Node HTTP | in-memory | Initial | [Record](runs/2026-09-23-tableline-RUN_SUMMARY.md) |
+| 2026-09-22 | [Briefwell](https://github.com/RezoanurRahman/briefwell) | Angular 19 + Vite + NestJS 11 | in-memory | Initial | [Record](runs/2026-09-22-briefwell-RUN_SUMMARY.md) |
+| 2026-09-21 | [Parcel Pilot](https://github.com/RezoanurRahman/parcel-pilot) | Preact 10 + Vite 7 + Restify 11 | in-memory | Initial | [Record](runs/2026-09-21-parcel-pilot-RUN_SUMMARY.md) |
+| 2026-09-20 | [Signal Ledger](https://github.com/RezoanurRahman/signal-ledger) | Lit 3 + Vite + Hapi 21 + Node adapter | in-memory | Initial | [Record](runs/2026-09-20-signal-ledger-RUN_SUMMARY.md) |
+| 2026-09-19 | [Leafline](https://github.com/RezoanurRahman/leafline) | SolidJS 1.9 + Vite + Koa 3 + @koa/router | in-memory | Initial | [Record](runs/2026-09-19-leafline-RUN_SUMMARY.md) |
+| 2026-09-18 | [Workshop Flow](draft/2026-09-18-workshop-flow/) | Svelte 5 + Vite + Fastify 5 | in-memory | Draft | [Record](runs/2026-09-18-workshop-flow-RUN_SUMMARY.md) |
+| 2026-09-18 | [Shelfmark](https://github.com/RezoanurRahman/shelfmark) | Vue 3 + Vite + Express 5 | in-memory | Initial | [Record](runs/2026-09-18-shelfmark-RUN_SUMMARY.md) |
+| 2026-09-18 | [GearLoop](https://github.com/RezoanurRahman/gearloop) | React 19 + Vite + Hono 4 + Node adapter | in-memory | Initial | [Record](runs/2026-09-18-gearloop-RUN_SUMMARY.md) |
 <!-- projects:end -->
+
+The apps are local-first demos. Review their individual deployment limitations before using them with real user data. The December production dependency audit found one moderate advisory for Wallwise and two moderate advisories for Inkline. The full development dependency trees also have open advisories. Benchflow, Nightward and Caregrid had high-severity production advisories, so I have left them out of the featured examples.
+
+## License
+
+[MIT](LICENSE)

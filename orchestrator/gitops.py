@@ -5,9 +5,11 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
+from .secrets import check_staged
 
-def git(*args: str, cwd: Path, check: bool = True) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["git", *args], cwd=cwd, check=check, text=True, capture_output=True)
+
+def git(*args: str, cwd: Path, check: bool = True, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["git", *args], cwd=cwd, check=check, text=True, capture_output=True, env=env)
 
 
 def head(repo: Path) -> str:
@@ -22,6 +24,7 @@ def commit_all(repo: Path, message: str, pathspec: str = ".") -> bool:
     git("add", "-A", pathspec, cwd=repo)
     if git("diff", "--staged", "--quiet", cwd=repo, check=False).returncode == 0:
         return False
+    check_staged(repo)
     git("commit", "-q", "-m", message, cwd=repo)
     return True
 
@@ -44,8 +47,12 @@ def merge(repo: Path, branch: str, message: str) -> bool:
     return True
 
 
-def diff(repo: Path, base: str, pathspec: str) -> str:
-    return git("diff", f"{base}..HEAD", "--", pathspec, cwd=repo).stdout
+def clean_project_tree(repo: Path, pathspec: str) -> str | None:
+    """Identify a committed project tree, rejecting uncommitted source changes."""
+    if git("status", "--porcelain", "--untracked-files=all", "--", pathspec, cwd=repo).stdout:
+        return None
+    result = git("rev-parse", "--verify", f"HEAD:{pathspec}", cwd=repo, check=False)
+    return result.stdout.strip() if result.returncode == 0 else None
 
 
 def tree(repo: Path, pathspec: str) -> str:

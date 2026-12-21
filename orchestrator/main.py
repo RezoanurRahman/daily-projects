@@ -12,6 +12,7 @@ import datetime as dt
 import logging
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -21,8 +22,10 @@ from agents import Runner
 from . import gitops, notify, portfolio, publish
 from .cost import Budget, BudgetExceeded
 from .codex_runner import BUILDER_MODEL, DEEPSEEK_BASE_URL
-from .overseer import MAX_PARALLEL, MAX_SUBAGENTS, BudgetHooks, RunState, build_overseer, ensure_codex_home
+from .overseer import MAX_PARALLEL, MAX_SUBAGENTS, BudgetHooks, RunState, build_overseer
 from .schemas import FinalReport
+from .sandbox import IMAGE
+from .secrets import redact
 
 REPO = Path(os.environ.get("REPO_ROOT", Path(__file__).resolve().parent.parent))
 MAX_USD = float(os.environ.get("MAX_USD", "10"))
@@ -43,7 +46,7 @@ def _initial_prompt(state: RunState) -> str:
 The automation runs every two days. Prioritize complete workflows, domain depth, durable
 storage, polished accessible UI, and executed integration/browser tests within the caps below.
 
-Budget: {state.budget.max_usd:.2f} USD total for this run, including your own tokens.
+Estimated spending threshold: {state.budget.max_usd:.2f} USD, including your own tokens. In-flight usage may exceed it.
 Sub-agents: at most {MAX_SUBAGENTS}, at most {MAX_PARALLEL} in parallel.
 Wall clock: about {RUN_TIMEOUT_S // 3600} hours.
 {f'Theme hint from the owner: {theme}' if theme else ''}
@@ -56,12 +59,15 @@ Start with init_project.
 
 
 async def run() -> int:
-    for k in ("OPENAI_API_KEY", "DEEPSEEK_API_KEY"):
+    for k in ("OPENAI_API_KEY", "DEEPSEEK_API_KEY", "DAILY_BOT_PAT"):
         if not os.environ.get(k):
             log.error("missing %s", k)
             return 1
-    if shutil.which("codex") is None:
-        log.error("codex CLI not found on PATH")
+    if shutil.which("docker") is None:
+        log.error("Docker CLI not found on PATH")
+        return 1
+    if subprocess.run(["docker", "image", "inspect", IMAGE], capture_output=True).returncode != 0:
+        log.error("Build the isolated runner image first: %s", IMAGE)
         return 1
     if not _preflight_builder_model():
         return 1
@@ -73,10 +79,9 @@ async def run() -> int:
         date=date,
         budget=Budget(max_usd=MAX_USD),
         run_dir=run_dir,
-        codex_home=ensure_codex_home(run_dir),
         branch=gitops.current_branch(REPO),
     )
-    log.info("run start date=%s branch=%s cap=%.2f", date, state.branch, MAX_USD)
+    log.info("run start date=%s branch=%s estimated_threshold=%.2f", date, state.branch, MAX_USD)
 
     report: FinalReport | None = None
     failure = ""
@@ -89,20 +94,29 @@ async def run() -> int:
     except BudgetExceeded as e:
         failure = str(e)
     except asyncio.TimeoutError:
+        state.budget.mark_incomplete("overseer (wall-clock timeout)")
         failure = f"wall clock limit {RUN_TIMEOUT_S}s reached"
     except Exception as e:  # noqa: BLE001
-        failure = f"{type(e).__name__}: {e}"
+        state.budget.mark_incomplete("overseer (exception)")
+        failure = redact(f"{type(e).__name__}: {e}")
         log.exception("overseer crashed")
 
-    gates_ok = bool(state.last_gate_report and state.last_gate_report.all_passed)
+    gates_ok = state.gates_current()
     accepted = report is not None and report.verdict == "accept" and gates_ok
+    if report and report.verdict == "accept" and not gates_ok:
+        failure = failure or "The final project tree has no current successful gate report."
     log.info("verdict=%s gates_ok=%s failure=%r", report.verdict if report else None, gates_ok, failure)
 
     if state.meta is None:
         log.error("no project was initialised. %s", failure)
         _write_summary(state, report, failure, accepted=False)
         gitops.commit_all(REPO, f"chore: record failed run {state.date}")
+        shutil.rmtree(run_dir, ignore_errors=True)
         return 1
+
+    publication_repository = ""
+    publication_ref = gitops.head(REPO)
+    publication_prefix = state.project_rel
 
     def meta_extra(status: str, repository_url: str = "") -> dict:
         return {
@@ -115,22 +129,37 @@ async def run() -> int:
             "gates": state.gates.model_dump() if state.gates else {},
             "subagents": state.agents_spawned,
             "cost_usd": round(state.budget.spent_usd, 4),
+            "cost_usage_incomplete": state.budget.incomplete_stages,
+            "tested_tree": state.tested_tree,
+            **({"publication_repository": publication_repository,
+                "publication_ref": publication_ref,
+                "publication_prefix": publication_prefix} if publication_repository else {}),
             **({"repository_url": repository_url} if repository_url else {}),
         }
 
-    # Record the project in the memory BEFORE publishing. If publishing succeeds and a later step
-    # crashes, the next run still knows this idea exists.
-    portfolio.save_meta(REPO, state.date, state.meta, meta_extra("publishing" if accepted else "draft"))
-    gitops.commit_all(REPO, f"chore: record {state.meta.slug} metadata", portfolio.RUNS_DIR)
-
+    # Persist the intended remote and source revision before creating anything on GitHub.
     repository_url = ""
     publication_failed = False
     if accepted:
         try:
-            repository_url = publish.publish_project(REPO, state.project_dir, state.meta, run_dir, state.date)
+            publication_repository = publish.reserve_repository(REPO, state.meta, state.date)
+        except publish.PublishError as exc:
+            failure = f"publication planning failed: {exc}"
+            accepted = False
+            publication_failed = True
+
+    portfolio.save_meta(REPO, state.date, state.meta, meta_extra("publishing" if accepted else "draft"))
+    gitops.commit_all(REPO, f"chore: record {state.meta.slug} metadata", portfolio.RUNS_DIR)
+    if accepted:
+        try:
+            repository_url = publish.publish_project(
+                REPO, state.project_dir, state.meta, run_dir, state.date,
+                history_prefix=publication_prefix, history_ref=publication_ref,
+                repository=publication_repository,
+            )
             log.info("published %s to %s", state.meta.slug, repository_url)
-        except publish.PublishError as e:
-            failure = f"publication failed: {e}"
+        except publish.PublishError as exc:
+            failure = f"publication failed: {exc}"
             accepted = False
             publication_failed = True
             log.exception("project publication failed")
@@ -221,10 +250,10 @@ def _write_summary(state: RunState, report: FinalReport | None, failure: str, ac
         *[f"### {r.id} ok={r.ok} merged={r.merged} usd={r.usd}\n```\n{r.final_message[-1500:]}\n```\nstderr:\n```\n{r.stderr_tail}\n```" for r in state.builder_reports],
     ]
     slug = state.meta.slug if state.meta else "run"
-    portfolio.summary_path(state.repo, state.date, slug).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    portfolio.summary_path(state.repo, state.date, slug).write_text(redact("\n".join(lines) + "\n"), encoding="utf-8")
     summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary_path:
-        Path(summary_path).write_text("\n".join(lines[:9]) + "\n", encoding="utf-8")
+        Path(summary_path).write_text(redact("\n".join(lines[:9]) + "\n"), encoding="utf-8")
 
 
 if __name__ == "__main__":
